@@ -14,6 +14,11 @@ const Header = ({ onSearch }: HeaderProps) => {
     onSearch?.(searchQuery);
   };
 
+  const handleInputChange = (value: string) => {
+    setSearchQuery(value);
+    onSearch?.(value);
+  };
+
   return (
     <header className="sticky top-0 z-50 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b border-border">
       <div className="flex items-center justify-between h-14 px-4">
@@ -40,7 +45,7 @@ const Header = ({ onSearch }: HeaderProps) => {
               type="text"
               placeholder="Pesquisar"
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => handleInputChange(e.target.value)}
               className="flex-1 bg-secondary border border-border rounded-l-full px-4 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50"
             />
             <button 
@@ -80,7 +85,7 @@ const Header = ({ onSearch }: HeaderProps) => {
               type="text"
               placeholder="Pesquisar"
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => handleInputChange(e.target.value)}
               className="flex-1 bg-secondary border border-border rounded-l-full px-4 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50"
               autoFocus
             />
