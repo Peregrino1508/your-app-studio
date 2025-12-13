@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Trash2, Edit2, Loader2, Tv, Film, Layers } from "lucide-react";
+import { Plus, Trash2, Edit2, Loader2, Tv, Film, Layers, Upload, ImageIcon } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useChannels, Channel } from "@/hooks/useChannels";
 import { useSeries, useSeasons, useAllSeries, Series, Season } from "@/hooks/useSeries";
@@ -55,6 +55,7 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo }:
 
   const [newChannelName, setNewChannelName] = useState("");
   const [newChannelAvatar, setNewChannelAvatar] = useState("");
+  const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
   const [newSeriesName, setNewSeriesName] = useState("");
   const [newSeriesChannelId, setNewSeriesChannelId] = useState("");
   const [newSeriesThumbnail, setNewSeriesThumbnail] = useState("");
@@ -176,6 +177,39 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo }:
         description: result.error,
         variant: "destructive",
       });
+    }
+  };
+
+  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsUploadingAvatar(true);
+    try {
+      const { supabase } = await import("@/integrations/supabase/client");
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
+
+      const { data, error } = await supabase.storage
+        .from('channel-avatars')
+        .upload(fileName, file);
+
+      if (error) throw error;
+
+      const { data: { publicUrl } } = supabase.storage
+        .from('channel-avatars')
+        .getPublicUrl(fileName);
+
+      setNewChannelAvatar(publicUrl);
+      toast({ title: "Imagem enviada!" });
+    } catch (error: any) {
+      toast({
+        title: "Erro ao enviar imagem",
+        description: error.message,
+        variant: "destructive",
+      });
+    } finally {
+      setIsUploadingAvatar(false);
     }
   };
 
@@ -348,14 +382,66 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo }:
                   />
                 </div>
                 <div>
-                  <Label htmlFor="channelAvatar">URL do Avatar</Label>
-                  <Input
-                    id="channelAvatar"
-                    value={newChannelAvatar}
-                    onChange={(e) => setNewChannelAvatar(e.target.value)}
-                    placeholder="URL de uma imagem para o canal"
-                    disabled={isSubmitting}
-                  />
+                  <Label>Imagem do Canal</Label>
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2">
+                      <Input
+                        id="channelAvatar"
+                        value={newChannelAvatar}
+                        onChange={(e) => setNewChannelAvatar(e.target.value)}
+                        placeholder="URL da imagem ou faça upload"
+                        disabled={isSubmitting || isUploadingAvatar}
+                        className="flex-1"
+                      />
+                      <label htmlFor="avatar-upload">
+                        <input
+                          id="avatar-upload"
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={handleAvatarUpload}
+                          disabled={isSubmitting || isUploadingAvatar}
+                        />
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="icon"
+                          className="cursor-pointer"
+                          disabled={isSubmitting || isUploadingAvatar}
+                          asChild
+                        >
+                          <span>
+                            {isUploadingAvatar ? (
+                              <Loader2 className="w-4 h-4 animate-spin" />
+                            ) : (
+                              <Upload className="w-4 h-4" />
+                            )}
+                          </span>
+                        </Button>
+                      </label>
+                    </div>
+                    {newChannelAvatar && (
+                      <div className="flex items-center gap-2 p-2 bg-secondary/50 rounded-md">
+                        <img 
+                          src={newChannelAvatar} 
+                          alt="Preview" 
+                          className="w-10 h-10 rounded-full object-cover"
+                        />
+                        <span className="text-xs text-muted-foreground truncate flex-1">
+                          Imagem selecionada
+                        </span>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="h-6 w-6"
+                          onClick={() => setNewChannelAvatar("")}
+                        >
+                          <Trash2 className="w-3 h-3 text-destructive" />
+                        </Button>
+                      </div>
+                    )}
+                  </div>
                 </div>
                 <Button type="submit" className="w-full" disabled={isSubmitting}>
                   {isSubmitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
