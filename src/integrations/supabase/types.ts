@@ -35,18 +35,123 @@ export type Database = {
         }
         Relationships: []
       }
+      video_comments: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          updated_at: string
+          user_id: string
+          video_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          id?: string
+          updated_at?: string
+          user_id: string
+          video_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          updated_at?: string
+          user_id?: string
+          video_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "video_comments_video_id_fkey"
+            columns: ["video_id"]
+            isOneToOne: false
+            referencedRelation: "videos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      video_reactions: {
+        Row: {
+          created_at: string
+          id: string
+          reaction_type: string
+          updated_at: string
+          user_id: string
+          video_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          reaction_type: string
+          updated_at?: string
+          user_id: string
+          video_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          reaction_type?: string
+          updated_at?: string
+          user_id?: string
+          video_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "video_reactions_video_id_fkey"
+            columns: ["video_id"]
+            isOneToOne: false
+            referencedRelation: "videos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      video_views: {
+        Row: {
+          created_at: string
+          id: string
+          session_id: string | null
+          user_id: string | null
+          video_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          session_id?: string | null
+          user_id?: string | null
+          video_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          session_id?: string | null
+          user_id?: string | null
+          video_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "video_views_video_id_fkey"
+            columns: ["video_id"]
+            isOneToOne: false
+            referencedRelation: "videos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       videos: {
         Row: {
           channel_avatar: string | null
           channel_name: string
           created_at: string
           created_by: string | null
+          dislike_count: number | null
           duration: string | null
           id: string
+          like_count: number | null
           thumbnail: string
           title: string
           uploaded_at: string | null
           video_url: string
+          view_count: number | null
           views: string | null
         }
         Insert: {
@@ -54,12 +159,15 @@ export type Database = {
           channel_name?: string
           created_at?: string
           created_by?: string | null
+          dislike_count?: number | null
           duration?: string | null
           id?: string
+          like_count?: number | null
           thumbnail: string
           title: string
           uploaded_at?: string | null
           video_url: string
+          view_count?: number | null
           views?: string | null
         }
         Update: {
@@ -67,12 +175,15 @@ export type Database = {
           channel_name?: string
           created_at?: string
           created_by?: string | null
+          dislike_count?: number | null
           duration?: string | null
           id?: string
+          like_count?: number | null
           thumbnail?: string
           title?: string
           uploaded_at?: string | null
           video_url?: string
+          view_count?: number | null
           views?: string | null
         }
         Relationships: []

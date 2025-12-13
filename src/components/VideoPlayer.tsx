@@ -1,12 +1,69 @@
+import { useEffect } from "react";
 import { Video } from "@/types/video";
-import { ArrowLeft, ThumbsUp, ThumbsDown, Share2, Download, MoreHorizontal } from "lucide-react";
+import { ArrowLeft, ThumbsUp, ThumbsDown, Share2, MoreHorizontal } from "lucide-react";
+import { useVideoInteractions } from "@/hooks/useVideoInteractions";
+import VideoComments from "./VideoComments";
+import { toast } from "@/hooks/use-toast";
 
 interface VideoPlayerProps {
   video: Video;
   onBack: () => void;
 }
 
+const formatViewCount = (count: number): string => {
+  if (count >= 1000000) {
+    return `${(count / 1000000).toFixed(1)}M visualizações`;
+  } else if (count >= 1000) {
+    return `${(count / 1000).toFixed(1)}K visualizações`;
+  }
+  return `${count} visualizações`;
+};
+
+const formatCount = (count: number): string => {
+  if (count >= 1000000) {
+    return `${(count / 1000000).toFixed(1)}M`;
+  } else if (count >= 1000) {
+    return `${(count / 1000).toFixed(1)}K`;
+  }
+  return count.toString();
+};
+
 const VideoPlayer = ({ video, onBack }: VideoPlayerProps) => {
+  const { stats, userReaction, registerView, handleReaction } = useVideoInteractions(video.id);
+
+  useEffect(() => {
+    registerView();
+  }, [registerView]);
+
+  const handleShare = async () => {
+    const shareUrl = window.location.href;
+    const shareData = {
+      title: video.title,
+      text: `Assista: ${video.title}`,
+      url: shareUrl,
+    };
+
+    try {
+      if (navigator.share && navigator.canShare(shareData)) {
+        await navigator.share(shareData);
+      } else {
+        await navigator.clipboard.writeText(shareUrl);
+        toast({
+          title: "Link copiado!",
+          description: "O link do vídeo foi copiado para a área de transferência.",
+        });
+      }
+    } catch (error) {
+      if ((error as Error).name !== 'AbortError') {
+        await navigator.clipboard.writeText(shareUrl);
+        toast({
+          title: "Link copiado!",
+          description: "O link do vídeo foi copiado para a área de transferência.",
+        });
+      }
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background animate-fade-in">
       {/* Video Player */}
@@ -44,25 +101,39 @@ const VideoPlayer = ({ video, onBack }: VideoPlayerProps) => {
         </h1>
         
         <p className="text-sm text-muted-foreground">
-          {video.views} • {video.uploadedAt}
+          {formatViewCount(stats.viewCount)} • {video.uploadedAt}
         </p>
 
         {/* Actions */}
         <div className="flex gap-2 overflow-x-auto hide-scrollbar py-2">
-          <button className="flex items-center gap-2 bg-secondary hover:bg-accent px-4 py-2 rounded-full transition-colors">
-            <ThumbsUp className="w-5 h-5" />
-            <span className="text-sm font-medium">12K</span>
+          <button 
+            onClick={() => handleReaction('like')}
+            className={`flex items-center gap-2 px-4 py-2 rounded-full transition-colors ${
+              userReaction.type === 'like' 
+                ? 'bg-primary text-primary-foreground' 
+                : 'bg-secondary hover:bg-accent'
+            }`}
+          >
+            <ThumbsUp className={`w-5 h-5 ${userReaction.type === 'like' ? 'fill-current' : ''}`} />
+            <span className="text-sm font-medium">{formatCount(stats.likeCount)}</span>
           </button>
-          <button className="flex items-center gap-2 bg-secondary hover:bg-accent px-4 py-2 rounded-full transition-colors">
-            <ThumbsDown className="w-5 h-5" />
+          <button 
+            onClick={() => handleReaction('dislike')}
+            className={`flex items-center gap-2 px-4 py-2 rounded-full transition-colors ${
+              userReaction.type === 'dislike' 
+                ? 'bg-destructive text-destructive-foreground' 
+                : 'bg-secondary hover:bg-accent'
+            }`}
+          >
+            <ThumbsDown className={`w-5 h-5 ${userReaction.type === 'dislike' ? 'fill-current' : ''}`} />
+            <span className="text-sm font-medium">{formatCount(stats.dislikeCount)}</span>
           </button>
-          <button className="flex items-center gap-2 bg-secondary hover:bg-accent px-4 py-2 rounded-full transition-colors">
+          <button 
+            onClick={handleShare}
+            className="flex items-center gap-2 bg-secondary hover:bg-accent px-4 py-2 rounded-full transition-colors"
+          >
             <Share2 className="w-5 h-5" />
             <span className="text-sm font-medium">Compartilhar</span>
-          </button>
-          <button className="flex items-center gap-2 bg-secondary hover:bg-accent px-4 py-2 rounded-full transition-colors">
-            <Download className="w-5 h-5" />
-            <span className="text-sm font-medium">Download</span>
           </button>
           <button className="flex items-center gap-2 bg-secondary hover:bg-accent px-4 py-2 rounded-full transition-colors">
             <MoreHorizontal className="w-5 h-5" />
@@ -97,6 +168,9 @@ const VideoPlayer = ({ video, onBack }: VideoPlayerProps) => {
             Mostrar mais
           </button>
         </div>
+
+        {/* Comments */}
+        <VideoComments videoId={video.id} />
       </div>
     </div>
   );
