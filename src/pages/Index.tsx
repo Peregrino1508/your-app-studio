@@ -16,8 +16,9 @@ import { useAllSeries } from "@/hooks/useSeries";
 import { Video } from "@/types/video";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/hooks/use-toast";
-import { LogIn, LogOut, Loader2, Settings, User, Tv, Film, ChevronLeft, ChevronRight } from "lucide-react";
+import { LogIn, LogOut, Loader2, Settings, User, Tv, Film, ChevronLeft, ChevronRight, Users } from "lucide-react";
 import PlatformSettings from "@/components/PlatformSettings";
+import { useQuery } from "@tanstack/react-query";
 
 const Index = () => {
   const navigate = useNavigate();
@@ -35,6 +36,17 @@ const Index = () => {
   const { channels } = useChannels();
   const { subscribedChannelIds } = useUserSubscriptions(user?.id);
   const { allSeries, allSeasons } = useAllSeries();
+
+  // Total users count (admin only)
+  const { data: totalUsers } = useQuery({
+    queryKey: ["total-users-count"],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("get_total_users_count");
+      if (error) throw error;
+      return data as number;
+    },
+    enabled: isAdmin,
+  });
 
   // Derive subscribed channels
   const subscribedChannels = channels.filter(c => subscribedChannelIds.includes(c.id));
@@ -187,6 +199,11 @@ const Index = () => {
             <>
               {isAdmin && (
                 <>
+                  <div className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-secondary text-sm">
+                    <Users className="w-4 h-4 text-muted-foreground" />
+                    <span className="font-medium">{totalUsers ?? 0}</span>
+                    <span className="text-muted-foreground">usuários</span>
+                  </div>
                   <PlatformSettings />
                   <Button
                     variant="ghost"
