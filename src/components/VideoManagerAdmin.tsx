@@ -50,6 +50,7 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo }:
     seriesId: "",
     seasonId: "",
     episodeNumber: "",
+    description: "",
   });
 
   const [newChannelName, setNewChannelName] = useState("");
@@ -79,6 +80,7 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo }:
       seriesId: "",
       seasonId: "",
       episodeNumber: "",
+      description: "",
     });
     setEditingVideo(null);
   };
@@ -114,6 +116,7 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo }:
       seriesId: formData.seriesId || undefined,
       seasonId: formData.seasonId || undefined,
       episodeNumber: formData.episodeNumber ? parseInt(formData.episodeNumber) : undefined,
+      description: formData.description || undefined,
     };
 
     try {
@@ -157,6 +160,7 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo }:
       seriesId: video.seriesId || "",
       seasonId: video.seasonId || "",
       episodeNumber: video.episodeNumber?.toString() || "",
+      description: video.description || "",
     });
     setEditingVideo(video);
     setIsOpen(true);
@@ -667,6 +671,17 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo }:
                   onChange={(e) => setFormData({ ...formData, duration: e.target.value })}
                   placeholder="Ex: 45:30"
                   disabled={isSubmitting}
+                />
+              </div>
+              <div>
+                <Label htmlFor="description">Descrição do Vídeo</Label>
+                <textarea
+                  id="description"
+                  value={formData.description}
+                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                  placeholder="Escreva uma descrição personalizada para este capítulo..."
+                  disabled={isSubmitting}
+                  className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 min-h-[80px] resize-y"
                 />
               </div>
               <Button type="submit" className="w-full" disabled={isSubmitting || !formData.channelId}>

@@ -17,6 +17,9 @@ const mapDbVideoToVideo = (dbVideo: any): Video => ({
   seriesId: dbVideo.series_id || undefined,
   seasonId: dbVideo.season_id || undefined,
   episodeNumber: dbVideo.episode_number || undefined,
+  description: dbVideo.description || undefined,
+  seriesName: dbVideo.series?.name || undefined,
+  seasonName: dbVideo.season?.name || dbVideo.season?.season_number ? `Temporada ${dbVideo.season?.season_number}` : undefined,
 });
 
 export const useVideosDB = () => {
@@ -27,7 +30,11 @@ export const useVideosDB = () => {
     try {
       const { data, error } = await supabase
         .from("videos")
-        .select("*")
+        .select(`
+          *,
+          series:series_id(name),
+          season:season_id(name, season_number)
+        `)
         .order("created_at", { ascending: false });
 
       if (error) throw error;
@@ -65,8 +72,13 @@ export const useVideosDB = () => {
           series_id: video.seriesId || null,
           season_id: video.seasonId || null,
           episode_number: video.episodeNumber || null,
+          description: video.description || null,
         })
-        .select()
+        .select(`
+          *,
+          series:series_id(name),
+          season:season_id(name, season_number)
+        `)
         .single();
 
       if (error) throw error;
@@ -94,6 +106,7 @@ export const useVideosDB = () => {
           series_id: video.seriesId || null,
           season_id: video.seasonId || null,
           episode_number: video.episodeNumber || null,
+          description: video.description || null,
         })
         .eq("id", video.id);
 

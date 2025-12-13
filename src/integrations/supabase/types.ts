@@ -279,6 +279,7 @@ export type Database = {
           channel_name: string
           created_at: string
           created_by: string | null
+          description: string | null
           dislike_count: number | null
           duration: string | null
           episode_number: number | null
@@ -299,6 +300,7 @@ export type Database = {
           channel_name?: string
           created_at?: string
           created_by?: string | null
+          description?: string | null
           dislike_count?: number | null
           duration?: string | null
           episode_number?: number | null
@@ -319,6 +321,7 @@ export type Database = {
           channel_name?: string
           created_at?: string
           created_by?: string | null
+          description?: string | null
           dislike_count?: number | null
           duration?: string | null
           episode_number?: number | null
