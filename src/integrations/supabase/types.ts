@@ -298,6 +298,7 @@ export type Database = {
       }
       videos: {
         Row: {
+          category: string | null
           channel_avatar: string | null
           channel_id: string | null
           channel_name: string
@@ -319,6 +320,7 @@ export type Database = {
           views: string | null
         }
         Insert: {
+          category?: string | null
           channel_avatar?: string | null
           channel_id?: string | null
           channel_name?: string
@@ -340,6 +342,7 @@ export type Database = {
           views?: string | null
         }
         Update: {
+          category?: string | null
           channel_avatar?: string | null
           channel_id?: string | null
           channel_name?: string

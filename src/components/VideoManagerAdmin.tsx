@@ -5,10 +5,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Trash2, Edit2, Loader2, Tv, Film, Layers, Upload, ImageIcon } from "lucide-react";
+import { Plus, Trash2, Edit2, Loader2, Tv, Film, Layers, Upload, ImageIcon, Tag } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useChannels, Channel } from "@/hooks/useChannels";
 import { useSeries, useSeasons, useAllSeries, Series, Season } from "@/hooks/useSeries";
+import { categories } from "@/data/mockVideos";
 
 interface VideoManagerProps {
   videos: Video[];
@@ -51,6 +52,7 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo }:
     seasonId: "",
     episodeNumber: "",
     description: "",
+    category: "all",
   });
 
   const [newChannelName, setNewChannelName] = useState("");
@@ -82,6 +84,7 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo }:
       seasonId: "",
       episodeNumber: "",
       description: "",
+      category: "all",
     });
     setEditingVideo(null);
   };
@@ -118,6 +121,7 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo }:
       seasonId: formData.seasonId || undefined,
       episodeNumber: formData.episodeNumber ? parseInt(formData.episodeNumber) : undefined,
       description: formData.description || undefined,
+      category: formData.category || "all",
     };
 
     try {
@@ -162,6 +166,7 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo }:
       seasonId: video.seasonId || "",
       episodeNumber: video.episodeNumber?.toString() || "",
       description: video.description || "",
+      category: video.category || "all",
     });
     setEditingVideo(video);
     setIsOpen(true);
@@ -769,6 +774,28 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo }:
                   disabled={isSubmitting}
                   className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 min-h-[80px] resize-y"
                 />
+              </div>
+              <div>
+                <Label className="flex items-center gap-2">
+                  <Tag className="w-4 h-4" />
+                  Categoria/Gênero
+                </Label>
+                <Select
+                  value={formData.category}
+                  onValueChange={(value) => setFormData({ ...formData, category: value })}
+                  disabled={isSubmitting}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Selecione uma categoria" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {categories.map((cat) => (
+                      <SelectItem key={cat.id} value={cat.id}>
+                        {cat.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
               <Button type="submit" className="w-full" disabled={isSubmitting || !formData.channelId}>
                 {isSubmitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
