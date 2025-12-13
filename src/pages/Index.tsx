@@ -3,8 +3,10 @@ import Header from "@/components/Header";
 import CategoryChips from "@/components/CategoryChips";
 import VideoCard from "@/components/VideoCard";
 import VideoPlayer from "@/components/VideoPlayer";
+import VideoManager from "@/components/VideoManager";
 import BottomNav from "@/components/BottomNav";
-import { categories, mockVideos } from "@/data/mockVideos";
+import { categories } from "@/data/mockVideos";
+import { useVideos } from "@/hooks/useVideos";
 import { Video } from "@/types/video";
 
 const Index = () => {
@@ -12,8 +14,11 @@ const Index = () => {
   const [activeTab, setActiveTab] = useState("home");
   const [selectedVideo, setSelectedVideo] = useState<Video | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const [showManager, setShowManager] = useState(false);
 
-  const filteredVideos = mockVideos.filter((video) => {
+  const { videos, addVideo, updateVideo, deleteVideo } = useVideos();
+
+  const filteredVideos = videos.filter((video) => {
     if (searchQuery) {
       return video.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
              video.channelName.toLowerCase().includes(searchQuery.toLowerCase());
@@ -47,6 +52,24 @@ const Index = () => {
       />
       
       <main className="px-4 py-4">
+        <div className="flex justify-end mb-4">
+          <button
+            onClick={() => setShowManager(!showManager)}
+            className="text-sm text-primary hover:underline"
+          >
+            {showManager ? "Ocultar Gerenciador" : "Gerenciar Vídeos"}
+          </button>
+        </div>
+
+        {showManager && (
+          <VideoManager
+            videos={videos}
+            onAddVideo={addVideo}
+            onUpdateVideo={updateVideo}
+            onDeleteVideo={deleteVideo}
+          />
+        )}
+
         {searchQuery && (
           <p className="text-sm text-muted-foreground mb-4">
             Resultados para "{searchQuery}"

@@ -18,13 +18,22 @@ const VideoPlayer = ({ video, onBack }: VideoPlayerProps) => {
           <ArrowLeft className="w-5 h-5 text-foreground" />
         </button>
         <div className="aspect-video bg-secondary">
-          <video
-            src={video.videoUrl}
-            poster={video.thumbnail}
-            controls
-            autoPlay
-            className="w-full h-full object-contain"
-          />
+          {video.videoUrl.includes("drive.google.com") ? (
+            <iframe
+              src={video.videoUrl}
+              className="w-full h-full"
+              allow="autoplay; encrypted-media"
+              allowFullScreen
+            />
+          ) : (
+            <video
+              src={video.videoUrl}
+              poster={video.thumbnail}
+              controls
+              autoPlay
+              className="w-full h-full object-contain"
+            />
+          )}
         </div>
       </div>
 
