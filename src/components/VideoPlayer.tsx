@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect } from "react";
 import { Video } from "@/types/video";
 import { ArrowLeft, ThumbsUp, ThumbsDown, Share2, MoreHorizontal, Bell, BellOff } from "lucide-react";
 import { useVideoInteractions } from "@/hooks/useVideoInteractions";
@@ -39,8 +39,6 @@ const formatSubscriberCount = (count: number): string => {
   return `${count} inscritos`;
 };
 
-const VIEW_THRESHOLD_SECONDS = 30;
-
 const VideoPlayer = ({ video, onBack }: VideoPlayerProps) => {
   const { user } = useAuth();
   const { stats, userReaction, registerView, handleReaction } = useVideoInteractions(video.id);
@@ -48,43 +46,11 @@ const VideoPlayer = ({ video, onBack }: VideoPlayerProps) => {
     video.channelId,
     user?.id
   );
-  
-  const [viewRegistered, setViewRegistered] = useState(false);
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const watchTimeRef = useRef(0);
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
 
-  // For native video: track actual watch time
+  // Conta visualização imediatamente ao abrir o vídeo
   useEffect(() => {
-    const videoElement = videoRef.current;
-    if (!videoElement || video.videoUrl.includes("drive.google.com")) return;
-
-    const handleTimeUpdate = () => {
-      if (!viewRegistered && videoElement.currentTime >= VIEW_THRESHOLD_SECONDS) {
-        registerView();
-        setViewRegistered(true);
-      }
-    };
-
-    videoElement.addEventListener("timeupdate", handleTimeUpdate);
-    return () => videoElement.removeEventListener("timeupdate", handleTimeUpdate);
-  }, [registerView, viewRegistered, video.videoUrl]);
-
-  // For iframe (Google Drive): use a 30-second timer since we can't access iframe video state
-  useEffect(() => {
-    if (!video.videoUrl.includes("drive.google.com") || viewRegistered) return;
-
-    timerRef.current = setTimeout(() => {
-      registerView();
-      setViewRegistered(true);
-    }, VIEW_THRESHOLD_SECONDS * 1000);
-
-    return () => {
-      if (timerRef.current) {
-        clearTimeout(timerRef.current);
-      }
-    };
-  }, [registerView, viewRegistered, video.videoUrl]);
+    registerView();
+  }, [registerView]);
 
   const handleShare = async () => {
     const shareUrl = window.location.href;
@@ -147,7 +113,6 @@ const VideoPlayer = ({ video, onBack }: VideoPlayerProps) => {
             />
           ) : (
             <video
-              ref={videoRef}
               src={video.videoUrl}
               poster={video.thumbnail}
               controls
