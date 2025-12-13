@@ -14,6 +14,9 @@ const mapDbVideoToVideo = (dbVideo: any): Video => ({
   duration: dbVideo.duration || "0:00",
   videoUrl: dbVideo.video_url,
   channelId: dbVideo.channel_id || undefined,
+  seriesId: dbVideo.series_id || undefined,
+  seasonId: dbVideo.season_id || undefined,
+  episodeNumber: dbVideo.episode_number || undefined,
 });
 
 export const useVideosDB = () => {
@@ -59,6 +62,9 @@ export const useVideosDB = () => {
           duration: video.duration,
           video_url: video.videoUrl,
           channel_id: video.channelId || null,
+          series_id: video.seriesId || null,
+          season_id: video.seasonId || null,
+          episode_number: video.episodeNumber || null,
         })
         .select()
         .single();
@@ -85,6 +91,9 @@ export const useVideosDB = () => {
           duration: video.duration,
           video_url: video.videoUrl,
           channel_id: video.channelId || null,
+          series_id: video.seriesId || null,
+          season_id: video.seasonId || null,
+          episode_number: video.episodeNumber || null,
         })
         .eq("id", video.id);
 

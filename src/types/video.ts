@@ -9,6 +9,9 @@ export interface Video {
   duration: string;
   videoUrl: string;
   channelId?: string;
+  seriesId?: string;
+  seasonId?: string;
+  episodeNumber?: number;
 }
 
 export interface Category {

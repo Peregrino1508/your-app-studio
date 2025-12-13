@@ -1,13 +1,14 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Video } from "@/types/video";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Trash2, Edit2, Loader2, Tv } from "lucide-react";
+import { Plus, Trash2, Edit2, Loader2, Tv, Film, Layers } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useChannels, Channel } from "@/hooks/useChannels";
+import { useSeries, useSeasons, useAllSeries, Series, Season } from "@/hooks/useSeries";
 
 interface VideoManagerProps {
   videos: Video[];
@@ -32,29 +33,52 @@ const extractGoogleDriveId = (url: string): string | null => {
 
 const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo }: VideoManagerProps) => {
   const { channels, addChannel, deleteChannel } = useChannels();
+  const { allSeries, allSeasons, refetch: refetchAllSeries } = useAllSeries();
+  
   const [isOpen, setIsOpen] = useState(false);
   const [isChannelOpen, setIsChannelOpen] = useState(false);
+  const [isSeriesOpen, setIsSeriesOpen] = useState(false);
+  const [isSeasonOpen, setIsSeasonOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [editingVideo, setEditingVideo] = useState<Video | null>(null);
+  
   const [formData, setFormData] = useState({
     title: "",
     driveUrl: "",
-    channelName: "",
-    channelAvatar: "",
     duration: "",
     channelId: "",
+    seriesId: "",
+    seasonId: "",
+    episodeNumber: "",
   });
+
   const [newChannelName, setNewChannelName] = useState("");
   const [newChannelAvatar, setNewChannelAvatar] = useState("");
+  const [newSeriesName, setNewSeriesName] = useState("");
+  const [newSeriesChannelId, setNewSeriesChannelId] = useState("");
+  const [newSeriesThumbnail, setNewSeriesThumbnail] = useState("");
+  const [newSeasonSeriesId, setNewSeasonSeriesId] = useState("");
+  const [newSeasonNumber, setNewSeasonNumber] = useState("");
+  const [newSeasonName, setNewSeasonName] = useState("");
+
+  // Get filtered series and seasons based on selection
+  const filteredSeries = formData.channelId 
+    ? allSeries.filter(s => s.channel_id === formData.channelId)
+    : allSeries;
+  
+  const filteredSeasons = formData.seriesId
+    ? allSeasons.filter(s => s.series_id === formData.seriesId)
+    : [];
 
   const resetForm = () => {
     setFormData({
       title: "",
       driveUrl: "",
-      channelName: "",
-      channelAvatar: "",
       duration: "",
       channelId: "",
+      seriesId: "",
+      seasonId: "",
+      episodeNumber: "",
     });
     setEditingVideo(null);
   };
@@ -73,19 +97,23 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo }:
     }
 
     const selectedChannel = channels.find(c => c.id === formData.channelId);
+    const selectedSeries = allSeries.find(s => s.id === formData.seriesId);
 
     setIsSubmitting(true);
 
     const videoData = {
       title: formData.title,
       thumbnail: `https://drive.google.com/thumbnail?id=${driveId}&sz=w640`,
-      channelName: selectedChannel?.name || formData.channelName || "Meu Canal",
-      channelAvatar: selectedChannel?.avatar_url || formData.channelAvatar || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&h=100&fit=crop",
+      channelName: selectedChannel?.name || "Meu Canal",
+      channelAvatar: selectedChannel?.avatar_url || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&h=100&fit=crop",
       views: editingVideo?.views || "0 visualizações",
       uploadedAt: editingVideo?.uploadedAt || "Agora",
       duration: formData.duration || "0:00",
       videoUrl: `https://drive.google.com/file/d/${driveId}/preview`,
       channelId: formData.channelId || undefined,
+      seriesId: formData.seriesId || undefined,
+      seasonId: formData.seasonId || undefined,
+      episodeNumber: formData.episodeNumber ? parseInt(formData.episodeNumber) : undefined,
     };
 
     try {
@@ -124,10 +152,11 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo }:
     setFormData({
       title: video.title,
       driveUrl: driveId,
-      channelName: video.channelName,
-      channelAvatar: video.channelAvatar,
       duration: video.duration,
       channelId: video.channelId || "",
+      seriesId: video.seriesId || "",
+      seasonId: video.seasonId || "",
+      episodeNumber: video.episodeNumber?.toString() || "",
     });
     setEditingVideo(video);
     setIsOpen(true);
@@ -171,6 +200,74 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo }:
     setIsSubmitting(false);
   };
 
+  const handleAddSeries = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newSeriesName.trim() || !newSeriesChannelId) return;
+
+    setIsSubmitting(true);
+    try {
+      const { data, error } = await (await import("@/integrations/supabase/client")).supabase
+        .from("series")
+        .insert({
+          name: newSeriesName.trim(),
+          channel_id: newSeriesChannelId,
+          thumbnail_url: newSeriesThumbnail.trim() || null,
+        })
+        .select()
+        .single();
+
+      if (error) throw error;
+
+      toast({ title: "Novela/Série criada!" });
+      setNewSeriesName("");
+      setNewSeriesChannelId("");
+      setNewSeriesThumbnail("");
+      setIsSeriesOpen(false);
+      refetchAllSeries();
+    } catch (error: any) {
+      toast({
+        title: "Erro ao criar série",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
+    setIsSubmitting(false);
+  };
+
+  const handleAddSeason = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newSeasonSeriesId || !newSeasonNumber) return;
+
+    setIsSubmitting(true);
+    try {
+      const { data, error } = await (await import("@/integrations/supabase/client")).supabase
+        .from("seasons")
+        .insert({
+          series_id: newSeasonSeriesId,
+          season_number: parseInt(newSeasonNumber),
+          name: newSeasonName.trim() || null,
+        })
+        .select()
+        .single();
+
+      if (error) throw error;
+
+      toast({ title: "Temporada criada!" });
+      setNewSeasonSeriesId("");
+      setNewSeasonNumber("");
+      setNewSeasonName("");
+      setIsSeasonOpen(false);
+      refetchAllSeries();
+    } catch (error: any) {
+      toast({
+        title: "Erro ao criar temporada",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
+    setIsSubmitting(false);
+  };
+
   const handleDeleteChannel = async (channelId: string) => {
     const result = await deleteChannel(channelId);
     if (result.success) {
@@ -182,6 +279,36 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo }:
         variant: "destructive",
       });
     }
+  };
+
+  const handleDeleteSeries = async (seriesId: string) => {
+    try {
+      const { error } = await (await import("@/integrations/supabase/client")).supabase
+        .from("series")
+        .delete()
+        .eq("id", seriesId);
+
+      if (error) throw error;
+
+      toast({ title: "Série removida!" });
+      refetchAllSeries();
+    } catch (error: any) {
+      toast({
+        title: "Erro ao remover série",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
+  };
+
+  const getSeriesName = (seriesId: string) => {
+    return allSeries.find(s => s.id === seriesId)?.name || "Série";
+  };
+
+  const getSeasonDisplay = (seasonId: string) => {
+    const season = allSeasons.find(s => s.id === seasonId);
+    if (!season) return "";
+    return season.name || `Temporada ${season.season_number}`;
   };
 
   return (
@@ -243,7 +370,6 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo }:
                   <img src={channel.avatar_url} alt={channel.name} className="w-5 h-5 rounded-full object-cover" />
                 )}
                 <span className="text-sm text-foreground">{channel.name}</span>
-                <span className="text-xs text-muted-foreground">({channel.subscriber_count})</span>
                 <Button variant="ghost" size="icon" className="h-5 w-5" onClick={() => handleDeleteChannel(channel.id)}>
                   <Trash2 className="w-3 h-3 text-destructive" />
                 </Button>
@@ -251,7 +377,172 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo }:
             ))}
           </div>
         ) : (
-          <p className="text-sm text-muted-foreground">Nenhum canal criado. Crie um canal para organizar seus vídeos.</p>
+          <p className="text-sm text-muted-foreground">Nenhum canal criado.</p>
+        )}
+      </div>
+
+      {/* Series Management */}
+      <div className="pb-4 border-b border-border">
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="text-md font-semibold text-foreground flex items-center gap-2">
+            <Film className="w-4 h-4" />
+            Novelas/Séries
+          </h3>
+          <Dialog open={isSeriesOpen} onOpenChange={setIsSeriesOpen}>
+            <DialogTrigger asChild>
+              <Button size="sm" variant="outline" className="gap-2" disabled={channels.length === 0}>
+                <Plus className="w-4 h-4" />
+                Nova Série
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-md">
+              <DialogHeader>
+                <DialogTitle>Criar Nova Novela/Série</DialogTitle>
+              </DialogHeader>
+              <form onSubmit={handleAddSeries} className="space-y-4">
+                <div>
+                  <Label>Canal *</Label>
+                  <Select value={newSeriesChannelId} onValueChange={setNewSeriesChannelId}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Selecione um canal" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {channels.map((channel) => (
+                        <SelectItem key={channel.id} value={channel.id}>
+                          {channel.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label htmlFor="seriesName">Nome da Novela/Série *</Label>
+                  <Input
+                    id="seriesName"
+                    value={newSeriesName}
+                    onChange={(e) => setNewSeriesName(e.target.value)}
+                    placeholder="Ex: Maria do Bairro, A Usurpadora..."
+                    required
+                    disabled={isSubmitting}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="seriesThumbnail">URL da Capa</Label>
+                  <Input
+                    id="seriesThumbnail"
+                    value={newSeriesThumbnail}
+                    onChange={(e) => setNewSeriesThumbnail(e.target.value)}
+                    placeholder="URL da imagem de capa"
+                    disabled={isSubmitting}
+                  />
+                </div>
+                <Button type="submit" className="w-full" disabled={isSubmitting || !newSeriesChannelId}>
+                  {isSubmitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                  Criar Série
+                </Button>
+              </form>
+            </DialogContent>
+          </Dialog>
+        </div>
+        
+        {allSeries.length > 0 ? (
+          <div className="flex flex-wrap gap-2">
+            {allSeries.map((series) => (
+              <div key={series.id} className="flex items-center gap-2 bg-secondary/50 px-3 py-1.5 rounded-full">
+                <span className="text-sm text-foreground">{series.name}</span>
+                <span className="text-xs text-muted-foreground">
+                  ({channels.find(c => c.id === series.channel_id)?.name})
+                </span>
+                <Button variant="ghost" size="icon" className="h-5 w-5" onClick={() => handleDeleteSeries(series.id)}>
+                  <Trash2 className="w-3 h-3 text-destructive" />
+                </Button>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="text-sm text-muted-foreground">Nenhuma série criada. Crie um canal primeiro.</p>
+        )}
+      </div>
+
+      {/* Season Management */}
+      <div className="pb-4 border-b border-border">
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="text-md font-semibold text-foreground flex items-center gap-2">
+            <Layers className="w-4 h-4" />
+            Temporadas
+          </h3>
+          <Dialog open={isSeasonOpen} onOpenChange={setIsSeasonOpen}>
+            <DialogTrigger asChild>
+              <Button size="sm" variant="outline" className="gap-2" disabled={allSeries.length === 0}>
+                <Plus className="w-4 h-4" />
+                Nova Temporada
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-md">
+              <DialogHeader>
+                <DialogTitle>Criar Nova Temporada</DialogTitle>
+              </DialogHeader>
+              <form onSubmit={handleAddSeason} className="space-y-4">
+                <div>
+                  <Label>Série *</Label>
+                  <Select value={newSeasonSeriesId} onValueChange={setNewSeasonSeriesId}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Selecione uma série" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {allSeries.map((series) => (
+                        <SelectItem key={series.id} value={series.id}>
+                          {series.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label htmlFor="seasonNumber">Número da Temporada *</Label>
+                  <Input
+                    id="seasonNumber"
+                    type="number"
+                    min="1"
+                    value={newSeasonNumber}
+                    onChange={(e) => setNewSeasonNumber(e.target.value)}
+                    placeholder="Ex: 1, 2, 3..."
+                    required
+                    disabled={isSubmitting}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="seasonName">Nome da Temporada (opcional)</Label>
+                  <Input
+                    id="seasonName"
+                    value={newSeasonName}
+                    onChange={(e) => setNewSeasonName(e.target.value)}
+                    placeholder="Ex: Primeira Fase, Início..."
+                    disabled={isSubmitting}
+                  />
+                </div>
+                <Button type="submit" className="w-full" disabled={isSubmitting || !newSeasonSeriesId || !newSeasonNumber}>
+                  {isSubmitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                  Criar Temporada
+                </Button>
+              </form>
+            </DialogContent>
+          </Dialog>
+        </div>
+        
+        {allSeasons.length > 0 ? (
+          <div className="flex flex-wrap gap-2">
+            {allSeasons.map((season) => (
+              <div key={season.id} className="flex items-center gap-2 bg-secondary/50 px-3 py-1.5 rounded-full">
+                <span className="text-sm text-foreground">
+                  {getSeriesName(season.series_id)} - T{season.season_number}
+                  {season.name && ` (${season.name})`}
+                </span>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="text-sm text-muted-foreground">Nenhuma temporada criada. Crie uma série primeiro.</p>
         )}
       </div>
 
@@ -262,21 +553,21 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo }:
           <DialogTrigger asChild>
             <Button size="sm" className="gap-2">
               <Plus className="w-4 h-4" />
-              Adicionar Vídeo
+              Adicionar Capítulo
             </Button>
           </DialogTrigger>
           <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle>{editingVideo ? "Editar Vídeo" : "Adicionar Vídeo"}</DialogTitle>
+              <DialogTitle>{editingVideo ? "Editar Capítulo" : "Adicionar Capítulo"}</DialogTitle>
             </DialogHeader>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <Label htmlFor="title">Título do Vídeo *</Label>
+                <Label htmlFor="title">Título do Capítulo *</Label>
                 <Input
                   id="title"
                   value={formData.title}
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                  placeholder="Ex: Meu primeiro vídeo"
+                  placeholder="Ex: Capítulo 1 - O Início"
                   required
                   disabled={isSubmitting}
                 />
@@ -296,10 +587,10 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo }:
                 </p>
               </div>
               <div>
-                <Label htmlFor="channelSelect">Canal *</Label>
+                <Label>Canal *</Label>
                 <Select
                   value={formData.channelId}
-                  onValueChange={(value) => setFormData({ ...formData, channelId: value })}
+                  onValueChange={(value) => setFormData({ ...formData, channelId: value, seriesId: "", seasonId: "" })}
                   disabled={isSubmitting}
                 >
                   <SelectTrigger>
@@ -313,9 +604,60 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo }:
                     ))}
                   </SelectContent>
                 </Select>
-                <p className="text-xs text-muted-foreground mt-1">
-                  Crie um canal primeiro se não houver opções
-                </p>
+              </div>
+              {formData.channelId && filteredSeries.length > 0 && (
+                <div>
+                  <Label>Novela/Série *</Label>
+                  <Select
+                    value={formData.seriesId}
+                    onValueChange={(value) => setFormData({ ...formData, seriesId: value, seasonId: "" })}
+                    disabled={isSubmitting}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Selecione uma série" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {filteredSeries.map((series) => (
+                        <SelectItem key={series.id} value={series.id}>
+                          {series.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+              {formData.seriesId && filteredSeasons.length > 0 && (
+                <div>
+                  <Label>Temporada</Label>
+                  <Select
+                    value={formData.seasonId}
+                    onValueChange={(value) => setFormData({ ...formData, seasonId: value })}
+                    disabled={isSubmitting}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Selecione uma temporada" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {filteredSeasons.map((season) => (
+                        <SelectItem key={season.id} value={season.id}>
+                          Temporada {season.season_number}{season.name && ` - ${season.name}`}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+              <div>
+                <Label htmlFor="episodeNumber">Número do Capítulo</Label>
+                <Input
+                  id="episodeNumber"
+                  type="number"
+                  min="1"
+                  value={formData.episodeNumber}
+                  onChange={(e) => setFormData({ ...formData, episodeNumber: e.target.value })}
+                  placeholder="Ex: 1, 2, 3..."
+                  disabled={isSubmitting}
+                />
               </div>
               <div>
                 <Label htmlFor="duration">Duração</Label>
@@ -323,13 +665,13 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo }:
                   id="duration"
                   value={formData.duration}
                   onChange={(e) => setFormData({ ...formData, duration: e.target.value })}
-                  placeholder="Ex: 10:30"
+                  placeholder="Ex: 45:30"
                   disabled={isSubmitting}
                 />
               </div>
               <Button type="submit" className="w-full" disabled={isSubmitting || !formData.channelId}>
                 {isSubmitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-                {editingVideo ? "Salvar Alterações" : "Adicionar Vídeo"}
+                {editingVideo ? "Salvar Alterações" : "Adicionar Capítulo"}
               </Button>
             </form>
           </DialogContent>
@@ -342,7 +684,11 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo }:
             <div key={video.id} className="flex items-center justify-between p-2 bg-secondary/50 rounded-lg">
               <div className="flex-1 min-w-0">
                 <span className="text-sm text-foreground truncate block">{video.title}</span>
-                <span className="text-xs text-muted-foreground">{video.channelName}</span>
+                <span className="text-xs text-muted-foreground">
+                  {video.channelName}
+                  {video.seriesId && ` • ${getSeriesName(video.seriesId)}`}
+                  {video.episodeNumber && ` • Cap. ${video.episodeNumber}`}
+                </span>
               </div>
               <div className="flex gap-1">
                 <Button variant="ghost" size="icon" onClick={() => handleEdit(video)}>
@@ -359,7 +705,7 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo }:
 
       {videos.length === 0 && (
         <p className="text-sm text-muted-foreground text-center py-4">
-          Nenhum vídeo cadastrado. Clique em "Adicionar Vídeo" para começar.
+          Nenhum capítulo cadastrado. Crie um canal, série e temporada primeiro.
         </p>
       )}
     </div>
