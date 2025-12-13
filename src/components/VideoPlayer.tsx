@@ -41,16 +41,11 @@ const formatSubscriberCount = (count: number): string => {
 
 const VideoPlayer = ({ video, onBack }: VideoPlayerProps) => {
   const { user } = useAuth();
-  const { stats, userReaction, registerView, handleReaction } = useVideoInteractions(video.id);
+  const { stats, userReaction, handleReaction } = useVideoInteractions(video.id);
   const { isSubscribed, subscriberCount, toggleSubscription, isLoading: isSubLoading } = useChannelSubscription(
     video.channelId,
     user?.id
   );
-
-  // Conta visualização imediatamente ao abrir o vídeo
-  useEffect(() => {
-    registerView();
-  }, [registerView]);
 
   const handleShare = async () => {
     const shareUrl = window.location.href;

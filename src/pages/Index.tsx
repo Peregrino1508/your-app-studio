@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
 import Header from "@/components/Header";
 import CategoryChips from "@/components/CategoryChips";
 import VideoCard from "@/components/VideoCard";
@@ -83,7 +84,19 @@ const Index = () => {
     setSearchQuery(query);
   };
 
-  const handleVideoClick = (video: Video) => {
+  const registerViewOnClick = async (videoId: string) => {
+    try {
+      await supabase.from("video_views").insert({
+        video_id: videoId,
+        user_id: user?.id || null,
+        session_id: null,
+      });
+    } catch (error) {
+      console.error("Erro ao registrar visualização:", error);
+    }
+  };
+
+  const handleVideoClick = async (video: Video) => {
     if (!user) {
       toast({
         title: "Login necessário",
@@ -92,6 +105,8 @@ const Index = () => {
       navigate("/auth");
       return;
     }
+
+    await registerViewOnClick(video.id);
     setSelectedVideo(video);
   };
 
