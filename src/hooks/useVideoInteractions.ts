@@ -78,15 +78,29 @@ export const useVideoInteractions = (videoId: string) => {
 
     try {
       if (userId) {
-        await supabase.from("video_views").upsert(
-          { video_id: videoId, user_id: userId },
-          { onConflict: 'video_id,user_id', ignoreDuplicates: true }
-        );
+        // Check if view already exists for this user
+        const { data: existing } = await supabase
+          .from("video_views")
+          .select("id")
+          .eq("video_id", videoId)
+          .eq("user_id", userId)
+          .maybeSingle();
+        
+        if (!existing) {
+          await supabase.from("video_views").insert({ video_id: videoId, user_id: userId });
+        }
       } else {
-        await supabase.from("video_views").upsert(
-          { video_id: videoId, session_id: sessionId },
-          { onConflict: 'video_id,session_id', ignoreDuplicates: true }
-        );
+        // Check if view already exists for this session
+        const { data: existing } = await supabase
+          .from("video_views")
+          .select("id")
+          .eq("video_id", videoId)
+          .eq("session_id", sessionId)
+          .maybeSingle();
+        
+        if (!existing) {
+          await supabase.from("video_views").insert({ video_id: videoId, session_id: sessionId });
+        }
       }
       await fetchStats();
     } catch (error) {
