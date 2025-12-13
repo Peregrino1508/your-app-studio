@@ -74,17 +74,17 @@ export const useVideoInteractions = (videoId: string) => {
 
   const registerView = useCallback(async () => {
     try {
-      // Always insert a new view - each click counts as a new view
+      // Insert a single view - each click counts as one view
       await supabase.from("video_views").insert({ 
         video_id: videoId, 
-        user_id: userId || null,
+        user_id: null,
         session_id: null 
       });
       await fetchStats();
     } catch (error) {
       console.error("Error registering view:", error);
     }
-  }, [videoId, userId, fetchStats]);
+  }, [videoId, fetchStats]);
 
   const handleReaction = useCallback(async (type: 'like' | 'dislike') => {
     if (!userId) {
