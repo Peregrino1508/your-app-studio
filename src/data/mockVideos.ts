@@ -9,6 +9,20 @@ export const categories: Category[] = [
   { id: "entertainment", name: "Entretenimento" },
   { id: "education", name: "Educação" },
   { id: "tech", name: "Tecnologia" },
+  { id: "cartoons", name: "Desenhos" },
+  { id: "spirituality", name: "Espiritualidade" },
+  { id: "ai", name: "Inteligência Artificial" },
+  { id: "movies", name: "Filmes" },
+  { id: "series", name: "Séries" },
+  { id: "doramas", name: "Doramas" },
+  { id: "documentaries", name: "Documentários" },
+  { id: "comedy", name: "Comédia" },
+  { id: "lifestyle", name: "Lifestyle" },
+  { id: "cooking", name: "Culinária" },
+  { id: "travel", name: "Viagens" },
+  { id: "science", name: "Ciência" },
+  { id: "health", name: "Saúde" },
+  { id: "kids", name: "Infantil" },
 ];
 
 export const mockVideos: Video[] = [
