@@ -76,6 +76,79 @@ export type Database = {
         }
         Relationships: []
       }
+      seasons: {
+        Row: {
+          created_at: string
+          id: string
+          name: string | null
+          season_number: number
+          series_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name?: string | null
+          season_number?: number
+          series_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string | null
+          season_number?: number
+          series_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "seasons_series_id_fkey"
+            columns: ["series_id"]
+            isOneToOne: false
+            referencedRelation: "series"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      series: {
+        Row: {
+          channel_id: string
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          name: string
+          thumbnail_url: string | null
+          updated_at: string
+        }
+        Insert: {
+          channel_id: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          name: string
+          thumbnail_url?: string | null
+          updated_at?: string
+        }
+        Update: {
+          channel_id?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          name?: string
+          thumbnail_url?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "series_channel_id_fkey"
+            columns: ["channel_id"]
+            isOneToOne: false
+            referencedRelation: "channels"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -208,8 +281,11 @@ export type Database = {
           created_by: string | null
           dislike_count: number | null
           duration: string | null
+          episode_number: number | null
           id: string
           like_count: number | null
+          season_id: string | null
+          series_id: string | null
           thumbnail: string
           title: string
           uploaded_at: string | null
@@ -225,8 +301,11 @@ export type Database = {
           created_by?: string | null
           dislike_count?: number | null
           duration?: string | null
+          episode_number?: number | null
           id?: string
           like_count?: number | null
+          season_id?: string | null
+          series_id?: string | null
           thumbnail: string
           title: string
           uploaded_at?: string | null
@@ -242,8 +321,11 @@ export type Database = {
           created_by?: string | null
           dislike_count?: number | null
           duration?: string | null
+          episode_number?: number | null
           id?: string
           like_count?: number | null
+          season_id?: string | null
+          series_id?: string | null
           thumbnail?: string
           title?: string
           uploaded_at?: string | null
@@ -257,6 +339,20 @@ export type Database = {
             columns: ["channel_id"]
             isOneToOne: false
             referencedRelation: "channels"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "videos_season_id_fkey"
+            columns: ["season_id"]
+            isOneToOne: false
+            referencedRelation: "seasons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "videos_series_id_fkey"
+            columns: ["series_id"]
+            isOneToOne: false
+            referencedRelation: "series"
             referencedColumns: ["id"]
           },
         ]

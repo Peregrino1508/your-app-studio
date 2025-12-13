@@ -11,9 +11,10 @@ import { useVideosDB } from "@/hooks/useVideosDB";
 import { useAuth } from "@/hooks/useAuth";
 import { useChannels } from "@/hooks/useChannels";
 import { useUserSubscriptions } from "@/hooks/useUserSubscriptions";
+import { useAllSeries } from "@/hooks/useSeries";
 import { Video } from "@/types/video";
 import { Button } from "@/components/ui/button";
-import { LogIn, LogOut, Loader2, Settings, User, Tv } from "lucide-react";
+import { LogIn, LogOut, Loader2, Settings, User, Tv, Film, ChevronLeft, ChevronRight } from "lucide-react";
 
 const Index = () => {
   const navigate = useNavigate();
@@ -23,14 +24,27 @@ const Index = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [showManager, setShowManager] = useState(false);
   const [selectedChannelFilter, setSelectedChannelFilter] = useState<string | null>(null);
+  const [selectedSeriesFilter, setSelectedSeriesFilter] = useState<string | null>(null);
+  const [selectedSeasonFilter, setSelectedSeasonFilter] = useState<string | null>(null);
 
   const { videos, isLoading: isLoadingVideos, addVideo, updateVideo, deleteVideo } = useVideosDB();
   const { user, isAdmin, isLoading: isLoadingAuth, signOut } = useAuth();
   const { channels } = useChannels();
   const { subscribedChannelIds } = useUserSubscriptions(user?.id);
+  const { allSeries, allSeasons } = useAllSeries();
 
   // Derive subscribed channels
   const subscribedChannels = channels.filter(c => subscribedChannelIds.includes(c.id));
+
+  // Get series for selected channel
+  const channelSeries = selectedChannelFilter 
+    ? allSeries.filter(s => s.channel_id === selectedChannelFilter)
+    : [];
+
+  // Get seasons for selected series
+  const seriesSeasons = selectedSeriesFilter
+    ? allSeasons.filter(s => s.series_id === selectedSeriesFilter)
+    : [];
 
   const filteredVideos = videos.filter((video) => {
     // Filter by search query
@@ -41,11 +55,27 @@ const Index = () => {
     }
     
     // Filter by selected channel
-    if (selectedChannelFilter) {
-      return video.channelId === selectedChannelFilter;
+    if (selectedChannelFilter && video.channelId !== selectedChannelFilter) {
+      return false;
+    }
+
+    // Filter by selected series
+    if (selectedSeriesFilter && video.seriesId !== selectedSeriesFilter) {
+      return false;
+    }
+
+    // Filter by selected season
+    if (selectedSeasonFilter && video.seasonId !== selectedSeasonFilter) {
+      return false;
     }
     
     return true;
+  }).sort((a, b) => {
+    // Sort by episode number if both have it
+    if (a.episodeNumber && b.episodeNumber) {
+      return a.episodeNumber - b.episodeNumber;
+    }
+    return 0;
   });
 
   const handleSearch = (query: string) => {
@@ -62,6 +92,28 @@ const Index = () => {
 
   const handleChannelFilterClick = (channelId: string | null) => {
     setSelectedChannelFilter(channelId);
+    setSelectedSeriesFilter(null);
+    setSelectedSeasonFilter(null);
+  };
+
+  const handleSeriesFilterClick = (seriesId: string | null) => {
+    setSelectedSeriesFilter(seriesId);
+    setSelectedSeasonFilter(null);
+  };
+
+  const handleSeasonFilterClick = (seasonId: string | null) => {
+    setSelectedSeasonFilter(seasonId);
+  };
+
+  const handleBackToChannels = () => {
+    setSelectedChannelFilter(null);
+    setSelectedSeriesFilter(null);
+    setSelectedSeasonFilter(null);
+  };
+
+  const handleBackToSeries = () => {
+    setSelectedSeriesFilter(null);
+    setSelectedSeasonFilter(null);
   };
 
   // Get user display name from email
@@ -69,6 +121,14 @@ const Index = () => {
     if (!user?.email) return "Usuário";
     const emailName = user.email.split("@")[0];
     return emailName.charAt(0).toUpperCase() + emailName.slice(1);
+  };
+
+  const getSelectedSeriesName = () => {
+    return allSeries.find(s => s.id === selectedSeriesFilter)?.name || "";
+  };
+
+  const getSelectedChannelName = () => {
+    return channels.find(c => c.id === selectedChannelFilter)?.name || "";
   };
 
   if (selectedVideo) {
@@ -120,49 +180,122 @@ const Index = () => {
         </div>
       </div>
 
-      {/* Subscribed Channels - Only show if user is logged in and has subscriptions */}
-      {user && subscribedChannels.length > 0 && (
+      {/* Subscribed Channels Navigation */}
+      {user && subscribedChannels.length > 0 && !selectedChannelFilter && (
         <div className="px-4 py-3 border-b border-border">
           <div className="flex items-center gap-2 mb-2">
             <Tv className="w-4 h-4 text-muted-foreground" />
             <span className="text-sm font-medium text-foreground">Suas Inscrições</span>
           </div>
           <div className="flex gap-2 overflow-x-auto hide-scrollbar">
-            <button
-              onClick={() => handleChannelFilterClick(null)}
-              className={`px-3 py-1.5 rounded-full text-sm whitespace-nowrap transition-colors ${
-                selectedChannelFilter === null
-                  ? 'bg-primary text-primary-foreground'
-                  : 'bg-secondary text-foreground hover:bg-accent'
-              }`}
-            >
-              Todos
-            </button>
             {subscribedChannels.map((channel) => (
               <button
                 key={channel.id}
                 onClick={() => handleChannelFilterClick(channel.id)}
-                className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-sm whitespace-nowrap transition-colors ${
-                  selectedChannelFilter === channel.id
-                    ? 'bg-primary text-primary-foreground'
-                    : 'bg-secondary text-foreground hover:bg-accent'
-                }`}
+                className="flex items-center gap-2 px-3 py-1.5 rounded-full text-sm whitespace-nowrap transition-colors bg-secondary text-foreground hover:bg-accent"
               >
                 {channel.avatar_url && (
                   <img src={channel.avatar_url} alt={channel.name} className="w-5 h-5 rounded-full object-cover" />
                 )}
                 {channel.name}
+                <ChevronRight className="w-4 h-4" />
               </button>
             ))}
           </div>
         </div>
       )}
 
-      <CategoryChips 
-        categories={categories} 
-        selectedCategory={selectedCategory}
-        onSelectCategory={setSelectedCategory}
-      />
+      {/* Series Navigation - Show when channel is selected */}
+      {selectedChannelFilter && !selectedSeriesFilter && (
+        <div className="px-4 py-3 border-b border-border">
+          <div className="flex items-center gap-2 mb-2">
+            <button onClick={handleBackToChannels} className="p-1 hover:bg-accent rounded-full transition-colors">
+              <ChevronLeft className="w-4 h-4 text-muted-foreground" />
+            </button>
+            <Film className="w-4 h-4 text-muted-foreground" />
+            <span className="text-sm font-medium text-foreground">
+              {getSelectedChannelName()} - Novelas/Séries
+            </span>
+          </div>
+          {channelSeries.length > 0 ? (
+            <div className="flex gap-2 overflow-x-auto hide-scrollbar">
+              <button
+                onClick={() => handleSeriesFilterClick(null)}
+                className={`px-3 py-1.5 rounded-full text-sm whitespace-nowrap transition-colors ${
+                  selectedSeriesFilter === null
+                    ? 'bg-primary text-primary-foreground'
+                    : 'bg-secondary text-foreground hover:bg-accent'
+                }`}
+              >
+                Todos
+              </button>
+              {channelSeries.map((series) => (
+                <button
+                  key={series.id}
+                  onClick={() => handleSeriesFilterClick(series.id)}
+                  className="flex items-center gap-2 px-3 py-1.5 rounded-full text-sm whitespace-nowrap transition-colors bg-secondary text-foreground hover:bg-accent"
+                >
+                  {series.thumbnail_url && (
+                    <img src={series.thumbnail_url} alt={series.name} className="w-5 h-5 rounded object-cover" />
+                  )}
+                  {series.name}
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">Nenhuma série neste canal ainda.</p>
+          )}
+        </div>
+      )}
+
+      {/* Seasons Navigation - Show when series is selected */}
+      {selectedSeriesFilter && (
+        <div className="px-4 py-3 border-b border-border">
+          <div className="flex items-center gap-2 mb-2">
+            <button onClick={handleBackToSeries} className="p-1 hover:bg-accent rounded-full transition-colors">
+              <ChevronLeft className="w-4 h-4 text-muted-foreground" />
+            </button>
+            <Film className="w-4 h-4 text-muted-foreground" />
+            <span className="text-sm font-medium text-foreground">
+              {getSelectedSeriesName()} - Temporadas
+            </span>
+          </div>
+          <div className="flex gap-2 overflow-x-auto hide-scrollbar">
+            <button
+              onClick={() => handleSeasonFilterClick(null)}
+              className={`px-3 py-1.5 rounded-full text-sm whitespace-nowrap transition-colors ${
+                selectedSeasonFilter === null
+                  ? 'bg-primary text-primary-foreground'
+                  : 'bg-secondary text-foreground hover:bg-accent'
+              }`}
+            >
+              Todas
+            </button>
+            {seriesSeasons.map((season) => (
+              <button
+                key={season.id}
+                onClick={() => handleSeasonFilterClick(season.id)}
+                className={`px-3 py-1.5 rounded-full text-sm whitespace-nowrap transition-colors ${
+                  selectedSeasonFilter === season.id
+                    ? 'bg-primary text-primary-foreground'
+                    : 'bg-secondary text-foreground hover:bg-accent'
+                }`}
+              >
+                T{season.season_number}{season.name && ` - ${season.name}`}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {!selectedChannelFilter && (
+        <CategoryChips 
+          categories={categories} 
+          selectedCategory={selectedCategory}
+          onSelectCategory={setSelectedCategory}
+        />
+      )}
       
       <main className="px-4 py-4">
         {isAdmin && showManager && (
@@ -177,12 +310,6 @@ const Index = () => {
         {searchQuery && (
           <p className="text-sm text-muted-foreground mb-4">
             Resultados para "{searchQuery}"
-          </p>
-        )}
-
-        {selectedChannelFilter && (
-          <p className="text-sm text-muted-foreground mb-4">
-            Mostrando vídeos de: {channels.find(c => c.id === selectedChannelFilter)?.name}
           </p>
         )}
 
@@ -206,14 +333,16 @@ const Index = () => {
             {filteredVideos.length === 0 && (
               <div className="flex flex-col items-center justify-center py-20 text-center">
                 <p className="text-lg font-medium text-foreground mb-2">
-                  Nenhum vídeo encontrado
+                  Nenhum capítulo encontrado
                 </p>
                 <p className="text-sm text-muted-foreground">
                   {videos.length === 0 
                     ? "Nenhum vídeo cadastrado ainda" 
-                    : selectedChannelFilter 
-                      ? "Nenhum vídeo neste canal ainda"
-                      : "Tente buscar por outro termo"}
+                    : selectedSeriesFilter 
+                      ? "Nenhum capítulo nesta temporada ainda"
+                      : selectedChannelFilter
+                        ? "Nenhum vídeo neste canal ainda"
+                        : "Tente buscar por outro termo"}
                 </p>
               </div>
             )}
