@@ -62,6 +62,33 @@ export const useVideosDB = () => {
 
   useEffect(() => {
     fetchVideos();
+
+    // Subscribe to realtime updates for view counts
+    const channel = supabase
+      .channel('videos-realtime')
+      .on(
+        'postgres_changes',
+        {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'videos'
+        },
+        (payload) => {
+          // Update the specific video with new view count
+          setVideos((prev) =>
+            prev.map((v) =>
+              v.id === payload.new.id
+                ? { ...v, views: formatViewCount(payload.new.view_count || 0) }
+                : v
+            )
+          );
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, []);
 
   const addVideo = async (video: Omit<Video, "id">) => {
