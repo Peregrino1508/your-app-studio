@@ -3,13 +3,22 @@ import { supabase } from "@/integrations/supabase/client";
 import { Video } from "@/types/video";
 import { toast } from "@/hooks/use-toast";
 
+const formatViewCount = (count: number): string => {
+  if (count >= 1000000) {
+    return `${(count / 1000000).toFixed(1)}M visualizações`;
+  } else if (count >= 1000) {
+    return `${(count / 1000).toFixed(1)}K visualizações`;
+  }
+  return `${count} visualizações`;
+};
+
 const mapDbVideoToVideo = (dbVideo: any): Video => ({
   id: dbVideo.id,
   title: dbVideo.title,
   thumbnail: dbVideo.thumbnail,
   channelName: dbVideo.channel_name,
   channelAvatar: dbVideo.channel_avatar || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&h=100&fit=crop",
-  views: dbVideo.views || "0 visualizações",
+  views: formatViewCount(dbVideo.view_count || 0),
   uploadedAt: dbVideo.uploaded_at || "Agora",
   duration: dbVideo.duration || "0:00",
   videoUrl: dbVideo.video_url,
