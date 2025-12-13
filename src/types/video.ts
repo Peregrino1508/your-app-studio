@@ -8,6 +8,7 @@ export interface Video {
   uploadedAt: string;
   duration: string;
   videoUrl: string;
+  channelId?: string;
 }
 
 export interface Category {

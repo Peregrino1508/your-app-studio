@@ -1,7 +1,9 @@
 import { useEffect } from "react";
 import { Video } from "@/types/video";
-import { ArrowLeft, ThumbsUp, ThumbsDown, Share2, MoreHorizontal } from "lucide-react";
+import { ArrowLeft, ThumbsUp, ThumbsDown, Share2, MoreHorizontal, Bell, BellOff } from "lucide-react";
 import { useVideoInteractions } from "@/hooks/useVideoInteractions";
+import { useChannelSubscription } from "@/hooks/useChannelSubscription";
+import { useAuth } from "@/hooks/useAuth";
 import VideoComments from "./VideoComments";
 import { toast } from "@/hooks/use-toast";
 
@@ -28,8 +30,22 @@ const formatCount = (count: number): string => {
   return count.toString();
 };
 
+const formatSubscriberCount = (count: number): string => {
+  if (count >= 1000000) {
+    return `${(count / 1000000).toFixed(1)}M inscritos`;
+  } else if (count >= 1000) {
+    return `${(count / 1000).toFixed(1)}K inscritos`;
+  }
+  return `${count} inscritos`;
+};
+
 const VideoPlayer = ({ video, onBack }: VideoPlayerProps) => {
+  const { user } = useAuth();
   const { stats, userReaction, registerView, handleReaction } = useVideoInteractions(video.id);
+  const { isSubscribed, subscriberCount, toggleSubscription, isLoading: isSubLoading } = useChannelSubscription(
+    video.channelId,
+    user?.id
+  );
 
   useEffect(() => {
     registerView();
@@ -62,6 +78,18 @@ const VideoPlayer = ({ video, onBack }: VideoPlayerProps) => {
         });
       }
     }
+  };
+
+  const handleSubscribeClick = () => {
+    if (!video.channelId) {
+      toast({
+        title: "Canal não disponível",
+        description: "Este vídeo não está associado a um canal.",
+        variant: "destructive",
+      });
+      return;
+    }
+    toggleSubscription();
   };
 
   return (
@@ -150,11 +178,29 @@ const VideoPlayer = ({ video, onBack }: VideoPlayerProps) => {
             />
             <div>
               <p className="text-sm font-medium text-foreground">{video.channelName}</p>
-              <p className="text-xs text-muted-foreground">1.5M inscritos</p>
+              <p className="text-xs text-muted-foreground">{formatSubscriberCount(subscriberCount)}</p>
             </div>
           </div>
-          <button className="bg-primary text-primary-foreground px-4 py-2 rounded-full text-sm font-medium hover:bg-primary/90 transition-colors">
-            Inscrever-se
+          <button 
+            onClick={handleSubscribeClick}
+            disabled={isSubLoading || !video.channelId}
+            className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-colors disabled:opacity-50 ${
+              isSubscribed
+                ? 'bg-secondary text-foreground hover:bg-accent'
+                : 'bg-primary text-primary-foreground hover:bg-primary/90'
+            }`}
+          >
+            {isSubscribed ? (
+              <>
+                <BellOff className="w-4 h-4" />
+                Inscrito
+              </>
+            ) : (
+              <>
+                <Bell className="w-4 h-4" />
+                Inscrever-se
+              </>
+            )}
           </button>
         </div>
 

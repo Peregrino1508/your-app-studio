@@ -14,6 +14,68 @@ export type Database = {
   }
   public: {
     Tables: {
+      channel_subscriptions: {
+        Row: {
+          channel_id: string
+          created_at: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          channel_id: string
+          created_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          channel_id?: string
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "channel_subscriptions_channel_id_fkey"
+            columns: ["channel_id"]
+            isOneToOne: false
+            referencedRelation: "channels"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      channels: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          name: string
+          subscriber_count: number | null
+          updated_at: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          name: string
+          subscriber_count?: number | null
+          updated_at?: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          name?: string
+          subscriber_count?: number | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -140,6 +202,7 @@ export type Database = {
       videos: {
         Row: {
           channel_avatar: string | null
+          channel_id: string | null
           channel_name: string
           created_at: string
           created_by: string | null
@@ -156,6 +219,7 @@ export type Database = {
         }
         Insert: {
           channel_avatar?: string | null
+          channel_id?: string | null
           channel_name?: string
           created_at?: string
           created_by?: string | null
@@ -172,6 +236,7 @@ export type Database = {
         }
         Update: {
           channel_avatar?: string | null
+          channel_id?: string | null
           channel_name?: string
           created_at?: string
           created_by?: string | null
@@ -186,7 +251,15 @@ export type Database = {
           view_count?: number | null
           views?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "videos_channel_id_fkey"
+            columns: ["channel_id"]
+            isOneToOne: false
+            referencedRelation: "channels"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
