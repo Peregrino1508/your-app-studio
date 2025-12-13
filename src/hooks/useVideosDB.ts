@@ -1,0 +1,125 @@
+import { useState, useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { Video } from "@/types/video";
+import { toast } from "@/hooks/use-toast";
+
+const mapDbVideoToVideo = (dbVideo: any): Video => ({
+  id: dbVideo.id,
+  title: dbVideo.title,
+  thumbnail: dbVideo.thumbnail,
+  channelName: dbVideo.channel_name,
+  channelAvatar: dbVideo.channel_avatar || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&h=100&fit=crop",
+  views: dbVideo.views || "0 visualizações",
+  uploadedAt: dbVideo.uploaded_at || "Agora",
+  duration: dbVideo.duration || "0:00",
+  videoUrl: dbVideo.video_url,
+});
+
+export const useVideosDB = () => {
+  const [videos, setVideos] = useState<Video[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  const fetchVideos = async () => {
+    try {
+      const { data, error } = await supabase
+        .from("videos")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) throw error;
+
+      setVideos((data || []).map(mapDbVideoToVideo));
+    } catch (error) {
+      console.error("Error fetching videos:", error);
+      toast({
+        title: "Erro ao carregar vídeos",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchVideos();
+  }, []);
+
+  const addVideo = async (video: Omit<Video, "id">) => {
+    try {
+      const { data, error } = await supabase
+        .from("videos")
+        .insert({
+          title: video.title,
+          thumbnail: video.thumbnail,
+          channel_name: video.channelName,
+          channel_avatar: video.channelAvatar,
+          views: video.views,
+          uploaded_at: video.uploadedAt,
+          duration: video.duration,
+          video_url: video.videoUrl,
+        })
+        .select()
+        .single();
+
+      if (error) throw error;
+
+      setVideos((prev) => [mapDbVideoToVideo(data), ...prev]);
+      return { success: true };
+    } catch (error: any) {
+      console.error("Error adding video:", error);
+      return { success: false, error: error.message };
+    }
+  };
+
+  const updateVideo = async (video: Video) => {
+    try {
+      const { error } = await supabase
+        .from("videos")
+        .update({
+          title: video.title,
+          thumbnail: video.thumbnail,
+          channel_name: video.channelName,
+          channel_avatar: video.channelAvatar,
+          duration: video.duration,
+          video_url: video.videoUrl,
+        })
+        .eq("id", video.id);
+
+      if (error) throw error;
+
+      setVideos((prev) =>
+        prev.map((v) => (v.id === video.id ? video : v))
+      );
+      return { success: true };
+    } catch (error: any) {
+      console.error("Error updating video:", error);
+      return { success: false, error: error.message };
+    }
+  };
+
+  const deleteVideo = async (id: string) => {
+    try {
+      const { error } = await supabase
+        .from("videos")
+        .delete()
+        .eq("id", id);
+
+      if (error) throw error;
+
+      setVideos((prev) => prev.filter((v) => v.id !== id));
+      return { success: true };
+    } catch (error: any) {
+      console.error("Error deleting video:", error);
+      return { success: false, error: error.message };
+    }
+  };
+
+  return {
+    videos,
+    isLoading,
+    addVideo,
+    updateVideo,
+    deleteVideo,
+    refetch: fetchVideos,
+  };
+};
