@@ -57,6 +57,11 @@ const Index = () => {
       if (!matchesSearch) return false;
     }
     
+    // Filter by category (only when not in channel/series navigation)
+    if (!selectedChannelFilter && selectedCategory !== "all") {
+      if (video.category !== selectedCategory) return false;
+    }
+    
     // Filter by selected channel
     if (selectedChannelFilter && video.channelId !== selectedChannelFilter) {
       return false;
