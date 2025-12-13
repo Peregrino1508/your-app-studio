@@ -205,14 +205,32 @@ const VideoPlayer = ({ video, onBack }: VideoPlayerProps) => {
         </div>
 
         {/* Description */}
-        <div className="bg-secondary rounded-xl p-3">
-          <p className="text-sm text-foreground line-clamp-3">
-            Este é um vídeo incrível sobre {video.title.toLowerCase()}. 
-            Não se esqueça de curtir e se inscrever no canal para mais conteúdo!
+        <div className="bg-secondary rounded-xl p-3 space-y-2">
+          {/* Series/Season/Episode Info */}
+          {(video.seriesName || video.seasonName || video.episodeNumber) && (
+            <div className="flex flex-wrap gap-2 text-xs">
+              {video.seriesName && (
+                <span className="bg-primary/10 text-primary px-2 py-1 rounded-full">
+                  📺 {video.seriesName}
+                </span>
+              )}
+              {video.seasonName && (
+                <span className="bg-accent/50 text-foreground px-2 py-1 rounded-full">
+                  {video.seasonName}
+                </span>
+              )}
+              {video.episodeNumber && (
+                <span className="bg-muted text-muted-foreground px-2 py-1 rounded-full">
+                  Capítulo {video.episodeNumber}
+                </span>
+              )}
+            </div>
+          )}
+          
+          {/* Custom Description */}
+          <p className="text-sm text-foreground">
+            {video.description || `Assista ${video.title}. Não se esqueça de curtir e se inscrever no canal para mais conteúdo!`}
           </p>
-          <button className="text-sm text-muted-foreground font-medium mt-2">
-            Mostrar mais
-          </button>
         </div>
 
         {/* Comments */}
