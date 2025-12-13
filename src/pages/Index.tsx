@@ -17,6 +17,7 @@ import { Video } from "@/types/video";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/hooks/use-toast";
 import { LogIn, LogOut, Loader2, Settings, User, Tv, Film, ChevronLeft, ChevronRight } from "lucide-react";
+import PlatformSettings from "@/components/PlatformSettings";
 
 const Index = () => {
   const navigate = useNavigate();
@@ -180,15 +181,18 @@ const Index = () => {
           ) : user ? (
             <>
               {isAdmin && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setShowManager(!showManager)}
-                  className="gap-2"
-                >
-                  <Settings className="w-4 h-4" />
-                  {showManager ? "Ocultar Admin" : "Admin"}
-                </Button>
+                <>
+                  <PlatformSettings />
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setShowManager(!showManager)}
+                    className="gap-2"
+                  >
+                    <Settings className="w-4 h-4" />
+                    {showManager ? "Ocultar Admin" : "Admin"}
+                  </Button>
+                </>
               )}
               <Button variant="ghost" size="sm" onClick={signOut} className="gap-2">
                 <LogOut className="w-4 h-4" />

@@ -1,5 +1,6 @@
 import { Search, Bell, User, Menu } from "lucide-react";
 import { useState } from "react";
+import { useAppSettings } from "@/hooks/useAppSettings";
 
 interface HeaderProps {
   onSearch?: (query: string) => void;
@@ -8,6 +9,7 @@ interface HeaderProps {
 const Header = ({ onSearch }: HeaderProps) => {
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const { settings } = useAppSettings();
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -27,11 +29,21 @@ const Header = ({ onSearch }: HeaderProps) => {
           <button className="p-2 hover:bg-accent rounded-full transition-colors">
             <Menu className="w-5 h-5 text-foreground" />
           </button>
-          <div className="flex items-center gap-1">
-            <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-              <span className="text-primary-foreground font-bold text-sm">▶</span>
-            </div>
-            <span className="text-lg font-semibold text-foreground hidden sm:block">MeuTube</span>
+          <div className="flex items-center gap-2">
+            {settings.platform_logo ? (
+              <img 
+                src={settings.platform_logo} 
+                alt={settings.platform_name} 
+                className="h-8 max-w-[120px] object-contain"
+              />
+            ) : (
+              <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+                <span className="text-primary-foreground font-bold text-sm">▶</span>
+              </div>
+            )}
+            <span className="text-lg font-semibold text-foreground hidden sm:block">
+              {settings.platform_name}
+            </span>
           </div>
         </div>
 
