@@ -73,35 +73,13 @@ export const useVideoInteractions = (videoId: string) => {
   }, [fetchStats, fetchUserReaction]);
 
   const registerView = useCallback(async () => {
-    const sessionId = localStorage.getItem('session_id') || crypto.randomUUID();
-    localStorage.setItem('session_id', sessionId);
-
     try {
-      if (userId) {
-        // Check if view already exists for this user
-        const { data: existing } = await supabase
-          .from("video_views")
-          .select("id")
-          .eq("video_id", videoId)
-          .eq("user_id", userId)
-          .maybeSingle();
-        
-        if (!existing) {
-          await supabase.from("video_views").insert({ video_id: videoId, user_id: userId });
-        }
-      } else {
-        // Check if view already exists for this session
-        const { data: existing } = await supabase
-          .from("video_views")
-          .select("id")
-          .eq("video_id", videoId)
-          .eq("session_id", sessionId)
-          .maybeSingle();
-        
-        if (!existing) {
-          await supabase.from("video_views").insert({ video_id: videoId, session_id: sessionId });
-        }
-      }
+      // Always insert a new view - each click counts as a new view
+      await supabase.from("video_views").insert({ 
+        video_id: videoId, 
+        user_id: userId || null,
+        session_id: null 
+      });
       await fetchStats();
     } catch (error) {
       console.error("Error registering view:", error);
