@@ -13,6 +13,7 @@ const mapDbVideoToVideo = (dbVideo: any): Video => ({
   uploadedAt: dbVideo.uploaded_at || "Agora",
   duration: dbVideo.duration || "0:00",
   videoUrl: dbVideo.video_url,
+  channelId: dbVideo.channel_id || undefined,
 });
 
 export const useVideosDB = () => {
@@ -57,6 +58,7 @@ export const useVideosDB = () => {
           uploaded_at: video.uploadedAt,
           duration: video.duration,
           video_url: video.videoUrl,
+          channel_id: video.channelId || null,
         })
         .select()
         .single();
@@ -82,6 +84,7 @@ export const useVideosDB = () => {
           channel_avatar: video.channelAvatar,
           duration: video.duration,
           video_url: video.videoUrl,
+          channel_id: video.channelId || null,
         })
         .eq("id", video.id);
 

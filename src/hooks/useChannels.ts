@@ -1,0 +1,84 @@
+import { useState, useEffect, useCallback } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "@/hooks/use-toast";
+
+export interface Channel {
+  id: string;
+  name: string;
+  description: string | null;
+  avatar_url: string | null;
+  subscriber_count: number;
+  created_at: string;
+}
+
+export const useChannels = () => {
+  const [channels, setChannels] = useState<Channel[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  const fetchChannels = useCallback(async () => {
+    try {
+      const { data, error } = await supabase
+        .from("channels")
+        .select("*")
+        .order("name", { ascending: true });
+
+      if (error) throw error;
+      setChannels(data || []);
+    } catch (error) {
+      console.error("Error fetching channels:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchChannels();
+  }, [fetchChannels]);
+
+  const addChannel = async (channel: { name: string; description?: string; avatar_url?: string }) => {
+    try {
+      const { data, error } = await supabase
+        .from("channels")
+        .insert({
+          name: channel.name,
+          description: channel.description || null,
+          avatar_url: channel.avatar_url || null,
+        })
+        .select()
+        .single();
+
+      if (error) throw error;
+
+      setChannels((prev) => [...prev, data]);
+      return { success: true, data };
+    } catch (error: any) {
+      console.error("Error adding channel:", error);
+      return { success: false, error: error.message };
+    }
+  };
+
+  const deleteChannel = async (id: string) => {
+    try {
+      const { error } = await supabase
+        .from("channels")
+        .delete()
+        .eq("id", id);
+
+      if (error) throw error;
+
+      setChannels((prev) => prev.filter((c) => c.id !== id));
+      return { success: true };
+    } catch (error: any) {
+      console.error("Error deleting channel:", error);
+      return { success: false, error: error.message };
+    }
+  };
+
+  return {
+    channels,
+    isLoading,
+    addChannel,
+    deleteChannel,
+    refetch: fetchChannels,
+  };
+};
