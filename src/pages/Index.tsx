@@ -14,6 +14,7 @@ import { useUserSubscriptions } from "@/hooks/useUserSubscriptions";
 import { useAllSeries } from "@/hooks/useSeries";
 import { Video } from "@/types/video";
 import { Button } from "@/components/ui/button";
+import { toast } from "@/hooks/use-toast";
 import { LogIn, LogOut, Loader2, Settings, User, Tv, Film, ChevronLeft, ChevronRight } from "lucide-react";
 
 const Index = () => {
@@ -83,6 +84,14 @@ const Index = () => {
   };
 
   const handleVideoClick = (video: Video) => {
+    if (!user) {
+      toast({
+        title: "Login necessário",
+        description: "Você precisa fazer login para assistir aos vídeos.",
+      });
+      navigate("/auth");
+      return;
+    }
     setSelectedVideo(video);
   };
 
