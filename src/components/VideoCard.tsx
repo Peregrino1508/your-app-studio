@@ -1,0 +1,59 @@
+import { Video } from "@/types/video";
+import { MoreVertical } from "lucide-react";
+
+interface VideoCardProps {
+  video: Video;
+  onClick: (video: Video) => void;
+}
+
+const VideoCard = ({ video, onClick }: VideoCardProps) => {
+  return (
+    <article 
+      className="video-card animate-fade-in"
+      onClick={() => onClick(video)}
+    >
+      {/* Thumbnail */}
+      <div className="relative aspect-video rounded-xl overflow-hidden bg-secondary mb-3">
+        <img
+          src={video.thumbnail}
+          alt={video.title}
+          className="w-full h-full object-cover"
+          loading="lazy"
+        />
+        <div className="absolute bottom-2 right-2 bg-background/90 px-1.5 py-0.5 rounded text-xs font-medium text-foreground">
+          {video.duration}
+        </div>
+      </div>
+
+      {/* Info */}
+      <div className="flex gap-3">
+        <img
+          src={video.channelAvatar}
+          alt={video.channelName}
+          className="w-9 h-9 rounded-full object-cover flex-shrink-0"
+        />
+        <div className="flex-1 min-w-0">
+          <h3 className="text-sm font-medium text-foreground line-clamp-2 leading-snug mb-1">
+            {video.title}
+          </h3>
+          <p className="text-xs text-muted-foreground">
+            {video.channelName}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            {video.views} • {video.uploadedAt}
+          </p>
+        </div>
+        <button 
+          className="p-1 hover:bg-accent rounded-full transition-colors flex-shrink-0 h-fit"
+          onClick={(e) => {
+            e.stopPropagation();
+          }}
+        >
+          <MoreVertical className="w-5 h-5 text-muted-foreground" />
+        </button>
+      </div>
+    </article>
+  );
+};
+
+export default VideoCard;
