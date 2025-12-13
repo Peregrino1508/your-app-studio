@@ -72,19 +72,8 @@ export const useVideoInteractions = (videoId: string) => {
     loadData();
   }, [fetchStats, fetchUserReaction]);
 
-  const registerView = useCallback(async () => {
-    try {
-      // Insert a single view - each click counts as one view
-      await supabase.from("video_views").insert({ 
-        video_id: videoId, 
-        user_id: null,
-        session_id: null 
-      });
-      await fetchStats();
-    } catch (error) {
-      console.error("Error registering view:", error);
-    }
-  }, [videoId, fetchStats]);
+  // Removido: a contagem de views agora é feita apenas na tela principal
+
 
   const handleReaction = useCallback(async (type: 'like' | 'dislike') => {
     if (!userId) {
@@ -134,7 +123,6 @@ export const useVideoInteractions = (videoId: string) => {
     stats,
     userReaction,
     isLoading,
-    registerView,
     handleReaction,
     userId,
   };
