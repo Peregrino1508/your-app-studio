@@ -3,16 +3,15 @@ import { Video } from "@/types/video";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Plus, Trash2, Edit2 } from "lucide-react";
+import { Plus, Trash2, Edit2, Loader2 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 
 interface VideoManagerProps {
   videos: Video[];
-  onAddVideo: (video: Video) => void;
-  onUpdateVideo: (video: Video) => void;
-  onDeleteVideo: (id: string) => void;
+  onAddVideo: (video: Omit<Video, "id">) => Promise<{ success: boolean; error?: string }>;
+  onUpdateVideo: (video: Video) => Promise<{ success: boolean; error?: string }>;
+  onDeleteVideo: (id: string) => Promise<{ success: boolean; error?: string }>;
 }
 
 const extractGoogleDriveId = (url: string): string | null => {
@@ -29,8 +28,9 @@ const extractGoogleDriveId = (url: string): string | null => {
   return null;
 };
 
-const VideoManager = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo }: VideoManagerProps) => {
+const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo }: VideoManagerProps) => {
   const [isOpen, setIsOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [editingVideo, setEditingVideo] = useState<Video | null>(null);
   const [formData, setFormData] = useState({
     title: "",
@@ -51,7 +51,7 @@ const VideoManager = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo }: Vide
     setEditingVideo(null);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
     const driveId = extractGoogleDriveId(formData.driveUrl);
@@ -64,8 +64,9 @@ const VideoManager = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo }: Vide
       return;
     }
 
-    const videoData: Video = {
-      id: editingVideo?.id || crypto.randomUUID(),
+    setIsSubmitting(true);
+
+    const videoData = {
       title: formData.title,
       thumbnail: `https://drive.google.com/thumbnail?id=${driveId}&sz=w640`,
       channelName: formData.channelName || "Meu Canal",
@@ -76,16 +77,35 @@ const VideoManager = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo }: Vide
       videoUrl: `https://drive.google.com/file/d/${driveId}/preview`,
     };
 
-    if (editingVideo) {
-      onUpdateVideo(videoData);
-      toast({ title: "Vídeo atualizado!" });
-    } else {
-      onAddVideo(videoData);
-      toast({ title: "Vídeo adicionado!" });
+    try {
+      if (editingVideo) {
+        const result = await onUpdateVideo({ ...videoData, id: editingVideo.id });
+        if (result.success) {
+          toast({ title: "Vídeo atualizado!" });
+          resetForm();
+          setIsOpen(false);
+        } else {
+          throw new Error(result.error);
+        }
+      } else {
+        const result = await onAddVideo(videoData);
+        if (result.success) {
+          toast({ title: "Vídeo adicionado!" });
+          resetForm();
+          setIsOpen(false);
+        } else {
+          throw new Error(result.error);
+        }
+      }
+    } catch (error: any) {
+      toast({
+        title: "Erro",
+        description: error.message || "Ocorreu um erro. Tente novamente.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
     }
-
-    resetForm();
-    setIsOpen(false);
   };
 
   const handleEdit = (video: Video) => {
@@ -101,15 +121,23 @@ const VideoManager = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo }: Vide
     setIsOpen(true);
   };
 
-  const handleDelete = (id: string) => {
-    onDeleteVideo(id);
-    toast({ title: "Vídeo removido!" });
+  const handleDelete = async (id: string) => {
+    const result = await onDeleteVideo(id);
+    if (result.success) {
+      toast({ title: "Vídeo removido!" });
+    } else {
+      toast({
+        title: "Erro ao remover",
+        description: result.error,
+        variant: "destructive",
+      });
+    }
   };
 
   return (
     <div className="p-4 bg-card rounded-lg border border-border mb-4">
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-lg font-semibold text-foreground">Gerenciar Vídeos</h2>
+        <h2 className="text-lg font-semibold text-foreground">Gerenciar Vídeos (Admin)</h2>
         <Dialog open={isOpen} onOpenChange={(open) => { setIsOpen(open); if (!open) resetForm(); }}>
           <DialogTrigger asChild>
             <Button size="sm" className="gap-2">
@@ -130,6 +158,7 @@ const VideoManager = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo }: Vide
                   onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                   placeholder="Ex: Meu primeiro vídeo"
                   required
+                  disabled={isSubmitting}
                 />
               </div>
               <div>
@@ -140,6 +169,7 @@ const VideoManager = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo }: Vide
                   onChange={(e) => setFormData({ ...formData, driveUrl: e.target.value })}
                   placeholder="Cole o link do Google Drive ou ID do arquivo"
                   required
+                  disabled={isSubmitting}
                 />
                 <p className="text-xs text-muted-foreground mt-1">
                   O vídeo precisa estar com compartilhamento público
@@ -152,6 +182,7 @@ const VideoManager = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo }: Vide
                   value={formData.duration}
                   onChange={(e) => setFormData({ ...formData, duration: e.target.value })}
                   placeholder="Ex: 10:30"
+                  disabled={isSubmitting}
                 />
               </div>
               <div>
@@ -161,6 +192,7 @@ const VideoManager = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo }: Vide
                   value={formData.channelName}
                   onChange={(e) => setFormData({ ...formData, channelName: e.target.value })}
                   placeholder="Ex: Meu Canal"
+                  disabled={isSubmitting}
                 />
               </div>
               <div>
@@ -170,9 +202,11 @@ const VideoManager = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo }: Vide
                   value={formData.channelAvatar}
                   onChange={(e) => setFormData({ ...formData, channelAvatar: e.target.value })}
                   placeholder="URL de uma imagem"
+                  disabled={isSubmitting}
                 />
               </div>
-              <Button type="submit" className="w-full">
+              <Button type="submit" className="w-full" disabled={isSubmitting}>
+                {isSubmitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
                 {editingVideo ? "Salvar Alterações" : "Adicionar Vídeo"}
               </Button>
             </form>
@@ -197,8 +231,14 @@ const VideoManager = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo }: Vide
           ))}
         </div>
       )}
+
+      {videos.length === 0 && (
+        <p className="text-sm text-muted-foreground text-center py-4">
+          Nenhum vídeo cadastrado. Clique em "Adicionar Vídeo" para começar.
+        </p>
+      )}
     </div>
   );
 };
 
-export default VideoManager;
+export default VideoManagerAdmin;
