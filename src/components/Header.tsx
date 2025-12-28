@@ -5,9 +5,11 @@ import AppSidebar from "./AppSidebar";
 
 interface HeaderProps {
   onSearch?: (query: string) => void;
+  showManager?: boolean;
+  onToggleManager?: () => void;
 }
 
-const Header = ({ onSearch }: HeaderProps) => {
+const Header = ({ onSearch, showManager, onToggleManager }: HeaderProps) => {
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -25,7 +27,12 @@ const Header = ({ onSearch }: HeaderProps) => {
 
   return (
     <>
-      <AppSidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
+      <AppSidebar 
+        isOpen={isSidebarOpen} 
+        onClose={() => setIsSidebarOpen(false)} 
+        showManager={showManager}
+        onToggleManager={onToggleManager}
+      />
       
       <header className="sticky top-0 z-40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b border-border">
         <div className="flex items-center justify-between h-14 px-4">
