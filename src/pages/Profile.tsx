@@ -94,17 +94,6 @@ const Profile = () => {
               ))}
             </div>
 
-            <Separator />
-
-            {/* Logout Button */}
-            <Button
-              variant="ghost"
-              className="w-full justify-start gap-4 px-4 py-3 h-auto text-destructive hover:text-destructive hover:bg-destructive/10"
-              onClick={signOut}
-            >
-              <LogOut className="w-5 h-5" />
-              Sair da conta
-            </Button>
           </div>
         )}
       </main>

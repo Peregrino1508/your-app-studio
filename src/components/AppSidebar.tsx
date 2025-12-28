@@ -1,5 +1,5 @@
 import { useNavigate, useLocation } from "react-router-dom";
-import { Home, Search, PlusSquare, Library, User, X, LogOut } from "lucide-react";
+import { Home, Search, PlusSquare, Library, User, X, LogOut, LogIn } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -77,36 +77,49 @@ const AppSidebar = ({ isOpen, onClose }: AppSidebarProps) => {
           })}
         </nav>
 
-        {/* User Info at Bottom */}
-        {user && (
-          <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-border space-y-3">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center">
-                <span className="text-sm font-bold text-primary-foreground">
-                  {user.email?.charAt(0).toUpperCase()}
-                </span>
+        {/* User Info / Auth Button at Bottom */}
+        <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-border space-y-3">
+          {user ? (
+            <>
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center">
+                  <span className="text-sm font-bold text-primary-foreground">
+                    {user.email?.charAt(0).toUpperCase()}
+                  </span>
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium truncate">
+                    {user.email?.split("@")[0]}
+                  </p>
+                  <p className="text-xs text-muted-foreground truncate">
+                    {user.email}
+                  </p>
+                </div>
               </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium truncate">
-                  {user.email?.split("@")[0]}
-                </p>
-                <p className="text-xs text-muted-foreground truncate">
-                  {user.email}
-                </p>
-              </div>
-            </div>
+              <button
+                onClick={() => {
+                  supabase.auth.signOut();
+                  onClose();
+                }}
+                className="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-destructive/10 text-destructive hover:bg-destructive/20 transition-colors"
+              >
+                <LogOut className="w-4 h-4" />
+                <span className="font-medium">Sair</span>
+              </button>
+            </>
+          ) : (
             <button
               onClick={() => {
-                supabase.auth.signOut();
+                navigate("/auth");
                 onClose();
               }}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-destructive/10 text-destructive hover:bg-destructive/20 transition-colors"
+              className="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
             >
-              <LogOut className="w-4 h-4" />
-              <span className="font-medium">Sair</span>
+              <LogIn className="w-4 h-4" />
+              <span className="font-medium">Entrar</span>
             </button>
-          </div>
-        )}
+          )}
+        </div>
       </aside>
     </>
   );
