@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { ArrowLeft, Loader2, Tv, ChevronRight, Play, Clock } from "lucide-react";
-import BottomNav from "@/components/BottomNav";
+import { ArrowLeft, Loader2, Tv, ChevronRight, Clock } from "lucide-react";
 import VideoCard from "@/components/VideoCard";
 import VideoPlayer from "@/components/VideoPlayer";
 import { useAuth } from "@/hooks/useAuth";
@@ -23,7 +22,6 @@ const Library = () => {
 
   const subscribedChannels = channels.filter(c => subscribedChannelIds.includes(c.id));
   
-  // Get videos from subscribed channels
   const subscribedVideos = videos.filter(v => 
     v.channelId && subscribedChannelIds.includes(v.channelId)
   ).slice(0, 10);
@@ -65,7 +63,7 @@ const Library = () => {
   const isLoading = isLoadingAuth || isLoadingChannels || isLoadingVideos;
 
   return (
-    <div className="min-h-screen bg-background pb-16">
+    <div className="min-h-screen bg-background">
       {/* Header */}
       <header className="sticky top-0 z-40 bg-background border-b border-border">
         <div className="flex items-center gap-3 px-4 py-3">
@@ -167,13 +165,6 @@ const Library = () => {
           </div>
         )}
       </main>
-
-      <BottomNav activeTab="subscriptions" onTabChange={(tab) => {
-        if (tab === "home") navigate("/");
-        else if (tab === "shorts") navigate("/search");
-        else if (tab === "create") navigate("/create");
-        else if (tab === "profile") navigate("/profile");
-      }} />
     </div>
   );
 };

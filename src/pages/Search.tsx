@@ -4,7 +4,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { Search as SearchIcon, ArrowLeft, Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import VideoCard from "@/components/VideoCard";
-import BottomNav from "@/components/BottomNav";
 import { useVideosDB } from "@/hooks/useVideosDB";
 import { useAuth } from "@/hooks/useAuth";
 import { Video } from "@/types/video";
@@ -60,7 +59,7 @@ const Search = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background pb-16">
+    <div className="min-h-screen bg-background">
       {/* Search Header */}
       <header className="sticky top-0 z-40 bg-background border-b border-border">
         <div className="flex items-center gap-3 px-4 py-3">
@@ -126,13 +125,6 @@ const Search = () => {
           </div>
         )}
       </main>
-
-      <BottomNav activeTab="shorts" onTabChange={(tab) => {
-        if (tab === "home") navigate("/");
-        else if (tab === "create") navigate("/create");
-        else if (tab === "subscriptions") navigate("/library");
-        else if (tab === "profile") navigate("/profile");
-      }} />
     </div>
   );
 };

@@ -1,6 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, User, LogIn, LogOut, Settings, Shield, Bell, HelpCircle, Moon, Sun } from "lucide-react";
-import BottomNav from "@/components/BottomNav";
+import { ArrowLeft, User, LogIn, LogOut, Settings, Shield, Bell, HelpCircle } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -23,7 +22,7 @@ const Profile = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-background pb-16">
+    <div className="min-h-screen bg-background">
       {/* Header */}
       <header className="sticky top-0 z-40 bg-background border-b border-border">
         <div className="flex items-center gap-3 px-4 py-3">
@@ -109,13 +108,6 @@ const Profile = () => {
           </div>
         )}
       </main>
-
-      <BottomNav activeTab="profile" onTabChange={(tab) => {
-        if (tab === "home") navigate("/");
-        else if (tab === "shorts") navigate("/search");
-        else if (tab === "create") navigate("/create");
-        else if (tab === "subscriptions") navigate("/library");
-      }} />
     </div>
   );
 };

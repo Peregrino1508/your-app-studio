@@ -6,7 +6,7 @@ import CategoryChips from "@/components/CategoryChips";
 import VideoCard from "@/components/VideoCard";
 import VideoPlayer from "@/components/VideoPlayer";
 import VideoManagerAdmin from "@/components/VideoManagerAdmin";
-import BottomNav from "@/components/BottomNav";
+
 import { categories } from "@/data/mockVideos";
 import { useVideosDB } from "@/hooks/useVideosDB";
 import { useAuth } from "@/hooks/useAuth";
@@ -178,7 +178,7 @@ const Index = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background pb-16">
+    <div className="min-h-screen bg-background">
       <Header onSearch={handleSearch} />
       
       {/* Auth bar */}
@@ -400,12 +400,6 @@ const Index = () => {
         )}
       </main>
 
-      <BottomNav activeTab="home" onTabChange={(tab) => {
-        if (tab === "shorts") navigate("/search");
-        else if (tab === "create") navigate("/create");
-        else if (tab === "subscriptions") navigate("/library");
-        else if (tab === "profile") navigate("/profile");
-      }} />
     </div>
   );
 };

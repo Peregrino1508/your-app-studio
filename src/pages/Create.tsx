@@ -1,6 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Plus, Video, Film, Tv } from "lucide-react";
-import BottomNav from "@/components/BottomNav";
+import { ArrowLeft, Video, Film, Tv } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/hooks/use-toast";
@@ -28,7 +27,6 @@ const Create = () => {
       return;
     }
 
-    // For now, redirect to home with admin panel open
     toast({
       title: "Criar " + option,
       description: "Use o painel de administrador na página inicial.",
@@ -37,7 +35,7 @@ const Create = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background pb-16">
+    <div className="min-h-screen bg-background">
       {/* Header */}
       <header className="sticky top-0 z-40 bg-background border-b border-border">
         <div className="flex items-center gap-3 px-4 py-3">
@@ -100,13 +98,6 @@ const Create = () => {
           </Button>
         </div>
       </main>
-
-      <BottomNav activeTab="create" onTabChange={(tab) => {
-        if (tab === "home") navigate("/");
-        else if (tab === "shorts") navigate("/search");
-        else if (tab === "subscriptions") navigate("/library");
-        else if (tab === "profile") navigate("/profile");
-      }} />
     </div>
   );
 };
