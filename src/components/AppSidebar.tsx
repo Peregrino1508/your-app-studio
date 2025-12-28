@@ -1,17 +1,32 @@
 import { useNavigate, useLocation } from "react-router-dom";
-import { Home, Search, PlusSquare, Library, User, X, LogOut, LogIn } from "lucide-react";
+import { Home, Search, PlusSquare, Library, User, X, LogOut, LogIn, Settings, Users } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
+import { useQuery } from "@tanstack/react-query";
+import PlatformSettings from "@/components/PlatformSettings";
 
 interface AppSidebarProps {
   isOpen: boolean;
   onClose: () => void;
+  showManager?: boolean;
+  onToggleManager?: () => void;
 }
 
-const AppSidebar = ({ isOpen, onClose }: AppSidebarProps) => {
+const AppSidebar = ({ isOpen, onClose, showManager, onToggleManager }: AppSidebarProps) => {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, isAdmin } = useAuth();
+
+  // Total users count (admin only)
+  const { data: totalUsers } = useQuery({
+    queryKey: ["total-users-count"],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("get_total_users_count");
+      if (error) throw error;
+      return data as number;
+    },
+    enabled: isAdmin,
+  });
 
   const navItems = [
     { id: "home", path: "/", icon: Home, label: "Início" },
@@ -76,6 +91,47 @@ const AppSidebar = ({ isOpen, onClose }: AppSidebarProps) => {
             );
           })}
         </nav>
+
+        {/* Admin Section */}
+        {isAdmin && (
+          <div className="px-4 py-3 border-t border-border space-y-2">
+            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+              Administração
+            </span>
+            
+            {/* Total Users */}
+            <div className="flex items-center gap-3 px-4 py-2 rounded-lg bg-secondary">
+              <Users className="w-5 h-5 text-muted-foreground" />
+              <div className="flex flex-col">
+                <span className="text-sm font-medium">{totalUsers ?? 0}</span>
+                <span className="text-xs text-muted-foreground">usuários</span>
+              </div>
+            </div>
+
+            {/* Platform Settings */}
+            <div className="px-2">
+              <PlatformSettings />
+            </div>
+
+            {/* Admin Panel Toggle */}
+            {onToggleManager && (
+              <button
+                onClick={() => {
+                  onToggleManager();
+                  onClose();
+                }}
+                className={`w-full flex items-center gap-4 px-4 py-3 rounded-lg transition-colors text-left ${
+                  showManager 
+                    ? "bg-primary text-primary-foreground" 
+                    : "hover:bg-accent text-foreground"
+                }`}
+              >
+                <Settings className="w-5 h-5" />
+                <span className="font-medium">{showManager ? "Ocultar Admin" : "Painel Admin"}</span>
+              </button>
+            )}
+          </div>
+        )}
 
         {/* User Info / Auth Button at Bottom */}
         <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-border space-y-3">

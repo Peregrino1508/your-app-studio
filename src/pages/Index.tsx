@@ -14,11 +14,8 @@ import { useChannels } from "@/hooks/useChannels";
 import { useUserSubscriptions } from "@/hooks/useUserSubscriptions";
 import { useAllSeries } from "@/hooks/useSeries";
 import { Video } from "@/types/video";
-import { Button } from "@/components/ui/button";
 import { toast } from "@/hooks/use-toast";
-import { LogIn, LogOut, Loader2, Settings, User, Tv, Film, ChevronLeft, ChevronRight, Users } from "lucide-react";
-import PlatformSettings from "@/components/PlatformSettings";
-import { useQuery } from "@tanstack/react-query";
+import { Loader2, Tv, Film, ChevronLeft, ChevronRight } from "lucide-react";
 
 const Index = () => {
   const navigate = useNavigate();
@@ -179,7 +176,7 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <Header onSearch={handleSearch} />
+      <Header onSearch={handleSearch} showManager={showManager} onToggleManager={() => setShowManager(!showManager)} />
       
       {/* Auth bar */}
       <div className="px-4 py-2 flex items-center justify-between border-b border-border">
@@ -195,33 +192,6 @@ const Index = () => {
               <span className="text-xs">(Seu Canal)</span>
             </div>
           )}
-        </div>
-        <div className="flex items-center gap-2">
-          {isLoadingAuth ? (
-            <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
-          ) : user ? (
-            <>
-              {isAdmin && (
-                <>
-                  <div className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-secondary text-sm">
-                    <Users className="w-4 h-4 text-muted-foreground" />
-                    <span className="font-medium">{totalUsers ?? 0}</span>
-                    <span className="text-muted-foreground">usuários</span>
-                  </div>
-                  <PlatformSettings />
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setShowManager(!showManager)}
-                    className="gap-2"
-                  >
-                    <Settings className="w-4 h-4" />
-                    {showManager ? "Ocultar Admin" : "Admin"}
-                  </Button>
-                </>
-              )}
-            </>
-          ) : null}
         </div>
       </div>
 
