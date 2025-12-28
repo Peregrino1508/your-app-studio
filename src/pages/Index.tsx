@@ -400,7 +400,12 @@ const Index = () => {
         )}
       </main>
 
-      <BottomNav activeTab={activeTab} onTabChange={setActiveTab} />
+      <BottomNav activeTab="home" onTabChange={(tab) => {
+        if (tab === "shorts") navigate("/search");
+        else if (tab === "create") navigate("/create");
+        else if (tab === "subscriptions") navigate("/library");
+        else if (tab === "profile") navigate("/profile");
+      }} />
     </div>
   );
 };
