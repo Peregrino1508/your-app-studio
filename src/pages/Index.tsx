@@ -216,10 +216,6 @@ const Index = () => {
                   </Button>
                 </>
               )}
-              <Button variant="ghost" size="sm" onClick={signOut} className="gap-2">
-                <LogOut className="w-4 h-4" />
-                Sair
-              </Button>
             </>
           ) : (
             <Button variant="ghost" size="sm" onClick={() => navigate("/auth")} className="gap-2">
