@@ -20,7 +20,6 @@ import { Loader2, Tv, Film, ChevronLeft, ChevronRight } from "lucide-react";
 const Index = () => {
   const navigate = useNavigate();
   const [selectedCategory, setSelectedCategory] = useState("all");
-  const [activeTab, setActiveTab] = useState("home");
   const [selectedVideo, setSelectedVideo] = useState<Video | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [showManager, setShowManager] = useState(false);
@@ -29,21 +28,10 @@ const Index = () => {
   const [selectedSeasonFilter, setSelectedSeasonFilter] = useState<string | null>(null);
 
   const { videos, isLoading: isLoadingVideos, addVideo, updateVideo, deleteVideo } = useVideosDB();
-  const { user, isAdmin, isLoading: isLoadingAuth, signOut } = useAuth();
+  const { user, isAdmin } = useAuth();
   const { channels } = useChannels();
   const { subscribedChannelIds } = useUserSubscriptions(user?.id);
   const { allSeries, allSeasons } = useAllSeries();
-
-  // Total users count (admin only)
-  const { data: totalUsers } = useQuery({
-    queryKey: ["total-users-count"],
-    queryFn: async () => {
-      const { data, error } = await supabase.rpc("get_total_users_count");
-      if (error) throw error;
-      return data as number;
-    },
-    enabled: isAdmin,
-  });
 
   // Derive subscribed channels
   const subscribedChannels = channels.filter(c => subscribedChannelIds.includes(c.id));
