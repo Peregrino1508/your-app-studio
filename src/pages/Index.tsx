@@ -186,7 +186,11 @@ const Index = () => {
         <div className="flex items-center gap-2">
           {user && (
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <User className="w-4 h-4" />
+              <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+                <span className="text-sm font-bold text-primary-foreground">
+                  {getUserDisplayName().charAt(0).toUpperCase()}
+                </span>
+              </div>
               <span className="font-medium text-foreground">{getUserDisplayName()}</span>
               <span className="text-xs">(Seu Canal)</span>
             </div>

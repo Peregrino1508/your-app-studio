@@ -1,4 +1,4 @@
-import { Search, Bell, User, Menu } from "lucide-react";
+import { Search, Menu } from "lucide-react";
 import { useState } from "react";
 import { useAppSettings } from "@/hooks/useAppSettings";
 import AppSidebar from "./AppSidebar";
@@ -84,12 +84,6 @@ const Header = ({ onSearch }: HeaderProps) => {
               onClick={() => setIsSearchOpen(!isSearchOpen)}
             >
               <Search className="w-5 h-5 text-foreground" />
-            </button>
-            <button className="p-2 hover:bg-accent rounded-full transition-colors">
-              <Bell className="w-5 h-5 text-foreground" />
-            </button>
-            <button className="w-8 h-8 bg-primary rounded-full flex items-center justify-center hover:opacity-90 transition-opacity">
-              <User className="w-4 h-4 text-primary-foreground" />
             </button>
           </div>
         </div>
