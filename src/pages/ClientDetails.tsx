@@ -1,12 +1,14 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, User, Mail, Calendar, Lock, Globe, Loader2, Save, Video } from "lucide-react";
+import { ArrowLeft, User, Mail, Calendar, Lock, Globe, Loader2, Save, Video, Tv, Plus, X, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "@/hooks/use-toast";
+import { useChannels } from "@/hooks/useChannels";
+import { useClientChannels } from "@/hooks/useClientChannels";
 
 interface Client {
   id: string;
@@ -24,10 +26,13 @@ const ClientDetails = () => {
   const [searchParams] = useSearchParams();
   const fromClients = searchParams.get('from') === 'clients';
   const { user, isAdmin, isLoading: isAuthLoading } = useAuth();
+  const { channels, isLoading: isChannelsLoading } = useChannels();
+  const { clientChannels, isLoading: isClientChannelsLoading, addChannelToClient, removeChannelFromClient, isChannelAssigned } = useClientChannels(clientId || null);
   
   const [client, setClient] = useState<Client | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const [isAddingChannel, setIsAddingChannel] = useState<string | null>(null);
   const [accessMode, setAccessMode] = useState<'both' | 'private_only' | 'public_only'>('both');
   const [videoCount, setVideoCount] = useState(0);
 
@@ -93,6 +98,36 @@ const ClientDetails = () => {
     } finally {
       setIsSaving(false);
     }
+  };
+
+  const handleAddChannel = async (channelId: string) => {
+    setIsAddingChannel(channelId);
+    const result = await addChannelToClient(channelId);
+    if (result.success) {
+      toast({ title: "Canal adicionado!" });
+    } else {
+      toast({
+        title: "Erro ao adicionar canal",
+        description: result.error,
+        variant: "destructive",
+      });
+    }
+    setIsAddingChannel(null);
+  };
+
+  const handleRemoveChannel = async (channelId: string) => {
+    setIsAddingChannel(channelId);
+    const result = await removeChannelFromClient(channelId);
+    if (result.success) {
+      toast({ title: "Canal removido!" });
+    } else {
+      toast({
+        title: "Erro ao remover canal",
+        description: result.error,
+        variant: "destructive",
+      });
+    }
+    setIsAddingChannel(null);
   };
 
   const formatDate = (dateString: string) => {
@@ -259,6 +294,99 @@ const ClientDetails = () => {
             <Save className="w-4 h-4 mr-2" />
             Salvar Configurações
           </Button>
+        </div>
+
+        {/* Client Channels */}
+        <div className="bg-card rounded-lg border border-border p-6 space-y-4">
+          <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
+            <Tv className="w-5 h-5" />
+            Canais do Cliente
+          </h3>
+          
+          <p className="text-sm text-muted-foreground">
+            Selecione quais canais este cliente pode visualizar em sua área privada:
+          </p>
+
+          {isChannelsLoading || isClientChannelsLoading ? (
+            <div className="flex items-center justify-center py-4">
+              <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
+            </div>
+          ) : channels.length === 0 ? (
+            <p className="text-sm text-muted-foreground text-center py-4">
+              Nenhum canal cadastrado. Crie canais primeiro no painel admin.
+            </p>
+          ) : (
+            <div className="grid gap-2">
+              {channels.map((channel) => {
+                const isAssigned = isChannelAssigned(channel.id);
+                const isProcessing = isAddingChannel === channel.id;
+                
+                return (
+                  <div
+                    key={channel.id}
+                    className={`flex items-center justify-between p-3 rounded-lg border transition-colors ${
+                      isAssigned 
+                        ? "bg-primary/10 border-primary/30" 
+                        : "border-border hover:bg-accent/50"
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      {channel.avatar_url ? (
+                        <img 
+                          src={channel.avatar_url} 
+                          alt={channel.name}
+                          className="w-10 h-10 rounded-full object-cover"
+                        />
+                      ) : (
+                        <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center">
+                          <Tv className="w-5 h-5 text-muted-foreground" />
+                        </div>
+                      )}
+                      <div>
+                        <p className="font-medium text-foreground">{channel.name}</p>
+                        {channel.description && (
+                          <p className="text-xs text-muted-foreground line-clamp-1">
+                            {channel.description}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                    
+                    <Button
+                      size="sm"
+                      variant={isAssigned ? "destructive" : "default"}
+                      onClick={() => isAssigned ? handleRemoveChannel(channel.id) : handleAddChannel(channel.id)}
+                      disabled={isProcessing}
+                      className="min-w-[100px]"
+                    >
+                      {isProcessing ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : isAssigned ? (
+                        <>
+                          <X className="w-4 h-4 mr-1" />
+                          Remover
+                        </>
+                      ) : (
+                        <>
+                          <Plus className="w-4 h-4 mr-1" />
+                          Adicionar
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {clientChannels.length > 0 && (
+            <div className="pt-3 border-t border-border">
+              <p className="text-sm text-muted-foreground flex items-center gap-2">
+                <Check className="w-4 h-4 text-primary" />
+                {clientChannels.length} canal(is) atribuído(s) a este cliente
+              </p>
+            </div>
+          )}
         </div>
 
         {/* Quick Actions */}
