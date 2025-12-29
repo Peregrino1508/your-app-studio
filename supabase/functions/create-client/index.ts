@@ -86,11 +86,13 @@ Deno.serve(async (req) => {
 
     console.log('Creating user with admin API:', email);
 
-    // Create auth user using admin API (doesn't require confirmation)
+    let userId: string;
+
+    // Try to create auth user using admin API
     const { data: authData, error: authError } = await supabaseAdmin.auth.admin.createUser({
       email,
       password,
-      email_confirm: true, // Auto-confirm the email
+      email_confirm: true,
       user_metadata: {
         is_client: true,
         client_name: name,
@@ -98,20 +100,47 @@ Deno.serve(async (req) => {
     });
 
     if (authError) {
-      console.error('Error creating auth user:', authError);
-      return new Response(
-        JSON.stringify({ error: authError.message }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
+      // If user already exists, try to find them and use their ID
+      if (authError.message.includes('already been registered')) {
+        console.log('User already exists, looking up existing user:', email);
+        
+        const { data: users, error: listError } = await supabaseAdmin.auth.admin.listUsers();
+        
+        if (listError) {
+          console.error('Error listing users:', listError);
+          return new Response(
+            JSON.stringify({ error: 'Could not find existing user' }),
+            { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          );
+        }
 
-    console.log('Auth user created:', authData.user.id);
+        const existingUser = users.users.find(u => u.email === email);
+        if (!existingUser) {
+          return new Response(
+            JSON.stringify({ error: 'User exists but could not be found' }),
+            { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          );
+        }
+
+        userId = existingUser.id;
+        console.log('Found existing user:', userId);
+      } else {
+        console.error('Error creating auth user:', authError);
+        return new Response(
+          JSON.stringify({ error: authError.message }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+    } else {
+      userId = authData.user.id;
+      console.log('Auth user created:', userId);
+    }
 
     // Create client record
     const { data: clientData, error: clientError } = await supabaseAdmin
       .from('clients')
       .insert({
-        user_id: authData.user.id,
+        user_id: userId,
         name,
         email,
         created_by: requestingUser.id,
@@ -121,8 +150,10 @@ Deno.serve(async (req) => {
 
     if (clientError) {
       console.error('Error creating client record:', clientError);
-      // Try to delete the auth user if client creation fails
-      await supabaseAdmin.auth.admin.deleteUser(authData.user.id);
+      // Only delete the auth user if we just created it (not if it already existed)
+      if (authData?.user) {
+        await supabaseAdmin.auth.admin.deleteUser(authData.user.id);
+      }
       return new Response(
         JSON.stringify({ error: 'Failed to create client record: ' + clientError.message }),
         { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
