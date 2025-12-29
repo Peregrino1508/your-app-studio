@@ -1,5 +1,5 @@
 import { useNavigate, useLocation } from "react-router-dom";
-import { Home, Search, PlusSquare, Library, User, X, LogOut, LogIn, Settings, Users } from "lucide-react";
+import { Home, Search, PlusSquare, Library, User, X, LogOut, LogIn, Settings, Users, History, Tv } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery } from "@tanstack/react-query";
@@ -32,6 +32,8 @@ const AppSidebar = ({ isOpen, onClose, showManager, onToggleManager, onGoHome }:
   const navItems = [
     { id: "home", path: "/", icon: Home, label: "Início" },
     { id: "search", path: "/search", icon: Search, label: "Buscar" },
+    { id: "history", path: "/history", icon: History, label: "Histórico" },
+    { id: "subscriptions", path: "/subscriptions", icon: Tv, label: "Inscrições" },
     { id: "create", path: "/create", icon: PlusSquare, label: "Criar", adminOnly: true },
     { id: "library", path: "/library", icon: Library, label: "Biblioteca" },
     { id: "profile", path: "/profile", icon: User, label: "Você" },
