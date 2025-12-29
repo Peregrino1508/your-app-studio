@@ -8,6 +8,8 @@ export interface Channel {
   description: string | null;
   avatar_url: string | null;
   subscriber_count: number;
+  visibility: string;
+  client_id: string | null;
   created_at: string;
 }
 
@@ -35,7 +37,13 @@ export const useChannels = () => {
     fetchChannels();
   }, [fetchChannels]);
 
-  const addChannel = async (channel: { name: string; description?: string; avatar_url?: string }) => {
+  const addChannel = async (channel: { 
+    name: string; 
+    description?: string; 
+    avatar_url?: string;
+    visibility?: 'public' | 'private' | 'both';
+    client_id?: string | null;
+  }) => {
     try {
       const { data, error } = await supabase
         .from("channels")
@@ -43,6 +51,8 @@ export const useChannels = () => {
           name: channel.name,
           description: channel.description || null,
           avatar_url: channel.avatar_url || null,
+          visibility: channel.visibility || 'public',
+          client_id: channel.client_id || null,
         })
         .select()
         .single();

@@ -70,6 +70,7 @@ export type Database = {
       channels: {
         Row: {
           avatar_url: string | null
+          client_id: string | null
           created_at: string
           created_by: string | null
           description: string | null
@@ -77,9 +78,11 @@ export type Database = {
           name: string
           subscriber_count: number | null
           updated_at: string
+          visibility: string
         }
         Insert: {
           avatar_url?: string | null
+          client_id?: string | null
           created_at?: string
           created_by?: string | null
           description?: string | null
@@ -87,9 +90,11 @@ export type Database = {
           name: string
           subscriber_count?: number | null
           updated_at?: string
+          visibility?: string
         }
         Update: {
           avatar_url?: string | null
+          client_id?: string | null
           created_at?: string
           created_by?: string | null
           description?: string | null
@@ -97,8 +102,17 @@ export type Database = {
           name?: string
           subscriber_count?: number | null
           updated_at?: string
+          visibility?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "channels_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       client_channels: {
         Row: {

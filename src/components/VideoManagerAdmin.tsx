@@ -5,11 +5,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Trash2, Edit2, Loader2, Tv, Film, Layers, Upload, ImageIcon, Tag } from "lucide-react";
+import { Plus, Trash2, Edit2, Loader2, Tv, Film, Layers, Upload, ImageIcon, Tag, Globe, Lock } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useChannels, Channel } from "@/hooks/useChannels";
 import { useSeries, useSeasons, useAllSeries, Series, Season } from "@/hooks/useSeries";
+import { useClients } from "@/hooks/useClients";
 import { categories } from "@/data/mockVideos";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 interface VideoManagerProps {
   videos: Video[];
@@ -35,6 +37,7 @@ const extractGoogleDriveId = (url: string): string | null => {
 
 const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, selectedClientId }: VideoManagerProps) => {
   const { channels, addChannel, deleteChannel } = useChannels();
+  const { clients } = useClients();
   const { allSeries, allSeasons, refetch: refetchAllSeries } = useAllSeries();
   
   const [isOpen, setIsOpen] = useState(false);
@@ -58,6 +61,8 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
 
   const [newChannelName, setNewChannelName] = useState("");
   const [newChannelAvatar, setNewChannelAvatar] = useState("");
+  const [newChannelVisibility, setNewChannelVisibility] = useState<"public" | "private" | "both">("public");
+  const [newChannelClientId, setNewChannelClientId] = useState<string>("");
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
   const [newSeriesName, setNewSeriesName] = useState("");
   const [newSeriesChannelId, setNewSeriesChannelId] = useState("");
@@ -224,16 +229,25 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
     e.preventDefault();
     if (!newChannelName.trim()) return;
 
+    // Validate: if visibility is private and assigned to specific client
+    if (newChannelVisibility === 'private' && !newChannelClientId) {
+      // Private without client is still valid (just won't appear in public)
+    }
+
     setIsSubmitting(true);
     const result = await addChannel({
       name: newChannelName.trim(),
       avatar_url: newChannelAvatar.trim() || undefined,
+      visibility: newChannelVisibility,
+      client_id: newChannelClientId || null,
     });
 
     if (result.success) {
       toast({ title: "Canal criado!" });
       setNewChannelName("");
       setNewChannelAvatar("");
+      setNewChannelVisibility("public");
+      setNewChannelClientId("");
       setIsChannelOpen(false);
     } else {
       toast({
@@ -450,6 +464,68 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
                     )}
                   </div>
                 </div>
+
+                {/* Visibility Options */}
+                <div className="space-y-3">
+                  <Label>Visibilidade do Canal</Label>
+                  <RadioGroup 
+                    value={newChannelVisibility} 
+                    onValueChange={(v) => setNewChannelVisibility(v as "public" | "private" | "both")}
+                    className="space-y-2"
+                  >
+                    <div className="flex items-start gap-3 p-3 rounded-lg border border-border hover:bg-accent/50 transition-colors">
+                      <RadioGroupItem value="public" id="visibility-public" className="mt-0.5" />
+                      <Label htmlFor="visibility-public" className="flex-1 cursor-pointer">
+                        <span className="font-medium">Área Pública</span>
+                        <p className="text-xs text-muted-foreground">
+                          O canal aparece apenas na área pública para todos os usuários.
+                        </p>
+                      </Label>
+                    </div>
+                    <div className="flex items-start gap-3 p-3 rounded-lg border border-border hover:bg-accent/50 transition-colors">
+                      <RadioGroupItem value="private" id="visibility-private" className="mt-0.5" />
+                      <Label htmlFor="visibility-private" className="flex-1 cursor-pointer">
+                        <span className="font-medium">Área Privada</span>
+                        <p className="text-xs text-muted-foreground">
+                          O canal aparece apenas na área privada dos clientes.
+                        </p>
+                      </Label>
+                    </div>
+                    <div className="flex items-start gap-3 p-3 rounded-lg border border-border hover:bg-accent/50 transition-colors">
+                      <RadioGroupItem value="both" id="visibility-both" className="mt-0.5" />
+                      <Label htmlFor="visibility-both" className="flex-1 cursor-pointer">
+                        <span className="font-medium">Ambas as Áreas</span>
+                        <p className="text-xs text-muted-foreground">
+                          O canal aparece tanto na área pública quanto na privada.
+                        </p>
+                      </Label>
+                    </div>
+                  </RadioGroup>
+                </div>
+
+                {/* Client Assignment (optional) */}
+                {(newChannelVisibility === 'private' || newChannelVisibility === 'both') && clients.length > 0 && (
+                  <div>
+                    <Label htmlFor="channelClient">Atribuir a um Cliente Específico (opcional)</Label>
+                    <Select value={newChannelClientId} onValueChange={setNewChannelClientId}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Selecione um cliente (opcional)" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="">Nenhum (disponível para todos os clientes)</SelectItem>
+                        {clients.map((client) => (
+                          <SelectItem key={client.id} value={client.id}>
+                            {client.name} ({client.email})
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Se selecionado, o canal será exclusivo para este cliente.
+                    </p>
+                  </div>
+                )}
+
                 <Button type="submit" className="w-full" disabled={isSubmitting}>
                   {isSubmitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
                   Criar Canal
@@ -467,6 +543,23 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
                   <img src={channel.avatar_url} alt={channel.name} className="w-5 h-5 rounded-full object-cover" />
                 )}
                 <span className="text-sm text-foreground">{channel.name}</span>
+                {/* Visibility indicator */}
+                {channel.visibility === 'private' && (
+                  <span title="Área Privada">
+                    <Lock className="w-3 h-3 text-orange-500" />
+                  </span>
+                )}
+                {channel.visibility === 'public' && (
+                  <span title="Área Pública">
+                    <Globe className="w-3 h-3 text-blue-500" />
+                  </span>
+                )}
+                {channel.visibility === 'both' && (
+                  <span className="flex items-center" title="Ambas as Áreas">
+                    <Globe className="w-3 h-3 text-blue-500" />
+                    <Lock className="w-3 h-3 text-orange-500 -ml-1" />
+                  </span>
+                )}
                 <Button variant="ghost" size="icon" className="h-5 w-5" onClick={() => handleDeleteChannel(channel.id)}>
                   <Trash2 className="w-3 h-3 text-destructive" />
                 </Button>
