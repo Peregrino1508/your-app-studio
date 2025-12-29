@@ -16,6 +16,7 @@ export interface Video {
   seriesName?: string;
   seasonName?: string;
   category?: string;
+  clientId?: string;
 }
 
 export interface Category {

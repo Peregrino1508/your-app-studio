@@ -30,6 +30,7 @@ const mapDbVideoToVideo = (dbVideo: any): Video => ({
   seriesName: dbVideo.series?.name || undefined,
   seasonName: dbVideo.season?.name || dbVideo.season?.season_number ? `Temporada ${dbVideo.season?.season_number}` : undefined,
   category: dbVideo.category || "all",
+  clientId: dbVideo.client_id || undefined,
 });
 
 export const useVideosDB = () => {
@@ -111,6 +112,7 @@ export const useVideosDB = () => {
           episode_number: video.episodeNumber || null,
           description: video.description || null,
           category: video.category || "all",
+          client_id: video.clientId || null,
         })
         .select(`
           *,
@@ -146,6 +148,7 @@ export const useVideosDB = () => {
           episode_number: video.episodeNumber || null,
           description: video.description || null,
           category: video.category || "all",
+          client_id: video.clientId || null,
         })
         .eq("id", video.id);
 
