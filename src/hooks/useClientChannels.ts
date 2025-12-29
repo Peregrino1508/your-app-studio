@@ -44,6 +44,7 @@ export const useClientChannels = (clientId: string | null) => {
     if (!clientId) return { success: false, error: "No client selected" };
 
     try {
+      // First, add the channel to client_channels
       const { data, error } = await supabase
         .from("client_channels")
         .insert({
@@ -54,6 +55,17 @@ export const useClientChannels = (clientId: string | null) => {
         .single();
 
       if (error) throw error;
+
+      // Then, update all videos from this channel to be private to this client
+      const { error: videosError } = await supabase
+        .from("videos")
+        .update({ client_id: clientId })
+        .eq("channel_id", channelId);
+
+      if (videosError) {
+        console.error("Error updating videos to private:", videosError);
+        // Don't fail the operation, just log the error
+      }
 
       setClientChannels((prev) => [...prev, data]);
       return { success: true, data };
