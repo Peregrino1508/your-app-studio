@@ -27,12 +27,25 @@ const Subscriptions = () => {
   ).slice(0, 10);
 
   const registerViewOnClick = async (videoId: string) => {
+    if (!user?.id) return; // Only count views for logged-in users
+    
     try {
-      await supabase.from("video_views").insert({
-        video_id: videoId,
-        user_id: user?.id || null,
-        session_id: null,
-      });
+      // Use upsert to avoid duplicate views - only 1 view per user per video
+      const { error } = await supabase.from("video_views").upsert(
+        {
+          video_id: videoId,
+          user_id: user.id,
+          session_id: null,
+        },
+        {
+          onConflict: 'video_id,user_id',
+          ignoreDuplicates: true,
+        }
+      );
+      
+      if (error && !error.message.includes('duplicate')) {
+        console.error("Erro ao registrar visualização:", error);
+      }
     } catch (error) {
       console.error("Erro ao registrar visualização:", error);
     }
