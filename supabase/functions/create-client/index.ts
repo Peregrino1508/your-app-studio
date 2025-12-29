@@ -88,6 +88,36 @@ Deno.serve(async (req) => {
 
     console.log('Creating user with admin API:', email);
 
+    // First, check if there's an existing auth user with this email
+    const { data: existingUsers, error: listError } = await supabaseAdmin.auth.admin.listUsers();
+    
+    if (!listError && existingUsers) {
+      const existingUser = existingUsers.users.find(u => u.email === email);
+      
+      if (existingUser) {
+        // Check if this user has a client record
+        const { data: existingClient } = await supabaseAdmin
+          .from('clients')
+          .select('id')
+          .eq('user_id', existingUser.id)
+          .maybeSingle();
+        
+        if (existingClient) {
+          // User has a client record - this is a real duplicate
+          console.log('Email already has an active client record');
+          return new Response(
+            JSON.stringify({ error: 'Este email já está cadastrado, tente outro' }),
+            { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          );
+        } else {
+          // User exists but has no client record - orphaned user, delete it
+          console.log('Found orphaned auth user, deleting:', existingUser.id);
+          await supabaseAdmin.auth.admin.deleteUser(existingUser.id);
+          console.log('Orphaned user deleted');
+        }
+      }
+    }
+
     // Create auth user using admin API
     const { data: authData, error: authError } = await supabaseAdmin.auth.admin.createUser({
       email,
@@ -101,15 +131,6 @@ Deno.serve(async (req) => {
 
     if (authError) {
       console.error('Error creating auth user:', authError);
-      
-      // Check if email already exists and show friendly message
-      if (authError.message.includes('already been registered')) {
-        return new Response(
-          JSON.stringify({ error: 'Este email já está cadastrado, tente outro' }),
-          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        );
-      }
-      
       return new Response(
         JSON.stringify({ error: authError.message }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
