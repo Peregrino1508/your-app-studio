@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft, User, Mail, Calendar, Lock, Globe, Loader2, Save, Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -21,6 +21,8 @@ interface Client {
 const ClientDetails = () => {
   const navigate = useNavigate();
   const { clientId } = useParams<{ clientId: string }>();
+  const [searchParams] = useSearchParams();
+  const fromClients = searchParams.get('from') === 'clients';
   const { user, isAdmin, isLoading: isAuthLoading } = useAuth();
   
   const [client, setClient] = useState<Client | null>(null);
@@ -136,7 +138,7 @@ const ClientDetails = () => {
       <header className="sticky top-0 z-40 bg-background border-b border-border">
         <div className="flex items-center gap-3 px-4 py-3">
           <button
-            onClick={() => navigate(-1)}
+            onClick={() => fromClients ? navigate("/?manage=true") : navigate("/")}
             className="p-2 hover:bg-accent rounded-full transition-colors"
           >
             <ArrowLeft className="w-5 h-5" />

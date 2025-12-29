@@ -208,7 +208,7 @@ const ClientManagerAdmin = ({ videos, onSelectClient, selectedClientId }: Client
               variant="ghost" 
               size="icon" 
               className="h-8 w-8" 
-              onClick={() => navigate(`/client/${client.id}`)}
+              onClick={() => navigate(`/client/${client.id}?from=clients`)}
               title="Configurações do cliente"
             >
               <Settings className="w-3 h-3 text-muted-foreground" />
