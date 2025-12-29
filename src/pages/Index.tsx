@@ -201,13 +201,15 @@ const Index = () => {
   };
 
   const handleGoHome = () => {
-    // Reset all filters and navigate to home
+    // Reset all filters and close admin panel
     setSelectedCategory("all");
     setSearchQuery("");
     setSelectedChannelFilter(null);
     setSelectedSeriesFilter(null);
     setSelectedSeasonFilter(null);
     setSelectedVideo(null);
+    setShowManager(false);
+    setAdminSelectedClientId(null);
     navigate("/");
   };
 
