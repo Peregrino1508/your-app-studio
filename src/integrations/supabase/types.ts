@@ -100,6 +100,33 @@ export type Database = {
         }
         Relationships: []
       }
+      clients: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          email: string
+          id: string
+          name: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          email: string
+          id?: string
+          name: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          email?: string
+          id?: string
+          name?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       seasons: {
         Row: {
           created_at: string
@@ -302,6 +329,7 @@ export type Database = {
           channel_avatar: string | null
           channel_id: string | null
           channel_name: string
+          client_id: string | null
           created_at: string
           created_by: string | null
           description: string | null
@@ -324,6 +352,7 @@ export type Database = {
           channel_avatar?: string | null
           channel_id?: string | null
           channel_name?: string
+          client_id?: string | null
           created_at?: string
           created_by?: string | null
           description?: string | null
@@ -346,6 +375,7 @@ export type Database = {
           channel_avatar?: string | null
           channel_id?: string | null
           channel_name?: string
+          client_id?: string | null
           created_at?: string
           created_by?: string | null
           description?: string | null
@@ -369,6 +399,13 @@ export type Database = {
             columns: ["channel_id"]
             isOneToOne: false
             referencedRelation: "channels"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "videos_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
             referencedColumns: ["id"]
           },
           {

@@ -16,6 +16,7 @@ interface VideoManagerProps {
   onAddVideo: (video: Omit<Video, "id">) => Promise<{ success: boolean; error?: string }>;
   onUpdateVideo: (video: Video) => Promise<{ success: boolean; error?: string }>;
   onDeleteVideo: (id: string) => Promise<{ success: boolean; error?: string }>;
+  selectedClientId?: string | null;
 }
 
 const extractGoogleDriveId = (url: string): string | null => {
@@ -32,7 +33,7 @@ const extractGoogleDriveId = (url: string): string | null => {
   return null;
 };
 
-const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo }: VideoManagerProps) => {
+const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, selectedClientId }: VideoManagerProps) => {
   const { channels, addChannel, deleteChannel } = useChannels();
   const { allSeries, allSeasons, refetch: refetchAllSeries } = useAllSeries();
   
@@ -122,6 +123,7 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo }:
       episodeNumber: formData.episodeNumber ? parseInt(formData.episodeNumber) : undefined,
       description: formData.description || undefined,
       category: formData.category || "all",
+      clientId: selectedClientId || undefined,
     };
 
     try {
@@ -643,7 +645,9 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo }:
 
       {/* Video Management */}
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-lg font-semibold text-foreground">Gerenciar Vídeos (Admin)</h2>
+        <h2 className="text-lg font-semibold text-foreground">
+          {selectedClientId ? "Vídeos do Cliente (Área Privada)" : "Gerenciar Vídeos (Área Pública)"}
+        </h2>
         <Dialog open={isOpen} onOpenChange={(open) => { setIsOpen(open); if (!open) resetForm(); }}>
           <DialogTrigger asChild>
             <Button size="sm" className="gap-2">

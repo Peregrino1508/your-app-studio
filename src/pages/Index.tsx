@@ -6,6 +6,7 @@ import CategoryChips from "@/components/CategoryChips";
 import VideoCard from "@/components/VideoCard";
 import VideoPlayer from "@/components/VideoPlayer";
 import VideoManagerAdmin from "@/components/VideoManagerAdmin";
+import ClientManagerAdmin from "@/components/ClientManagerAdmin";
 
 import { categories } from "@/data/mockVideos";
 import { useVideosDB } from "@/hooks/useVideosDB";
@@ -13,9 +14,10 @@ import { useAuth } from "@/hooks/useAuth";
 import { useChannels } from "@/hooks/useChannels";
 import { useUserSubscriptions } from "@/hooks/useUserSubscriptions";
 import { useAllSeries } from "@/hooks/useSeries";
+import { useCurrentClient } from "@/hooks/useClients";
 import { Video } from "@/types/video";
 import { toast } from "@/hooks/use-toast";
-import { Loader2, Tv, Film, ChevronLeft, ChevronRight } from "lucide-react";
+import { Loader2, Tv, Film, ChevronLeft, ChevronRight, Lock, Globe } from "lucide-react";
 
 const Index = () => {
   const navigate = useNavigate();
@@ -26,12 +28,15 @@ const Index = () => {
   const [selectedChannelFilter, setSelectedChannelFilter] = useState<string | null>(null);
   const [selectedSeriesFilter, setSelectedSeriesFilter] = useState<string | null>(null);
   const [selectedSeasonFilter, setSelectedSeasonFilter] = useState<string | null>(null);
+  const [adminSelectedClientId, setAdminSelectedClientId] = useState<string | null>(null);
+  const [clientViewMode, setClientViewMode] = useState<'private' | 'public'>('private');
 
   const { videos, isLoading: isLoadingVideos, addVideo, updateVideo, deleteVideo } = useVideosDB();
   const { user, isAdmin } = useAuth();
   const { channels } = useChannels();
   const { subscribedChannelIds } = useUserSubscriptions(user?.id);
   const { allSeries, allSeasons } = useAllSeries();
+  const { currentClient, isLoading: isLoadingClient } = useCurrentClient();
 
   // Derive subscribed channels
   const subscribedChannels = channels.filter(c => subscribedChannelIds.includes(c.id));
@@ -46,7 +51,29 @@ const Index = () => {
     ? allSeasons.filter(s => s.series_id === selectedSeriesFilter)
     : [];
 
-  const filteredVideos = videos.filter((video) => {
+  // Filter videos for admin panel (by selected client)
+  const adminFilteredVideos = adminSelectedClientId
+    ? videos.filter(v => v.clientId === adminSelectedClientId)
+    : videos.filter(v => !v.clientId);
+
+  // Filter videos for user view
+  const userFilteredVideos = (() => {
+    // If user is a client
+    if (currentClient) {
+      if (clientViewMode === 'private') {
+        // Show only videos for this client
+        return videos.filter(v => v.clientId === currentClient.id);
+      } else {
+        // Show public videos (no client_id)
+        return videos.filter(v => !v.clientId);
+      }
+    }
+    
+    // Regular user - show only public videos
+    return videos.filter(v => !v.clientId);
+  })();
+
+  const filteredVideos = userFilteredVideos.filter((video) => {
     // Filter by search query
     if (searchQuery) {
       const matchesSearch = video.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -166,10 +193,46 @@ const Index = () => {
     <div className="min-h-screen bg-background">
       <Header onSearch={handleSearch} showManager={showManager} onToggleManager={() => setShowManager(!showManager)} />
       
+      {/* Client View Mode Toggle - Only for clients */}
+      {currentClient && !isLoadingClient && (
+        <div className="px-4 py-2 border-b border-border bg-muted/30">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2 text-sm">
+              <Lock className="w-4 h-4 text-primary" />
+              <span className="font-medium text-foreground">Olá, {currentClient.name}!</span>
+            </div>
+            <div className="flex gap-2">
+              <button
+                onClick={() => setClientViewMode('private')}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                  clientViewMode === 'private'
+                    ? 'bg-primary text-primary-foreground'
+                    : 'bg-secondary text-foreground hover:bg-accent'
+                }`}
+              >
+                <Lock className="w-3 h-3" />
+                Minha Área
+              </button>
+              <button
+                onClick={() => setClientViewMode('public')}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                  clientViewMode === 'public'
+                    ? 'bg-primary text-primary-foreground'
+                    : 'bg-secondary text-foreground hover:bg-accent'
+                }`}
+              >
+                <Globe className="w-3 h-3" />
+                Área Pública
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      
       {/* Auth bar */}
       <div className="px-4 py-2 flex items-center justify-between border-b border-border">
         <div className="flex items-center gap-2">
-          {user && (
+          {user && !currentClient && (
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
                 <span className="text-sm font-bold text-primary-foreground">
@@ -302,12 +365,20 @@ const Index = () => {
       
       <main className="px-4 py-4">
         {isAdmin && showManager && (
-          <VideoManagerAdmin
-            videos={videos}
-            onAddVideo={addVideo}
-            onUpdateVideo={updateVideo}
-            onDeleteVideo={deleteVideo}
-          />
+          <>
+            <ClientManagerAdmin 
+              videos={videos}
+              onSelectClient={setAdminSelectedClientId}
+              selectedClientId={adminSelectedClientId}
+            />
+            <VideoManagerAdmin
+              videos={adminFilteredVideos}
+              onAddVideo={addVideo}
+              onUpdateVideo={updateVideo}
+              onDeleteVideo={deleteVideo}
+              selectedClientId={adminSelectedClientId}
+            />
+          </>
         )}
 
         {searchQuery && (

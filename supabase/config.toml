@@ -1,1 +1,4 @@
 project_id = "fmimvxycgyxyyfqjtekh"
+
+[functions.create-client]
+verify_jwt = false
