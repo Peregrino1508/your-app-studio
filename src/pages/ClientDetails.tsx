@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, User, Mail, Calendar, Lock, Globe, Loader2, Save, Video, Tv, Plus, X, Check } from "lucide-react";
+import { ArrowLeft, User, Mail, Calendar, Lock, Globe, Loader2, Save, Video, Tv, Plus, X, Check, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -35,6 +35,7 @@ const ClientDetails = () => {
   const [isAddingChannel, setIsAddingChannel] = useState<string | null>(null);
   const [accessMode, setAccessMode] = useState<'both' | 'private_only' | 'public_only'>('both');
   const [videoCount, setVideoCount] = useState(0);
+  const [channelSearch, setChannelSearch] = useState("");
 
   useEffect(() => {
     const fetchClient = async () => {
@@ -307,6 +308,18 @@ const ClientDetails = () => {
             Selecione quais canais este cliente pode visualizar em sua área privada:
           </p>
 
+          {/* Search bar */}
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <input
+              type="text"
+              placeholder="Buscar canais..."
+              value={channelSearch}
+              onChange={(e) => setChannelSearch(e.target.value)}
+              className="w-full pl-10 pr-4 py-2 rounded-lg border border-border bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
+            />
+          </div>
+
           {isChannelsLoading || isClientChannelsLoading ? (
             <div className="flex items-center justify-center py-4">
               <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
@@ -316,8 +329,13 @@ const ClientDetails = () => {
               Nenhum canal cadastrado. Crie canais primeiro no painel admin.
             </p>
           ) : (
-            <div className="grid gap-2">
-              {channels.map((channel) => {
+            <div className="grid gap-2 max-h-[400px] overflow-y-auto">
+              {channels
+                .filter((channel) => 
+                  channel.name.toLowerCase().includes(channelSearch.toLowerCase()) ||
+                  (channel.description && channel.description.toLowerCase().includes(channelSearch.toLowerCase()))
+                )
+                .map((channel) => {
                 const isAssigned = isChannelAssigned(channel.id);
                 const isProcessing = isAddingChannel === channel.id;
                 
@@ -376,6 +394,14 @@ const ClientDetails = () => {
                   </div>
                 );
               })}
+              {channels.filter((channel) => 
+                channel.name.toLowerCase().includes(channelSearch.toLowerCase()) ||
+                (channel.description && channel.description.toLowerCase().includes(channelSearch.toLowerCase()))
+              ).length === 0 && channelSearch && (
+                <p className="text-sm text-muted-foreground text-center py-4">
+                  Nenhum canal encontrado para "{channelSearch}"
+                </p>
+              )}
             </div>
           )}
 
