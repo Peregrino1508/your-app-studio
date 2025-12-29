@@ -67,6 +67,25 @@ export const useChannels = () => {
     }
   };
 
+  const updateChannel = async (id: string, updates: Partial<Channel>) => {
+    try {
+      const { data, error } = await supabase
+        .from("channels")
+        .update(updates)
+        .eq("id", id)
+        .select()
+        .single();
+
+      if (error) throw error;
+
+      setChannels((prev) => prev.map((c) => (c.id === id ? { ...c, ...data } : c)));
+      return { success: true, data };
+    } catch (error: any) {
+      console.error("Error updating channel:", error);
+      return { success: false, error: error.message };
+    }
+  };
+
   const deleteChannel = async (id: string) => {
     try {
       const { error } = await supabase
@@ -88,6 +107,7 @@ export const useChannels = () => {
     channels,
     isLoading,
     addChannel,
+    updateChannel,
     deleteChannel,
     refetch: fetchChannels,
   };
