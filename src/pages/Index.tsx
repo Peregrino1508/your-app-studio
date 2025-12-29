@@ -200,6 +200,17 @@ const Index = () => {
     setSelectedSeasonFilter(null);
   };
 
+  const handleGoHome = () => {
+    // Reset all filters and navigate to home
+    setSelectedCategory("all");
+    setSearchQuery("");
+    setSelectedChannelFilter(null);
+    setSelectedSeriesFilter(null);
+    setSelectedSeasonFilter(null);
+    setSelectedVideo(null);
+    navigate("/");
+  };
+
   // Get user display name from email
   const getUserDisplayName = () => {
     if (!user?.email) return "Usuário";
@@ -221,7 +232,7 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <Header onSearch={handleSearch} showManager={showManager} onToggleManager={() => setShowManager(!showManager)} />
+      <Header onSearch={handleSearch} showManager={showManager} onToggleManager={() => setShowManager(!showManager)} onGoHome={handleGoHome} />
       
       {/* Client View Mode Toggle - Only for clients */}
       {currentClient && !isLoadingClient && (
