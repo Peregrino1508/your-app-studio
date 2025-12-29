@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import Header from "@/components/Header";
 import CategoryChips from "@/components/CategoryChips";
@@ -21,15 +21,31 @@ import { Loader2, Tv, Film, ChevronLeft, ChevronRight, Lock, Globe } from "lucid
 
 const Index = () => {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedVideo, setSelectedVideo] = useState<Video | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
-  const [showManager, setShowManager] = useState(false);
+  const [showManager, setShowManager] = useState(searchParams.get('manage') === 'true');
   const [selectedChannelFilter, setSelectedChannelFilter] = useState<string | null>(null);
   const [selectedSeriesFilter, setSelectedSeriesFilter] = useState<string | null>(null);
   const [selectedSeasonFilter, setSelectedSeasonFilter] = useState<string | null>(null);
-  const [adminSelectedClientId, setAdminSelectedClientId] = useState<string | null>(null);
+  const [adminSelectedClientId, setAdminSelectedClientId] = useState<string | null>(
+    searchParams.get('client') || null
+  );
   const [clientViewMode, setClientViewMode] = useState<'private' | 'public'>('private');
+
+  // Handle URL params to open manager and select client
+  useEffect(() => {
+    if (searchParams.get('manage') === 'true') {
+      setShowManager(true);
+      const clientParam = searchParams.get('client');
+      if (clientParam) {
+        setAdminSelectedClientId(clientParam);
+      }
+      // Clean up URL params
+      setSearchParams({});
+    }
+  }, [searchParams, setSearchParams]);
 
   const { videos, isLoading: isLoadingVideos, addVideo, updateVideo, deleteVideo } = useVideosDB();
   const { user, isAdmin } = useAuth();
