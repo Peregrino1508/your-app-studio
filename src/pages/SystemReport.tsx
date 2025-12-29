@@ -1,215 +1,12 @@
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Download, Loader2 } from "lucide-react";
+import { ArrowLeft, Download, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useState } from "react";
-import { jsPDF } from "jspdf";
 
 const SystemReport = () => {
   const navigate = useNavigate();
-  const [isGenerating, setIsGenerating] = useState(false);
 
-  const generatePDF = async () => {
-    setIsGenerating(true);
-    
-    try {
-      const doc = new jsPDF();
-      const pageWidth = doc.internal.pageSize.getWidth();
-      const margin = 20;
-      const contentWidth = pageWidth - margin * 2;
-      let yPosition = 20;
-
-      // Helper function to add text and handle page breaks
-      const addText = (text: string, fontSize: number = 10, isBold: boolean = false, color: [number, number, number] = [0, 0, 0]) => {
-        doc.setFontSize(fontSize);
-        doc.setFont("helvetica", isBold ? "bold" : "normal");
-        doc.setTextColor(...color);
-        
-        const lines = doc.splitTextToSize(text, contentWidth);
-        const lineHeight = fontSize * 0.5;
-        
-        for (const line of lines) {
-          if (yPosition > 270) {
-            doc.addPage();
-            yPosition = 20;
-          }
-          doc.text(line, margin, yPosition);
-          yPosition += lineHeight;
-        }
-      };
-
-      const addSection = (title: string) => {
-        yPosition += 5;
-        if (yPosition > 260) {
-          doc.addPage();
-          yPosition = 20;
-        }
-        addText(title, 14, true, [220, 38, 38]);
-        yPosition += 3;
-      };
-
-      const addItem = (label: string, description: string) => {
-        addText(`• ${label}`, 10, true);
-        addText(`  ${description}`, 9, false, [80, 80, 80]);
-        yPosition += 2;
-      };
-
-      // Title
-      doc.setFillColor(220, 38, 38);
-      doc.rect(0, 0, pageWidth, 35, 'F');
-      doc.setTextColor(255, 255, 255);
-      doc.setFontSize(24);
-      doc.setFont("helvetica", "bold");
-      doc.text("R6TubePlayer", margin, 22);
-      doc.setFontSize(12);
-      doc.setFont("helvetica", "normal");
-      doc.text("Relatório de Funcionalidades do Sistema", margin, 30);
-      
-      yPosition = 50;
-      doc.setTextColor(0, 0, 0);
-
-      // Date
-      const date = new Date().toLocaleDateString('pt-BR', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit'
-      });
-      addText(`Gerado em: ${date}`, 9, false, [100, 100, 100]);
-      yPosition += 10;
-
-      // Authentication
-      addSection("🔐 AUTENTICAÇÃO");
-      addItem("Login", "Usuários podem entrar com email e senha");
-      addItem("Cadastro", "Criação de novas contas");
-      addItem("Logout", "Encerrar sessão");
-      addItem("Roles", "Sistema de permissões (admin/user)");
-
-      // User Types
-      addSection("👤 TIPOS DE USUÁRIO");
-      addItem("Admin", "Acesso total ao painel de gerenciamento");
-      addItem("Usuário comum", "Visualiza área pública");
-      addItem("Cliente especial", "Área privada exclusiva com conteúdo personalizado");
-
-      // Video Management
-      addSection("🎬 GERENCIAMENTO DE VÍDEOS (Admin)");
-      addItem("Adicionar vídeo", "Upload via link do Google Drive");
-      addItem("Editar vídeo", "Alterar título, descrição, canal, série, temporada, episódio");
-      addItem("Excluir vídeo", "Remover permanentemente");
-      addItem("Categorias", "Classificar vídeos por categoria");
-      addItem("Área Pública/Privada", "Mover vídeos entre áreas");
-      addItem("Visualizar por área", "Tabs separadas para vídeos públicos e privados");
-
-      // Channel Management
-      addSection("📺 GERENCIAMENTO DE CANAIS (Admin)");
-      addItem("Criar canal", "Nome, avatar, visibilidade");
-      addItem("Editar canal", "Alterar informações");
-      addItem("Excluir canal", "Remover permanentemente");
-      addItem("Upload de avatar", "Imagem do canal via upload");
-      addItem("Visibilidade", "Público, privado ou ambos");
-      addItem("Atribuir a cliente", "Vincular canal a cliente específico - todos os vídeos ficam privados");
-
-      // Series Management
-      addSection("🎭 GERENCIAMENTO DE SÉRIES/NOVELAS (Admin)");
-      addItem("Criar série", "Vincular a um canal");
-      addItem("Thumbnail", "Imagem da série");
-      addItem("Excluir série", "Remover permanentemente");
-
-      // Season Management
-      addSection("📅 GERENCIAMENTO DE TEMPORADAS (Admin)");
-      addItem("Criar temporada", "Vincular a uma série");
-      addItem("Número da temporada", "Ordenação automática");
-      addItem("Nome opcional", "Ex: 'Temporada Final'");
-
-      // Client Management
-      addSection("👥 GERENCIAMENTO DE CLIENTES (Admin)");
-      addItem("Cadastrar cliente", "Nome, email, senha");
-      addItem("Excluir cliente", "Remove acesso");
-      addItem("Modo de acesso", "Ambas áreas / Só privada / Só pública");
-      addItem("Atribuir canais", "Quando canal é atribuído, todos os vídeos ficam privados para o cliente");
-      addItem("Contagem de vídeos", "Ver quantos vídeos o cliente tem");
-      addItem("Detalhes do cliente", "Página dedicada com configurações");
-
-      // Video Player
-      addSection("🎥 PLAYER DE VÍDEO");
-      addItem("Reprodução", "Suporte a Google Drive e vídeos diretos");
-      addItem("Likes/Dislikes", "Reações nos vídeos");
-      addItem("Compartilhar", "Copiar link ou compartilhar nativo");
-      addItem("Inscrição no canal", "Se inscrever/desinscrever");
-      addItem("Contador de views", "Visualizações automáticas");
-      addItem("Descrição", "Exibe série, temporada, episódio");
-      addItem("Comentários", "Sistema de comentários");
-
-      // Comments
-      addSection("💬 COMENTÁRIOS");
-      addItem("Adicionar", "Usuários logados podem comentar");
-      addItem("Editar", "Editar próprio comentário");
-      addItem("Excluir", "Remover próprio comentário");
-
-      // Subscriptions
-      addSection("🔔 INSCRIÇÕES");
-      addItem("Se inscrever", "Seguir canais");
-      addItem("Desinscrever", "Deixar de seguir");
-      addItem("Lista de inscrições", "Ver todos canais inscritos");
-      addItem("Vídeos recentes", "Ver últimos vídeos dos canais inscritos");
-      addItem("Navegação por canal", "Filtrar por canal inscrito");
-
-      // History
-      addSection("📖 HISTÓRICO");
-      addItem("Ver histórico", "Lista de vídeos assistidos");
-      addItem("Data/hora", "Quando foi assistido");
-      addItem("Limpar histórico", "Apagar todo histórico");
-      addItem("Assistir novamente", "Clicar para reassistir");
-
-      // Search
-      addSection("🔍 BUSCA");
-      addItem("Pesquisar", "Por título ou nome do canal");
-      addItem("Resultados", "Grid de vídeos encontrados");
-
-      // Home Page
-      addSection("🏠 PÁGINA INICIAL");
-      addItem("Feed de vídeos", "Grid responsivo");
-      addItem("Categorias", "Filtrar por categoria");
-      addItem("Navegação hierárquica", "Canal → Série → Temporada → Episódios");
-      addItem("Toggle Cliente", "Alternar entre área privada/pública (para clientes)");
-
-      // PWA
-      addSection("📱 PWA / INSTALAÇÃO");
-      addItem("Instalar como app", "Android e iOS");
-      addItem("Página de instalação", "Instruções para cada plataforma");
-      addItem("Funciona offline", "Service worker habilitado");
-      addItem("Ícones PWA", "192x192 e 512x512");
-
-      // Profile
-      addSection("⚙️ PERFIL");
-      addItem("Ver perfil", "Nome, email, role");
-      addItem("Badge admin", "Indicador visual para admins");
-
-      // Statistics
-      addSection("📊 ESTATÍSTICAS");
-      addItem("Contagem de views", "Por vídeo");
-      addItem("Likes/Dislikes", "Contadores atualizados");
-      addItem("Inscritos por canal", "Contador de subscribers");
-
-      // Footer
-      yPosition += 10;
-      if (yPosition > 270) {
-        doc.addPage();
-        yPosition = 20;
-      }
-      doc.setDrawColor(200, 200, 200);
-      doc.line(margin, yPosition, pageWidth - margin, yPosition);
-      yPosition += 8;
-      addText("R6TubePlayer - Sistema de Streaming de Vídeos", 10, true, [100, 100, 100]);
-      addText("Desenvolvido com React, TypeScript, Supabase e Lovable", 9, false, [150, 150, 150]);
-
-      // Save
-      doc.save("R6TubePlayer_Relatorio_Funcionalidades.pdf");
-    } catch (error) {
-      console.error("Error generating PDF:", error);
-    } finally {
-      setIsGenerating(false);
-    }
+  const handlePrint = () => {
+    window.print();
   };
 
   const reportData = [
@@ -365,9 +162,9 @@ const SystemReport = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* Header */}
-      <header className="sticky top-0 z-40 bg-background border-b border-border">
+    <div className="min-h-screen bg-background print:bg-white">
+      {/* Header - Hide on print */}
+      <header className="sticky top-0 z-40 bg-background border-b border-border print:hidden">
         <div className="flex items-center justify-between px-4 py-3">
           <div className="flex items-center gap-3">
             <button
@@ -378,23 +175,19 @@ const SystemReport = () => {
             </button>
             <h1 className="text-lg font-semibold">Relatório do Sistema</h1>
           </div>
-          <Button onClick={generatePDF} disabled={isGenerating} className="gap-2">
-            {isGenerating ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              <Download className="w-4 h-4" />
-            )}
-            Baixar PDF
+          <Button onClick={handlePrint} className="gap-2">
+            <Printer className="w-4 h-4" />
+            Imprimir / Salvar PDF
           </Button>
         </div>
       </header>
 
-      <main className="px-4 py-6 max-w-4xl mx-auto">
+      <main className="px-4 py-6 max-w-4xl mx-auto print:max-w-none print:px-8">
         {/* Title */}
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-foreground mb-2">R6TubePlayer</h1>
-          <p className="text-muted-foreground">Relatório Completo de Funcionalidades</p>
-          <p className="text-sm text-muted-foreground mt-1">
+        <div className="text-center mb-8 print:mb-6">
+          <h1 className="text-3xl font-bold text-foreground mb-2 print:text-black">R6TubePlayer</h1>
+          <p className="text-muted-foreground print:text-gray-600">Relatório Completo de Funcionalidades</p>
+          <p className="text-sm text-muted-foreground mt-1 print:text-gray-500">
             Gerado em: {new Date().toLocaleDateString('pt-BR', {
               day: '2-digit',
               month: '2-digit',
@@ -406,20 +199,20 @@ const SystemReport = () => {
         </div>
 
         {/* Report Sections */}
-        <div className="space-y-6">
+        <div className="space-y-6 print:space-y-4">
           {reportData.map((section, index) => (
-            <div key={index} className="bg-card rounded-lg border border-border p-4">
-              <h2 className="text-lg font-semibold text-foreground flex items-center gap-2 mb-4">
+            <div key={index} className="bg-card rounded-lg border border-border p-4 print:border-gray-300 print:break-inside-avoid">
+              <h2 className="text-lg font-semibold text-foreground flex items-center gap-2 mb-4 print:text-black">
                 <span>{section.icon}</span>
                 {section.title}
               </h2>
               <div className="grid gap-2">
                 {section.items.map((item, itemIndex) => (
-                  <div key={itemIndex} className="flex gap-3 p-2 rounded-lg hover:bg-accent/50">
-                    <div className="w-2 h-2 bg-primary rounded-full mt-2 flex-shrink-0" />
+                  <div key={itemIndex} className="flex gap-3 p-2 rounded-lg hover:bg-accent/50 print:p-1">
+                    <div className="w-2 h-2 bg-primary rounded-full mt-2 flex-shrink-0 print:bg-red-500" />
                     <div>
-                      <p className="font-medium text-foreground">{item.label}</p>
-                      <p className="text-sm text-muted-foreground">{item.desc}</p>
+                      <p className="font-medium text-foreground print:text-black">{item.label}</p>
+                      <p className="text-sm text-muted-foreground print:text-gray-600">{item.desc}</p>
                     </div>
                   </div>
                 ))}
@@ -429,20 +222,26 @@ const SystemReport = () => {
         </div>
 
         {/* Footer */}
-        <div className="mt-8 text-center text-sm text-muted-foreground border-t border-border pt-6">
+        <div className="mt-8 text-center text-sm text-muted-foreground border-t border-border pt-6 print:text-gray-500 print:border-gray-300">
           <p className="font-medium">R6TubePlayer - Sistema de Streaming de Vídeos</p>
           <p>Desenvolvido com React, TypeScript, Supabase e Lovable</p>
         </div>
 
-        {/* Download Button */}
-        <div className="mt-6 flex justify-center">
-          <Button onClick={generatePDF} disabled={isGenerating} size="lg" className="gap-2">
-            {isGenerating ? (
-              <Loader2 className="w-5 h-5 animate-spin" />
-            ) : (
-              <Download className="w-5 h-5" />
-            )}
-            Baixar Relatório em PDF
+        {/* Download Instructions - Hide on print */}
+        <div className="mt-6 p-4 bg-muted/50 rounded-lg print:hidden">
+          <h3 className="font-medium mb-2">Como salvar como PDF:</h3>
+          <ol className="text-sm text-muted-foreground space-y-1 list-decimal list-inside">
+            <li>Clique no botão "Imprimir / Salvar PDF"</li>
+            <li>Na janela de impressão, selecione "Salvar como PDF" como destino</li>
+            <li>Clique em "Salvar"</li>
+          </ol>
+        </div>
+
+        {/* Print Button */}
+        <div className="mt-6 flex justify-center print:hidden">
+          <Button onClick={handlePrint} size="lg" className="gap-2">
+            <Download className="w-5 h-5" />
+            Baixar Relatório (PDF)
           </Button>
         </div>
       </main>
