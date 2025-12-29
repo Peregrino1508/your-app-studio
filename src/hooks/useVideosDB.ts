@@ -133,6 +133,9 @@ export const useVideosDB = () => {
 
   const updateVideo = async (video: Video) => {
     try {
+      // Explicitly set client_id to null when moving to public area
+      const clientIdValue = video.clientId === undefined ? null : video.clientId;
+      
       const { error } = await supabase
         .from("videos")
         .update({
@@ -148,14 +151,16 @@ export const useVideosDB = () => {
           episode_number: video.episodeNumber || null,
           description: video.description || null,
           category: video.category || "all",
-          client_id: video.clientId || null,
+          client_id: clientIdValue,
         })
         .eq("id", video.id);
 
       if (error) throw error;
 
+      // Update local state with the correct clientId value
+      const updatedVideo = { ...video, clientId: clientIdValue || undefined };
       setVideos((prev) =>
-        prev.map((v) => (v.id === video.id ? video : v))
+        prev.map((v) => (v.id === video.id ? updatedVideo : v))
       );
       return { success: true };
     } catch (error: any) {
