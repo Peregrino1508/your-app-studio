@@ -18,6 +18,7 @@ import { useCurrentClient } from "@/hooks/useClients";
 import { Video } from "@/types/video";
 import { toast } from "@/hooks/use-toast";
 import { Loader2, Tv, Film, ChevronLeft, ChevronRight, Lock, Globe } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const Index = () => {
   const navigate = useNavigate();
@@ -67,10 +68,18 @@ const Index = () => {
     ? allSeasons.filter(s => s.series_id === selectedSeriesFilter)
     : [];
 
-  // Filter videos for admin panel (by selected client)
-  const adminFilteredVideos = adminSelectedClientId
+  // State for admin video view mode (public vs private)
+  const [adminVideoViewMode, setAdminVideoViewMode] = useState<'public' | 'private'>('public');
+
+  // Filter videos for admin panel
+  const adminPublicVideos = videos.filter(v => !v.clientId);
+  const adminPrivateVideos = adminSelectedClientId
     ? videos.filter(v => v.clientId === adminSelectedClientId)
-    : videos.filter(v => !v.clientId);
+    : videos.filter(v => v.clientId); // Show all private videos if no client selected
+  
+  const adminFilteredVideos = adminVideoViewMode === 'public' 
+    ? adminPublicVideos 
+    : adminPrivateVideos;
 
   // Filter videos for user view based on client access_mode
   const userFilteredVideos = (() => {
@@ -432,16 +441,60 @@ const Index = () => {
           <>
             <ClientManagerAdmin 
               videos={videos}
-              onSelectClient={setAdminSelectedClientId}
+              onSelectClient={(clientId) => {
+                setAdminSelectedClientId(clientId);
+                if (clientId) {
+                  setAdminVideoViewMode('private');
+                }
+              }}
               selectedClientId={adminSelectedClientId}
             />
-            <VideoManagerAdmin
-              videos={adminFilteredVideos}
-              onAddVideo={addVideo}
-              onUpdateVideo={updateVideo}
-              onDeleteVideo={deleteVideo}
-              selectedClientId={adminSelectedClientId}
-            />
+            
+            <div className="bg-card rounded-lg border border-border p-4 mb-4">
+              <Tabs value={adminVideoViewMode} onValueChange={(v) => setAdminVideoViewMode(v as 'public' | 'private')}>
+                <TabsList className="grid w-full grid-cols-2 mb-4">
+                  <TabsTrigger value="public" className="flex items-center gap-2">
+                    <Globe className="w-4 h-4" />
+                    Área Pública ({adminPublicVideos.length})
+                  </TabsTrigger>
+                  <TabsTrigger value="private" className="flex items-center gap-2">
+                    <Lock className="w-4 h-4" />
+                    Área Privada ({adminPrivateVideos.length})
+                  </TabsTrigger>
+                </TabsList>
+                
+                <TabsContent value="public">
+                  <VideoManagerAdmin
+                    videos={adminPublicVideos}
+                    onAddVideo={addVideo}
+                    onUpdateVideo={updateVideo}
+                    onDeleteVideo={deleteVideo}
+                    selectedClientId={null}
+                  />
+                </TabsContent>
+                
+                <TabsContent value="private">
+                  <div className="mb-4">
+                    {adminSelectedClientId ? (
+                      <p className="text-sm text-muted-foreground">
+                        Mostrando vídeos do cliente selecionado. Selecione outro cliente acima ou limpe a seleção para ver todos os vídeos privados.
+                      </p>
+                    ) : (
+                      <p className="text-sm text-muted-foreground">
+                        Mostrando todos os vídeos da área privada. Selecione um cliente acima para filtrar.
+                      </p>
+                    )}
+                  </div>
+                  <VideoManagerAdmin
+                    videos={adminPrivateVideos}
+                    onAddVideo={addVideo}
+                    onUpdateVideo={updateVideo}
+                    onDeleteVideo={deleteVideo}
+                    selectedClientId={adminSelectedClientId}
+                  />
+                </TabsContent>
+              </Tabs>
+            </div>
           </>
         )}
 
