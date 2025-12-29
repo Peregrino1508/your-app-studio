@@ -56,15 +56,26 @@ const Index = () => {
     ? videos.filter(v => v.clientId === adminSelectedClientId)
     : videos.filter(v => !v.clientId);
 
-  // Filter videos for user view
+  // Filter videos for user view based on client access_mode
   const userFilteredVideos = (() => {
     // If user is a client
     if (currentClient) {
+      const accessMode = currentClient.access_mode;
+      
+      // If client can only see private area
+      if (accessMode === 'private_only') {
+        return videos.filter(v => v.clientId === currentClient.id);
+      }
+      
+      // If client can only see public area
+      if (accessMode === 'public_only') {
+        return videos.filter(v => !v.clientId);
+      }
+      
+      // If client can see both (access_mode === 'both')
       if (clientViewMode === 'private') {
-        // Show only videos for this client
         return videos.filter(v => v.clientId === currentClient.id);
       } else {
-        // Show public videos (no client_id)
         return videos.filter(v => !v.clientId);
       }
     }
@@ -72,6 +83,9 @@ const Index = () => {
     // Regular user - show only public videos
     return videos.filter(v => !v.clientId);
   })();
+
+  // Determine if client can toggle between views
+  const canClientToggle = currentClient?.access_mode === 'both';
 
   const filteredVideos = userFilteredVideos.filter((video) => {
     // Filter by search query
@@ -200,31 +214,39 @@ const Index = () => {
             <div className="flex items-center gap-2 text-sm">
               <Lock className="w-4 h-4 text-primary" />
               <span className="font-medium text-foreground">Olá, {currentClient.name}!</span>
+              {currentClient.access_mode === 'private_only' && (
+                <span className="text-xs text-muted-foreground">(Área Privada)</span>
+              )}
+              {currentClient.access_mode === 'public_only' && (
+                <span className="text-xs text-muted-foreground">(Área Pública)</span>
+              )}
             </div>
-            <div className="flex gap-2">
-              <button
-                onClick={() => setClientViewMode('private')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
-                  clientViewMode === 'private'
-                    ? 'bg-primary text-primary-foreground'
-                    : 'bg-secondary text-foreground hover:bg-accent'
-                }`}
-              >
-                <Lock className="w-3 h-3" />
-                Minha Área
-              </button>
-              <button
-                onClick={() => setClientViewMode('public')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
-                  clientViewMode === 'public'
-                    ? 'bg-primary text-primary-foreground'
-                    : 'bg-secondary text-foreground hover:bg-accent'
-                }`}
-              >
-                <Globe className="w-3 h-3" />
-                Área Pública
-              </button>
-            </div>
+            {canClientToggle && (
+              <div className="flex gap-2">
+                <button
+                  onClick={() => setClientViewMode('private')}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                    clientViewMode === 'private'
+                      ? 'bg-primary text-primary-foreground'
+                      : 'bg-secondary text-foreground hover:bg-accent'
+                  }`}
+                >
+                  <Lock className="w-3 h-3" />
+                  Minha Área
+                </button>
+                <button
+                  onClick={() => setClientViewMode('public')}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                    clientViewMode === 'public'
+                      ? 'bg-primary text-primary-foreground'
+                      : 'bg-secondary text-foreground hover:bg-accent'
+                  }`}
+                >
+                  <Globe className="w-3 h-3" />
+                  Área Pública
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}

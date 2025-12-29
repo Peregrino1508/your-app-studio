@@ -1,10 +1,10 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Trash2, Loader2, Users, Eye, EyeOff, UserPlus } from "lucide-react";
+import { Plus, Trash2, Loader2, Users, Eye, EyeOff, UserPlus, Settings } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useClients, Client } from "@/hooks/useClients";
 import { Video } from "@/types/video";
@@ -16,6 +16,7 @@ interface ClientManagerAdminProps {
 }
 
 const ClientManagerAdmin = ({ videos, onSelectClient, selectedClientId }: ClientManagerAdminProps) => {
+  const navigate = useNavigate();
   const { clients, createClient, deleteClient, isLoading } = useClients();
   const [isOpen, setIsOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -202,6 +203,15 @@ const ClientManagerAdmin = ({ videos, onSelectClient, selectedClientId }: Client
             >
               {client.name}
               <span className="text-xs opacity-75">({getClientVideoCount(client.id)})</span>
+            </Button>
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              className="h-8 w-8" 
+              onClick={() => navigate(`/client/${client.id}`)}
+              title="Configurações do cliente"
+            >
+              <Settings className="w-3 h-3 text-muted-foreground" />
             </Button>
             <Button 
               variant="ghost" 

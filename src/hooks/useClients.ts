@@ -8,6 +8,7 @@ export interface Client {
   email: string;
   created_at: string;
   created_by: string | null;
+  access_mode: 'both' | 'private_only' | 'public_only';
 }
 
 export const useClients = () => {
@@ -22,7 +23,7 @@ export const useClients = () => {
         .order("created_at", { ascending: false });
 
       if (error) throw error;
-      setClients(data || []);
+      setClients((data || []) as Client[]);
     } catch (error) {
       console.error("Error fetching clients:", error);
     } finally {
@@ -45,7 +46,7 @@ export const useClients = () => {
       if (data.error) throw new Error(data.error);
 
       if (data.client) {
-        setClients((prev) => [data.client, ...prev]);
+        setClients((prev) => [data.client as Client, ...prev]);
       }
       
       return { success: true, client: data.client };
@@ -103,7 +104,7 @@ export const useCurrentClient = () => {
           .maybeSingle();
 
         if (error) throw error;
-        setCurrentClient(data);
+        setCurrentClient(data as Client | null);
       } catch (error) {
         console.error("Error checking client status:", error);
         setCurrentClient(null);
