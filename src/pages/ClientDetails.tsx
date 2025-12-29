@@ -136,7 +136,7 @@ const ClientDetails = () => {
       <header className="sticky top-0 z-40 bg-background border-b border-border">
         <div className="flex items-center gap-3 px-4 py-3">
           <button
-            onClick={() => navigate("/")}
+            onClick={() => navigate(-1)}
             className="p-2 hover:bg-accent rounded-full transition-colors"
           >
             <ArrowLeft className="w-5 h-5" />
