@@ -56,7 +56,7 @@ const Header = ({ onSearch, showManager, onToggleManager }: HeaderProps) => {
                   <span className="text-primary-foreground font-bold text-sm">▶</span>
                 </div>
               )}
-              <span className="text-lg font-semibold text-foreground hidden sm:block">
+              <span className="text-base sm:text-lg font-semibold text-foreground">
                 {settings.platform_name}
               </span>
             </div>
