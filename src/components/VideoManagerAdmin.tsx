@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Trash2, Edit2, Loader2, Tv, Film, Layers, Upload, ImageIcon, Tag, Globe, Lock } from "lucide-react";
+import { Plus, Trash2, Edit2, Loader2, Tv, Film, Layers, Upload, ImageIcon, Tag, Globe, Lock, ArrowRightLeft } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useChannels, Channel } from "@/hooks/useChannels";
 import { useSeries, useSeasons, useAllSeries, Series, Season } from "@/hooks/useSeries";
@@ -36,7 +36,7 @@ const extractGoogleDriveId = (url: string): string | null => {
 };
 
 const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, selectedClientId }: VideoManagerProps) => {
-  const { channels, addChannel, deleteChannel } = useChannels();
+  const { channels, addChannel, updateChannel, deleteChannel } = useChannels();
   const { clients } = useClients();
   const { allSeries, allSeasons, refetch: refetchAllSeries } = useAllSeries();
   
@@ -327,6 +327,65 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
     setIsSubmitting(false);
   };
 
+  const handleToggleChannelVisibility = async (channel: Channel) => {
+    const nextVisibility = channel.visibility === 'public' ? 'private' : 
+                           channel.visibility === 'private' ? 'both' : 'public';
+    
+    const result = await updateChannel(channel.id, { visibility: nextVisibility });
+    if (result.success) {
+      toast({ 
+        title: "Visibilidade atualizada!", 
+        description: `Canal agora está na área ${nextVisibility === 'public' ? 'pública' : nextVisibility === 'private' ? 'privada' : 'pública e privada'}.` 
+      });
+    } else {
+      toast({
+        title: "Erro ao atualizar canal",
+        description: result.error,
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleToggleVideoVisibility = async (video: Video) => {
+    // Toggle between public (client_id = null) and private (client_id = selectedClientId or first client)
+    const isCurrentlyPrivate = video.clientId !== null && video.clientId !== undefined;
+    
+    let newClientId: string | null | undefined;
+    
+    if (isCurrentlyPrivate) {
+      // Move to public
+      newClientId = null;
+    } else {
+      // Move to private - use selectedClientId if available, otherwise prompt to select
+      if (selectedClientId) {
+        newClientId = selectedClientId;
+      } else if (clients.length > 0) {
+        newClientId = clients[0].id;
+      } else {
+        toast({
+          title: "Nenhum cliente cadastrado",
+          description: "Crie um cliente primeiro para mover o vídeo para a área privada.",
+          variant: "destructive",
+        });
+        return;
+      }
+    }
+
+    const result = await onUpdateVideo({ ...video, clientId: newClientId || undefined });
+    if (result.success) {
+      toast({ 
+        title: "Visibilidade atualizada!", 
+        description: isCurrentlyPrivate ? "Vídeo movido para a área pública." : "Vídeo movido para a área privada." 
+      });
+    } else {
+      toast({
+        title: "Erro ao atualizar vídeo",
+        description: result.error,
+        variant: "destructive",
+      });
+    }
+  };
+
   const handleDeleteChannel = async (channelId: string) => {
     const result = await deleteChannel(channelId);
     if (result.success) {
@@ -560,6 +619,15 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
                     <Lock className="w-3 h-3 text-orange-500 -ml-1" />
                   </span>
                 )}
+                <Button 
+                  variant="ghost" 
+                  size="icon" 
+                  className="h-5 w-5" 
+                  onClick={() => handleToggleChannelVisibility(channel)}
+                  title="Alternar visibilidade (Pública → Privada → Ambas)"
+                >
+                  <ArrowRightLeft className="w-3 h-3 text-primary" />
+                </Button>
                 <Button variant="ghost" size="icon" className="h-5 w-5" onClick={() => handleDeleteChannel(channel.id)}>
                   <Trash2 className="w-3 h-3 text-destructive" />
                 </Button>
@@ -908,7 +976,18 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
           {videos.map((video) => (
             <div key={video.id} className="flex items-center justify-between p-2 bg-secondary/50 rounded-lg">
               <div className="flex-1 min-w-0">
-                <span className="text-sm text-foreground truncate block">{video.title}</span>
+                <div className="flex items-center gap-2">
+                  <span className="text-sm text-foreground truncate">{video.title}</span>
+                  {video.clientId ? (
+                    <span title="Área Privada" className="flex-shrink-0">
+                      <Lock className="w-3 h-3 text-orange-500" />
+                    </span>
+                  ) : (
+                    <span title="Área Pública" className="flex-shrink-0">
+                      <Globe className="w-3 h-3 text-blue-500" />
+                    </span>
+                  )}
+                </div>
                 <span className="text-xs text-muted-foreground">
                   {video.channelName}
                   {video.seriesId && ` • ${getSeriesName(video.seriesId)}`}
@@ -916,6 +995,14 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
                 </span>
               </div>
               <div className="flex gap-1">
+                <Button 
+                  variant="ghost" 
+                  size="icon" 
+                  onClick={() => handleToggleVideoVisibility(video)}
+                  title={video.clientId ? "Mover para área pública" : "Mover para área privada"}
+                >
+                  <ArrowRightLeft className="w-4 h-4 text-primary" />
+                </Button>
                 <Button variant="ghost" size="icon" onClick={() => handleEdit(video)}>
                   <Edit2 className="w-4 h-4" />
                 </Button>
