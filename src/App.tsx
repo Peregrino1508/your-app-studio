@@ -11,6 +11,8 @@ import Library from "./pages/Library";
 import Profile from "./pages/Profile";
 import Install from "./pages/Install";
 import ClientDetails from "./pages/ClientDetails";
+import History from "./pages/History";
+import Subscriptions from "./pages/Subscriptions";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -27,6 +29,8 @@ const App = () => (
           <Route path="/search" element={<Search />} />
           <Route path="/create" element={<Create />} />
           <Route path="/library" element={<Library />} />
+          <Route path="/history" element={<History />} />
+          <Route path="/subscriptions" element={<Subscriptions />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/install" element={<Install />} />
           <Route path="/client/:clientId" element={<ClientDetails />} />
