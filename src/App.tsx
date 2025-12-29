@@ -10,6 +10,7 @@ import Create from "./pages/Create";
 import Library from "./pages/Library";
 import Profile from "./pages/Profile";
 import Install from "./pages/Install";
+import ClientDetails from "./pages/ClientDetails";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -28,6 +29,7 @@ const App = () => (
           <Route path="/library" element={<Library />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/install" element={<Install />} />
+          <Route path="/client/:clientId" element={<ClientDetails />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

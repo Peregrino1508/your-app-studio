@@ -1,0 +1,282 @@
+import { useState, useEffect } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { ArrowLeft, User, Mail, Calendar, Lock, Globe, Loader2, Save, Video } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+import { toast } from "@/hooks/use-toast";
+
+interface Client {
+  id: string;
+  user_id: string;
+  name: string;
+  email: string;
+  created_at: string;
+  created_by: string | null;
+  access_mode: 'both' | 'private_only' | 'public_only';
+}
+
+const ClientDetails = () => {
+  const navigate = useNavigate();
+  const { clientId } = useParams<{ clientId: string }>();
+  const { user, isAdmin, isLoading: isAuthLoading } = useAuth();
+  
+  const [client, setClient] = useState<Client | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+  const [accessMode, setAccessMode] = useState<'both' | 'private_only' | 'public_only'>('both');
+  const [videoCount, setVideoCount] = useState(0);
+
+  useEffect(() => {
+    const fetchClient = async () => {
+      if (!clientId) return;
+
+      try {
+        const { data, error } = await supabase
+          .from("clients")
+          .select("*")
+          .eq("id", clientId)
+          .maybeSingle();
+
+        if (error) throw error;
+        
+        if (data) {
+          setClient(data as Client);
+          setAccessMode(data.access_mode as 'both' | 'private_only' | 'public_only');
+        }
+
+        // Fetch video count for this client
+        const { count } = await supabase
+          .from("videos")
+          .select("*", { count: 'exact', head: true })
+          .eq("client_id", clientId);
+        
+        setVideoCount(count || 0);
+      } catch (error) {
+        console.error("Error fetching client:", error);
+        toast({
+          title: "Erro ao carregar cliente",
+          variant: "destructive",
+        });
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchClient();
+  }, [clientId]);
+
+  const handleSaveAccessMode = async () => {
+    if (!client) return;
+
+    setIsSaving(true);
+    try {
+      const { error } = await supabase
+        .from("clients")
+        .update({ access_mode: accessMode })
+        .eq("id", client.id);
+
+      if (error) throw error;
+
+      setClient({ ...client, access_mode: accessMode });
+      toast({ title: "Configurações salvas!" });
+    } catch (error: any) {
+      toast({
+        title: "Erro ao salvar",
+        description: error.message,
+        variant: "destructive",
+      });
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString('pt-BR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  };
+
+  if (isAuthLoading || isLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
+
+  if (!isAdmin) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
+        <p className="text-lg font-medium text-foreground mb-4">Acesso restrito</p>
+        <p className="text-sm text-muted-foreground mb-4">Apenas administradores podem acessar esta página.</p>
+        <Button onClick={() => navigate("/")}>Voltar ao Início</Button>
+      </div>
+    );
+  }
+
+  if (!client) {
+    return (
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
+        <p className="text-lg font-medium text-foreground mb-4">Cliente não encontrado</p>
+        <Button onClick={() => navigate("/")}>Voltar ao Início</Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background">
+      {/* Header */}
+      <header className="sticky top-0 z-40 bg-background border-b border-border">
+        <div className="flex items-center gap-3 px-4 py-3">
+          <button
+            onClick={() => navigate("/")}
+            className="p-2 hover:bg-accent rounded-full transition-colors"
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </button>
+          <h1 className="text-lg font-semibold">Detalhes do Cliente</h1>
+        </div>
+      </header>
+
+      <main className="px-4 py-6 max-w-2xl mx-auto space-y-6">
+        {/* Client Info Card */}
+        <div className="bg-card rounded-lg border border-border p-6 space-y-4">
+          <div className="flex items-center gap-4">
+            <div className="w-16 h-16 bg-primary rounded-full flex items-center justify-center">
+              <span className="text-2xl font-bold text-primary-foreground">
+                {client.name.charAt(0).toUpperCase()}
+              </span>
+            </div>
+            <div>
+              <h2 className="text-xl font-semibold text-foreground">{client.name}</h2>
+              <p className="text-sm text-muted-foreground">Cliente Especial</p>
+            </div>
+          </div>
+
+          <div className="grid gap-4 pt-4 border-t border-border">
+            <div className="flex items-center gap-3">
+              <Mail className="w-5 h-5 text-muted-foreground" />
+              <div>
+                <p className="text-xs text-muted-foreground">Email de Acesso</p>
+                <p className="text-sm font-medium text-foreground">{client.email}</p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <Calendar className="w-5 h-5 text-muted-foreground" />
+              <div>
+                <p className="text-xs text-muted-foreground">Data de Cadastro</p>
+                <p className="text-sm font-medium text-foreground">{formatDate(client.created_at)}</p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <Video className="w-5 h-5 text-muted-foreground" />
+              <div>
+                <p className="text-xs text-muted-foreground">Vídeos na Área Privada</p>
+                <p className="text-sm font-medium text-foreground">{videoCount} vídeo{videoCount !== 1 ? 's' : ''}</p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <User className="w-5 h-5 text-muted-foreground" />
+              <div>
+                <p className="text-xs text-muted-foreground">ID do Usuário</p>
+                <p className="text-xs font-mono text-muted-foreground">{client.user_id}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Access Mode Settings */}
+        <div className="bg-card rounded-lg border border-border p-6 space-y-4">
+          <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
+            <Lock className="w-5 h-5" />
+            Configurações de Acesso
+          </h3>
+          
+          <p className="text-sm text-muted-foreground">
+            Defina quais áreas este cliente pode acessar:
+          </p>
+
+          <RadioGroup value={accessMode} onValueChange={(v) => setAccessMode(v as any)} className="space-y-3">
+            <div className="flex items-start gap-3 p-3 rounded-lg border border-border hover:bg-accent/50 transition-colors">
+              <RadioGroupItem value="both" id="both" className="mt-0.5" />
+              <Label htmlFor="both" className="flex-1 cursor-pointer">
+                <div className="flex items-center gap-2 mb-1">
+                  <Globe className="w-4 h-4 text-primary" />
+                  <Lock className="w-4 h-4 text-primary" />
+                  <span className="font-medium">Ambas as Áreas</span>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  O cliente pode alternar entre sua área privada e a área pública.
+                </p>
+              </Label>
+            </div>
+
+            <div className="flex items-start gap-3 p-3 rounded-lg border border-border hover:bg-accent/50 transition-colors">
+              <RadioGroupItem value="private_only" id="private_only" className="mt-0.5" />
+              <Label htmlFor="private_only" className="flex-1 cursor-pointer">
+                <div className="flex items-center gap-2 mb-1">
+                  <Lock className="w-4 h-4 text-orange-500" />
+                  <span className="font-medium">Somente Área Privada</span>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  O cliente só pode acessar os vídeos exclusivos da sua área privada.
+                </p>
+              </Label>
+            </div>
+
+            <div className="flex items-start gap-3 p-3 rounded-lg border border-border hover:bg-accent/50 transition-colors">
+              <RadioGroupItem value="public_only" id="public_only" className="mt-0.5" />
+              <Label htmlFor="public_only" className="flex-1 cursor-pointer">
+                <div className="flex items-center gap-2 mb-1">
+                  <Globe className="w-4 h-4 text-blue-500" />
+                  <span className="font-medium">Somente Área Pública</span>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  O cliente só pode acessar a área pública com todos os vídeos.
+                </p>
+              </Label>
+            </div>
+          </RadioGroup>
+
+          <Button 
+            onClick={handleSaveAccessMode} 
+            disabled={isSaving || accessMode === client.access_mode}
+            className="w-full"
+          >
+            {isSaving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+            <Save className="w-4 h-4 mr-2" />
+            Salvar Configurações
+          </Button>
+        </div>
+
+        {/* Quick Actions */}
+        <div className="bg-card rounded-lg border border-border p-6 space-y-4">
+          <h3 className="text-lg font-semibold text-foreground">Ações Rápidas</h3>
+          
+          <div className="grid gap-2">
+            <Button 
+              variant="outline" 
+              className="justify-start"
+              onClick={() => navigate(`/?manage=true&client=${client.id}`)}
+            >
+              <Video className="w-4 h-4 mr-2" />
+              Gerenciar Vídeos do Cliente
+            </Button>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+};
+
+export default ClientDetails;

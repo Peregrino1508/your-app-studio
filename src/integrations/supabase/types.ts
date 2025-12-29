@@ -102,6 +102,7 @@ export type Database = {
       }
       clients: {
         Row: {
+          access_mode: string
           created_at: string
           created_by: string | null
           email: string
@@ -110,6 +111,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          access_mode?: string
           created_at?: string
           created_by?: string | null
           email: string
@@ -118,6 +120,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          access_mode?: string
           created_at?: string
           created_by?: string | null
           email?: string
