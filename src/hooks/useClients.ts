@@ -58,12 +58,13 @@ export const useClients = () => {
 
   const deleteClient = async (clientId: string) => {
     try {
-      const { error } = await supabase
-        .from("clients")
-        .delete()
-        .eq("id", clientId);
+      // Call the edge function to delete client (uses admin API to also delete auth user)
+      const { data, error } = await supabase.functions.invoke('delete-client', {
+        body: { clientId },
+      });
 
       if (error) throw error;
+      if (data.error) throw new Error(data.error);
 
       setClients((prev) => prev.filter((c) => c.id !== clientId));
       return { success: true };
