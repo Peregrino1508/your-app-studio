@@ -10,9 +10,10 @@ interface AppSidebarProps {
   onClose: () => void;
   showManager?: boolean;
   onToggleManager?: () => void;
+  onGoHome?: () => void;
 }
 
-const AppSidebar = ({ isOpen, onClose, showManager, onToggleManager }: AppSidebarProps) => {
+const AppSidebar = ({ isOpen, onClose, showManager, onToggleManager, onGoHome }: AppSidebarProps) => {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, isAdmin } = useAuth();
@@ -38,7 +39,12 @@ const AppSidebar = ({ isOpen, onClose, showManager, onToggleManager }: AppSideba
 
   const filteredItems = navItems.filter(item => !item.adminOnly || isAdmin);
 
-  const handleNavigation = (path: string) => {
+  const handleNavigation = (path: string, id: string) => {
+    if (id === "home" && onGoHome) {
+      onGoHome();
+      onClose();
+      return;
+    }
     navigate(path);
     onClose();
   };
@@ -78,7 +84,7 @@ const AppSidebar = ({ isOpen, onClose, showManager, onToggleManager }: AppSideba
             return (
               <button
                 key={item.id}
-                onClick={() => handleNavigation(item.path)}
+                onClick={() => handleNavigation(item.path, item.id)}
                 className={`w-full flex items-center gap-4 px-4 py-3 rounded-lg transition-colors text-left ${
                   isActive 
                     ? "bg-primary text-primary-foreground" 

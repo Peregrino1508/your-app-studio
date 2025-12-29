@@ -7,9 +7,10 @@ interface HeaderProps {
   onSearch?: (query: string) => void;
   showManager?: boolean;
   onToggleManager?: () => void;
+  onGoHome?: () => void;
 }
 
-const Header = ({ onSearch, showManager, onToggleManager }: HeaderProps) => {
+const Header = ({ onSearch, showManager, onToggleManager, onGoHome }: HeaderProps) => {
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -32,6 +33,7 @@ const Header = ({ onSearch, showManager, onToggleManager }: HeaderProps) => {
         onClose={() => setIsSidebarOpen(false)} 
         showManager={showManager}
         onToggleManager={onToggleManager}
+        onGoHome={onGoHome}
       />
       
       <header className="sticky top-0 z-40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b border-border">
