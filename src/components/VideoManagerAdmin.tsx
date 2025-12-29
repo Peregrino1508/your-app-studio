@@ -371,7 +371,7 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
       }
     }
 
-    const result = await onUpdateVideo({ ...video, clientId: newClientId || undefined });
+    const result = await onUpdateVideo({ ...video, clientId: newClientId === null ? undefined : newClientId });
     if (result.success) {
       toast({ 
         title: "Visibilidade atualizada!", 
