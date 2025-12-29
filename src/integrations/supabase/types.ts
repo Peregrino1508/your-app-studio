@@ -100,6 +100,42 @@ export type Database = {
         }
         Relationships: []
       }
+      client_channels: {
+        Row: {
+          channel_id: string
+          client_id: string
+          created_at: string
+          id: string
+        }
+        Insert: {
+          channel_id: string
+          client_id: string
+          created_at?: string
+          id?: string
+        }
+        Update: {
+          channel_id?: string
+          client_id?: string
+          created_at?: string
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_channels_channel_id_fkey"
+            columns: ["channel_id"]
+            isOneToOne: false
+            referencedRelation: "channels"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "client_channels_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       clients: {
         Row: {
           access_mode: string
