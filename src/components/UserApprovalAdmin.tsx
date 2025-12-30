@@ -189,49 +189,56 @@ const UserApprovalAdmin = () => {
             pendingUsers.map((pendingUser) => (
               <div
                 key={pendingUser.id}
-                className="flex items-center justify-between p-4 bg-secondary rounded-lg"
+                className="p-4 bg-secondary rounded-lg space-y-2"
               >
-                <div className="flex-1 min-w-0">
-                  <p className="font-medium truncate">
-                    {pendingUser.profile
-                      ? `${pendingUser.profile.first_name} ${pendingUser.profile.last_name}`
-                      : "Usuário"}
-                  </p>
-                  {pendingUser.profile?.phone && (
-                    <p className="text-sm text-muted-foreground">
-                      {pendingUser.profile.phone}
+                <div className="flex items-start justify-between">
+                  <div className="flex-1 min-w-0 space-y-1">
+                    <p className="font-medium">
+                      {pendingUser.profile
+                        ? `${pendingUser.profile.first_name} ${pendingUser.profile.last_name}`
+                        : "Usuário"}
                     </p>
-                  )}
-                  <p className="text-xs text-muted-foreground">
-                    Cadastrado em {new Date(pendingUser.created_at).toLocaleDateString('pt-BR')}
-                  </p>
-                </div>
+                    {pendingUser.profile?.phone && (
+                      <p className="text-sm text-muted-foreground flex items-center gap-1">
+                        <span className="font-medium">Tel:</span> {pendingUser.profile.phone}
+                      </p>
+                    )}
+                    {pendingUser.profile?.address && (
+                      <p className="text-sm text-muted-foreground flex items-center gap-1">
+                        <span className="font-medium">End:</span> {pendingUser.profile.address}
+                      </p>
+                    )}
+                    <p className="text-xs text-muted-foreground">
+                      Cadastrado em {new Date(pendingUser.created_at).toLocaleDateString('pt-BR')} às {new Date(pendingUser.created_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+                    </p>
+                  </div>
 
-                <div className="flex items-center gap-2 ml-4">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="text-destructive hover:bg-destructive hover:text-destructive-foreground"
-                    onClick={() => handleReject(pendingUser.id)}
-                    disabled={processingId === pendingUser.id}
-                  >
-                    {processingId === pendingUser.id ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                    ) : (
-                      <X className="w-4 h-4" />
-                    )}
-                  </Button>
-                  <Button
-                    size="sm"
-                    onClick={() => handleApprove(pendingUser.id, pendingUser.user_id)}
-                    disabled={processingId === pendingUser.id}
-                  >
-                    {processingId === pendingUser.id ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                    ) : (
-                      <Check className="w-4 h-4" />
-                    )}
-                  </Button>
+                  <div className="flex items-center gap-2 ml-4">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="text-destructive hover:bg-destructive hover:text-destructive-foreground"
+                      onClick={() => handleReject(pendingUser.id)}
+                      disabled={processingId === pendingUser.id}
+                    >
+                      {processingId === pendingUser.id ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <X className="w-4 h-4" />
+                      )}
+                    </Button>
+                    <Button
+                      size="sm"
+                      onClick={() => handleApprove(pendingUser.id, pendingUser.user_id)}
+                      disabled={processingId === pendingUser.id}
+                    >
+                      {processingId === pendingUser.id ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <Check className="w-4 h-4" />
+                      )}
+                    </Button>
+                  </div>
                 </div>
               </div>
             ))
