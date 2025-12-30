@@ -41,18 +41,17 @@ export const useAuth = () => {
 
   const checkAdminRole = async (userId: string) => {
     try {
-      const { data, error } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", userId)
-        .eq("role", "admin")
-        .maybeSingle();
+      // Use the secure has_role function instead of querying the table directly
+      const { data, error } = await supabase.rpc("has_role", {
+        _user_id: userId,
+        _role: "admin"
+      });
 
       if (error) {
         console.error("Error checking admin role:", error);
         setIsAdmin(false);
       } else {
-        setIsAdmin(!!data);
+        setIsAdmin(data === true);
       }
     } catch (error) {
       console.error("Error checking admin role:", error);
