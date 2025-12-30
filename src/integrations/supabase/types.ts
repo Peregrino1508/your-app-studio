@@ -512,7 +512,27 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      video_comments_with_author: {
+        Row: {
+          author_name: string | null
+          content: string | null
+          created_at: string | null
+          id: string | null
+          is_owner: boolean | null
+          updated_at: string | null
+          user_id: string | null
+          video_id: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "video_comments_video_id_fkey"
+            columns: ["video_id"]
+            isOneToOne: false
+            referencedRelation: "videos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
       get_total_users_count: { Args: never; Returns: number }

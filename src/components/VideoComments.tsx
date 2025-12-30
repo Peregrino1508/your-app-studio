@@ -88,7 +88,7 @@ const VideoComments = ({ videoId }: VideoCommentsProps) => {
               <CommentItem
                 key={comment.id}
                 comment={comment}
-                isOwner={userId === comment.userId}
+                isOwner={comment.isOwner}
                 onDelete={() => deleteComment(comment.id)}
                 formatDate={formatDate}
               />
@@ -105,7 +105,7 @@ const VideoComments = ({ videoId }: VideoCommentsProps) => {
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-sm text-muted-foreground truncate">
-              <span className="font-medium text-foreground">{comments[0].userEmail}</span>
+              <span className="font-medium text-foreground">{comments[0].authorName}</span>
               {" "}
               {comments[0].content}
             </p>
@@ -131,7 +131,7 @@ const CommentItem = ({ comment, isOwner, onDelete, formatDate }: CommentItemProp
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
-          <span className="text-sm font-medium">{comment.userEmail}</span>
+          <span className="text-sm font-medium">{comment.authorName}</span>
           <span className="text-xs text-muted-foreground">{formatDate(comment.createdAt)}</span>
         </div>
         <p className="text-sm mt-1 whitespace-pre-wrap break-words">{comment.content}</p>

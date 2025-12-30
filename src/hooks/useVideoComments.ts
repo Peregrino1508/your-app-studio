@@ -5,8 +5,8 @@ import { toast } from "@/hooks/use-toast";
 export interface Comment {
   id: string;
   content: string;
-  userId: string;
-  userEmail: string;
+  isOwner: boolean;
+  authorName: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -28,47 +28,25 @@ export const useVideoComments = (videoId: string) => {
 
   const fetchComments = useCallback(async () => {
     try {
+      // Use the secure view that hides user_id from non-owners
       const { data, error } = await supabase
-        .from("video_comments")
+        .from("video_comments_with_author")
         .select("*")
         .eq("video_id", videoId)
         .order("created_at", { ascending: false });
 
       if (error) throw error;
 
-      // Get user IDs from comments
-      const userIds = [...new Set(data?.map(c => c.user_id) || [])];
-      
-      // Fetch client names for these user IDs
-      const { data: clientsData } = await supabase
-        .from("clients")
-        .select("user_id, name")
-        .in("user_id", userIds);
+      const commentsData = (data || []).map((comment) => ({
+        id: comment.id,
+        content: comment.content,
+        isOwner: comment.is_owner || false,
+        authorName: comment.author_name || 'Usuário',
+        createdAt: comment.created_at,
+        updatedAt: comment.updated_at,
+      }));
 
-      // Create a map of user_id -> name
-      const userNameMap = new Map<string, string>();
-      clientsData?.forEach(client => {
-        userNameMap.set(client.user_id, client.name);
-      });
-
-      const commentsWithName = (data || []).map((comment) => {
-        // Get first name from client name or use truncated ID
-        const fullName = userNameMap.get(comment.user_id);
-        const displayName = fullName 
-          ? `${fullName.split(' ')[0]} Falou:` // Get first name + "Falou:"
-          : comment.user_id.substring(0, 8) + "...";
-        
-        return {
-          id: comment.id,
-          content: comment.content,
-          userId: comment.user_id,
-          userEmail: displayName,
-          createdAt: comment.created_at,
-          updatedAt: comment.updated_at,
-        };
-      });
-
-      setComments(commentsWithName);
+      setComments(commentsData);
     } catch (error) {
       console.error("Error fetching comments:", error);
     } finally {
@@ -108,22 +86,32 @@ export const useVideoComments = (videoId: string) => {
 
       if (error) throw error;
 
-      // Get user's client name
-      const { data: clientData } = await supabase
-        .from("clients")
-        .select("name")
+      // Fetch profile or client name for display
+      const { data: profileData } = await supabase
+        .from("profiles")
+        .select("first_name, last_name")
         .eq("user_id", userId)
         .maybeSingle();
 
-      const displayName = clientData?.name 
-        ? `${clientData.name.split(' ')[0]} Falou:` 
-        : (userEmail || data.user_id.substring(0, 8) + "...");
+      let displayName = 'Usuário';
+      if (profileData?.first_name) {
+        displayName = `${profileData.first_name} ${profileData.last_name?.charAt(0) || ''}.`;
+      } else {
+        const { data: clientData } = await supabase
+          .from("clients")
+          .select("name")
+          .eq("user_id", userId)
+          .maybeSingle();
+        if (clientData?.name) {
+          displayName = clientData.name;
+        }
+      }
 
       const newComment: Comment = {
         id: data.id,
         content: data.content,
-        userId: data.user_id,
-        userEmail: displayName,
+        isOwner: true, // The user just created it, so they own it
+        authorName: displayName,
         createdAt: data.created_at,
         updatedAt: data.updated_at,
       };
