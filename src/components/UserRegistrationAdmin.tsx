@@ -142,17 +142,17 @@ const UserRegistrationAdmin = () => {
           console.error("Error creating profile:", profileError);
         }
 
-        // Create user_status as APPROVED (admin registration = auto-approved)
+        // Update user_status to APPROVED (trigger creates as 'pending', admin registration = auto-approved)
         const { error: statusError } = await supabase
           .from("user_status")
-          .insert({
-            user_id: authData.user.id,
+          .update({
             status: "approved",
             approved_at: new Date().toISOString(),
-          });
+          })
+          .eq("user_id", authData.user.id);
 
         if (statusError) {
-          console.error("Error creating user status:", statusError);
+          console.error("Error updating user status:", statusError);
         }
 
         toast({
