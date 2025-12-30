@@ -107,11 +107,27 @@ const VideoPlayer = ({ video, onBack }: VideoPlayerProps) => {
                 allow="autoplay; encrypted-media"
                 allowFullScreen
               />
-              {/* Overlay invisível para bloquear o botão de pop-out do Google Drive */}
+              {/* Overlay para bloquear o botão de pop-out do Google Drive */}
               <div 
-                className="absolute top-0 right-0 w-14 h-10 z-10 cursor-default" 
-                onClick={(e) => e.stopPropagation()}
-                onMouseDown={(e) => e.preventDefault()}
+                className="absolute top-0 right-0 w-20 h-14 z-20"
+                style={{ 
+                  pointerEvents: 'all',
+                  background: 'transparent'
+                }}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  return false;
+                }}
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  return false;
+                }}
+                onTouchStart={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                }}
               />
             </>
           ) : (
