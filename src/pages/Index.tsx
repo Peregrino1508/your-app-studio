@@ -6,7 +6,7 @@ import CategoryChips from "@/components/CategoryChips";
 import VideoCard from "@/components/VideoCard";
 import VideoPlayer from "@/components/VideoPlayer";
 import VideoManagerAdmin from "@/components/VideoManagerAdmin";
-import ClientManagerAdmin from "@/components/ClientManagerAdmin";
+
 
 import { categories } from "@/data/mockVideos";
 import { useVideosDB } from "@/hooks/useVideosDB";
@@ -499,16 +499,6 @@ const Index = () => {
       <main className="px-4 py-4">
         {isAdmin && showManager && (
           <>
-            <ClientManagerAdmin 
-              videos={videos}
-              onSelectClient={(clientId) => {
-                setAdminSelectedClientId(clientId);
-                if (clientId) {
-                  setAdminVideoViewMode('private');
-                }
-              }}
-              selectedClientId={adminSelectedClientId}
-            />
             
             <div className="bg-card rounded-lg border border-border p-4 mb-4">
               <Tabs value={adminVideoViewMode} onValueChange={(v) => setAdminVideoViewMode(v as 'public' | 'private')}>
