@@ -2,6 +2,7 @@ import { Search, Menu } from "lucide-react";
 import { useState } from "react";
 import { useAppSettings } from "@/hooks/useAppSettings";
 import AppSidebar from "./AppSidebar";
+import r6tubeLogo from "@/assets/r6tube-logo.png";
 
 interface HeaderProps {
   onSearch?: (query: string) => void;
@@ -47,17 +48,11 @@ const Header = ({ onSearch, showManager, onToggleManager, onGoHome }: HeaderProp
               <Menu className="w-5 h-5 text-foreground" />
             </button>
             <div className="flex items-center gap-2">
-              {settings.platform_logo ? (
-                <img 
-                  src={settings.platform_logo} 
-                  alt={settings.platform_name} 
-                  className="h-8 max-w-[120px] object-contain"
-                />
-              ) : (
-                <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-                  <span className="text-primary-foreground font-bold text-sm">▶</span>
-                </div>
-              )}
+              <img 
+                src={settings.platform_logo || r6tubeLogo} 
+                alt={settings.platform_name} 
+                className="h-8 max-w-[40px] object-contain"
+              />
               <span className="text-base sm:text-lg font-semibold text-foreground">
                 {settings.platform_name}
               </span>
