@@ -148,6 +148,7 @@ const Auth = () => {
         }
 
         // Create profile after signup
+        // Note: user_status is automatically created as 'pending' by database trigger
         if (data.user) {
           const { error: profileError } = await supabase
             .from("profiles")
@@ -161,18 +162,6 @@ const Auth = () => {
 
           if (profileError) {
             console.error("Error creating profile:", profileError);
-          }
-
-          // Create user_status as pending (requires admin approval)
-          const { error: statusError } = await supabase
-            .from("user_status")
-            .insert({
-              user_id: data.user.id,
-              status: "pending",
-            });
-
-          if (statusError) {
-            console.error("Error creating user status:", statusError);
           }
         }
         
