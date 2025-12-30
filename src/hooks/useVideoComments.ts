@@ -36,22 +36,39 @@ export const useVideoComments = (videoId: string) => {
 
       if (error) throw error;
 
-      // Get user emails for comments
+      // Get user IDs from comments
       const userIds = [...new Set(data?.map(c => c.user_id) || [])];
-      const commentsWithEmail = await Promise.all(
-        (data || []).map(async (comment) => {
-          return {
-            id: comment.id,
-            content: comment.content,
-            userId: comment.user_id,
-            userEmail: comment.user_id.substring(0, 8) + "...",
-            createdAt: comment.created_at,
-            updatedAt: comment.updated_at,
-          };
-        })
-      );
+      
+      // Fetch client names for these user IDs
+      const { data: clientsData } = await supabase
+        .from("clients")
+        .select("user_id, name")
+        .in("user_id", userIds);
 
-      setComments(commentsWithEmail);
+      // Create a map of user_id -> name
+      const userNameMap = new Map<string, string>();
+      clientsData?.forEach(client => {
+        userNameMap.set(client.user_id, client.name);
+      });
+
+      const commentsWithName = (data || []).map((comment) => {
+        // Get first name from client name or use truncated ID
+        const fullName = userNameMap.get(comment.user_id);
+        const displayName = fullName 
+          ? fullName.split(' ')[0] // Get first name
+          : comment.user_id.substring(0, 8) + "...";
+        
+        return {
+          id: comment.id,
+          content: comment.content,
+          userId: comment.user_id,
+          userEmail: displayName,
+          createdAt: comment.created_at,
+          updatedAt: comment.updated_at,
+        };
+      });
+
+      setComments(commentsWithName);
     } catch (error) {
       console.error("Error fetching comments:", error);
     } finally {
@@ -91,11 +108,22 @@ export const useVideoComments = (videoId: string) => {
 
       if (error) throw error;
 
+      // Get user's client name
+      const { data: clientData } = await supabase
+        .from("clients")
+        .select("name")
+        .eq("user_id", userId)
+        .maybeSingle();
+
+      const displayName = clientData?.name 
+        ? clientData.name.split(' ')[0] 
+        : (userEmail || data.user_id.substring(0, 8) + "...");
+
       const newComment: Comment = {
         id: data.id,
         content: data.content,
         userId: data.user_id,
-        userEmail: userEmail || data.user_id.substring(0, 8) + "...",
+        userEmail: displayName,
         createdAt: data.created_at,
         updatedAt: data.updated_at,
       };
