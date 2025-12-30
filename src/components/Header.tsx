@@ -1,6 +1,7 @@
-import { Search, Menu } from "lucide-react";
+import { Search, Menu, Sun, Moon } from "lucide-react";
 import { useState } from "react";
 import { useAppSettings } from "@/hooks/useAppSettings";
+import { useTheme } from "@/hooks/useTheme";
 import AppSidebar from "./AppSidebar";
 import r6tubeLogo from "@/assets/r6tube-logo.png";
 
@@ -16,6 +17,7 @@ const Header = ({ onSearch, showManager, onToggleManager, onGoHome }: HeaderProp
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const { settings } = useAppSettings();
+  const { theme, toggleTheme } = useTheme();
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -83,6 +85,17 @@ const Header = ({ onSearch, showManager, onToggleManager, onGoHome }: HeaderProp
 
           {/* Actions */}
           <div className="flex items-center gap-2">
+            <button 
+              className="p-2 hover:bg-accent rounded-full transition-colors"
+              onClick={toggleTheme}
+              title={theme === "dark" ? "Modo claro" : "Modo escuro"}
+            >
+              {theme === "dark" ? (
+                <Sun className="w-5 h-5 text-foreground" />
+              ) : (
+                <Moon className="w-5 h-5 text-foreground" />
+              )}
+            </button>
             <button 
               className="sm:hidden p-2 hover:bg-accent rounded-full transition-colors"
               onClick={() => setIsSearchOpen(!isSearchOpen)}
