@@ -53,7 +53,7 @@ const Header = ({ onSearch, showManager, onToggleManager, onGoHome }: HeaderProp
               <img 
                 src={settings.platform_logo || r6tubeLogo} 
                 alt={settings.platform_name} 
-                className="h-8 max-w-[40px] object-contain"
+                className="h-10 max-w-[80px] object-contain"
               />
               <span className="text-base sm:text-lg font-semibold text-foreground">
                 {settings.platform_name}
