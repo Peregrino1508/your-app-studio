@@ -24,6 +24,7 @@ interface PendingUser {
     first_name: string;
     last_name: string;
     phone: string | null;
+    address: string | null;
   } | null;
   email?: string;
 }
@@ -53,7 +54,7 @@ const UserApprovalAdmin = () => {
 
       const { data: profiles } = await supabase
         .from("profiles")
-        .select("user_id, first_name, last_name, phone")
+        .select("user_id, first_name, last_name, phone, address")
         .in("user_id", userIds);
 
       // Map profiles to statuses
