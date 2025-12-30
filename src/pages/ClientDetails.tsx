@@ -1,9 +1,17 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, User, Mail, Calendar, Lock, Globe, Loader2, Save, Video, Tv, Plus, X, Check, Search } from "lucide-react";
+import { ArrowLeft, User, Mail, Calendar, Lock, Globe, Loader2, Save, Video, Tv, Plus, X, Check, Search, Pencil, Eye, EyeOff, Key } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "@/hooks/use-toast";
@@ -36,6 +44,18 @@ const ClientDetails = () => {
   const [accessMode, setAccessMode] = useState<'both' | 'private_only' | 'public_only'>('both');
   const [videoCount, setVideoCount] = useState(0);
   const [channelSearch, setChannelSearch] = useState("");
+  
+  // Edit client data
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [editName, setEditName] = useState("");
+  const [isSavingEdit, setIsSavingEdit] = useState(false);
+  
+  // Edit password
+  const [isPasswordDialogOpen, setIsPasswordDialogOpen] = useState(false);
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [isSavingPassword, setIsSavingPassword] = useState(false);
 
   useEffect(() => {
     const fetchClient = async () => {
@@ -131,6 +151,81 @@ const ClientDetails = () => {
     setIsAddingChannel(null);
   };
 
+  const handleEditClient = async () => {
+    if (!client || !editName.trim()) return;
+    
+    setIsSavingEdit(true);
+    try {
+      const { error } = await supabase
+        .from("clients")
+        .update({ name: editName.trim() })
+        .eq("id", client.id);
+
+      if (error) throw error;
+
+      setClient({ ...client, name: editName.trim() });
+      toast({ title: "Dados atualizados!" });
+      setIsEditDialogOpen(false);
+    } catch (error: any) {
+      toast({
+        title: "Erro ao atualizar",
+        description: error.message,
+        variant: "destructive",
+      });
+    } finally {
+      setIsSavingEdit(false);
+    }
+  };
+
+  const handleUpdatePassword = async () => {
+    if (!client) return;
+    
+    if (newPassword.length < 6) {
+      toast({
+        title: "Senha inválida",
+        description: "A senha deve ter pelo menos 6 caracteres",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    if (newPassword !== confirmPassword) {
+      toast({
+        title: "Senhas não conferem",
+        description: "A senha e a confirmação devem ser iguais",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    setIsSavingPassword(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('update-user-password', {
+        body: { 
+          userId: client.user_id,
+          newPassword: newPassword,
+        }
+      });
+
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+
+      toast({ title: "Senha atualizada com sucesso!" });
+      setIsPasswordDialogOpen(false);
+      setNewPassword("");
+      setConfirmPassword("");
+    } catch (error: any) {
+      console.error("Error updating password:", error);
+      toast({
+        title: "Erro ao atualizar senha",
+        description: error.message || "Ocorreu um erro ao atualizar a senha",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSavingPassword(false);
+    }
+  };
+
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('pt-BR', {
       day: '2-digit',
@@ -186,16 +281,29 @@ const ClientDetails = () => {
       <main className="px-4 py-6 max-w-2xl mx-auto space-y-6">
         {/* Client Info Card */}
         <div className="bg-card rounded-lg border border-border p-6 space-y-4">
-          <div className="flex items-center gap-4">
-            <div className="w-16 h-16 bg-primary rounded-full flex items-center justify-center">
-              <span className="text-2xl font-bold text-primary-foreground">
-                {client.name.charAt(0).toUpperCase()}
-              </span>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <div className="w-16 h-16 bg-primary rounded-full flex items-center justify-center">
+                <span className="text-2xl font-bold text-primary-foreground">
+                  {client.name.charAt(0).toUpperCase()}
+                </span>
+              </div>
+              <div>
+                <h2 className="text-xl font-semibold text-foreground">{client.name}</h2>
+                <p className="text-sm text-muted-foreground">Cliente Especial</p>
+              </div>
             </div>
-            <div>
-              <h2 className="text-xl font-semibold text-foreground">{client.name}</h2>
-              <p className="text-sm text-muted-foreground">Cliente Especial</p>
-            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setEditName(client.name);
+                setIsEditDialogOpen(true);
+              }}
+            >
+              <Pencil className="w-4 h-4 mr-2" />
+              Editar
+            </Button>
           </div>
 
           <div className="grid gap-4 pt-4 border-t border-border">
@@ -428,9 +536,133 @@ const ClientDetails = () => {
               <Video className="w-4 h-4 mr-2" />
               Gerenciar Vídeos do Cliente
             </Button>
+            <Button 
+              variant="outline" 
+              className="justify-start"
+              onClick={() => {
+                setNewPassword("");
+                setConfirmPassword("");
+                setIsPasswordDialogOpen(true);
+              }}
+            >
+              <Key className="w-4 h-4 mr-2" />
+              Alterar Senha do Cliente
+            </Button>
           </div>
         </div>
       </main>
+
+      {/* Edit Client Dialog */}
+      <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Editar Dados do Cliente</DialogTitle>
+            <DialogDescription>
+              Atualize as informações do cliente.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 pt-4">
+            <div className="space-y-2">
+              <Label htmlFor="editName">Nome</Label>
+              <Input
+                id="editName"
+                value={editName}
+                onChange={(e) => setEditName(e.target.value)}
+                placeholder="Nome do cliente"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Email</Label>
+              <Input
+                value={client.email}
+                disabled
+                className="bg-muted"
+              />
+              <p className="text-xs text-muted-foreground">
+                O email não pode ser alterado.
+              </p>
+            </div>
+            <div className="flex gap-2 pt-4">
+              <Button
+                variant="outline"
+                className="flex-1"
+                onClick={() => setIsEditDialogOpen(false)}
+              >
+                Cancelar
+              </Button>
+              <Button
+                className="flex-1"
+                onClick={handleEditClient}
+                disabled={isSavingEdit || !editName.trim() || editName === client.name}
+              >
+                {isSavingEdit && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                Salvar
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Update Password Dialog */}
+      <Dialog open={isPasswordDialogOpen} onOpenChange={setIsPasswordDialogOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Alterar Senha do Cliente</DialogTitle>
+            <DialogDescription>
+              Digite uma nova senha para o cliente {client.name}.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 pt-4">
+            <div className="space-y-2">
+              <Label htmlFor="newPassword">Nova Senha</Label>
+              <div className="relative">
+                <Input
+                  id="newPassword"
+                  type={showPassword ? "text" : "password"}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="Mínimo 6 caracteres"
+                  className="pr-10"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="confirmPassword">Confirmar Senha</Label>
+              <Input
+                id="confirmPassword"
+                type={showPassword ? "text" : "password"}
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="Repita a senha"
+              />
+            </div>
+            <div className="flex gap-2 pt-4">
+              <Button
+                variant="outline"
+                className="flex-1"
+                onClick={() => setIsPasswordDialogOpen(false)}
+              >
+                Cancelar
+              </Button>
+              <Button
+                className="flex-1"
+                onClick={handleUpdatePassword}
+                disabled={isSavingPassword || !newPassword || !confirmPassword}
+              >
+                {isSavingPassword && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+                Atualizar Senha
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
