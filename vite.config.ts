@@ -23,9 +23,11 @@ export default defineConfig(({ mode }) => ({
         theme_color: "#121212",
         background_color: "#121212",
         display: "standalone",
-        orientation: "portrait",
-        start_url: "/",
+        display_override: ["standalone", "minimal-ui", "browser"],
+        orientation: "any",
+        start_url: "/?source=pwa",
         scope: "/",
+        categories: ["entertainment", "video"],
         icons: [
           {
             src: "/pwa-192x192.png",
