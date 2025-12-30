@@ -140,12 +140,24 @@ const UserRegistrationAdmin = () => {
 
         if (profileError) {
           console.error("Error creating profile:", profileError);
-          // Don't fail the whole operation if profile creation fails
+        }
+
+        // Create user_status as APPROVED (admin registration = auto-approved)
+        const { error: statusError } = await supabase
+          .from("user_status")
+          .insert({
+            user_id: authData.user.id,
+            status: "approved",
+            approved_at: new Date().toISOString(),
+          });
+
+        if (statusError) {
+          console.error("Error creating user status:", statusError);
         }
 
         toast({
           title: "Usuário cadastrado!",
-          description: `${formData.firstName} ${formData.lastName} foi cadastrado com sucesso.`,
+          description: `${formData.firstName} ${formData.lastName} foi cadastrado e aprovado automaticamente.`,
         });
 
         resetForm();
