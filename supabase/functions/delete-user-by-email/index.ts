@@ -165,7 +165,39 @@ Deno.serve(async (req) => {
       else console.log('Updated videos to remove client reference');
     }
 
-    // 6. Delete clients record
+    // 6. Clear created_by references in clients table (for admins who created clients)
+    const { error: clientsCreatedByError } = await supabaseAdmin
+      .from('clients')
+      .update({ created_by: null })
+      .eq('created_by', userIdToDelete);
+    if (clientsCreatedByError) console.error('Error clearing clients created_by:', clientsCreatedByError);
+    else console.log('Cleared clients created_by references');
+
+    // 7. Clear created_by references in channels table
+    const { error: channelsCreatedByError } = await supabaseAdmin
+      .from('channels')
+      .update({ created_by: null })
+      .eq('created_by', userIdToDelete);
+    if (channelsCreatedByError) console.error('Error clearing channels created_by:', channelsCreatedByError);
+    else console.log('Cleared channels created_by references');
+
+    // 8. Clear created_by references in videos table
+    const { error: videosCreatedByError } = await supabaseAdmin
+      .from('videos')
+      .update({ created_by: null })
+      .eq('created_by', userIdToDelete);
+    if (videosCreatedByError) console.error('Error clearing videos created_by:', videosCreatedByError);
+    else console.log('Cleared videos created_by references');
+
+    // 9. Clear created_by references in series table
+    const { error: seriesCreatedByError } = await supabaseAdmin
+      .from('series')
+      .update({ created_by: null })
+      .eq('created_by', userIdToDelete);
+    if (seriesCreatedByError) console.error('Error clearing series created_by:', seriesCreatedByError);
+    else console.log('Cleared series created_by references');
+
+    // 10. Delete clients record
     const { error: clientsError } = await supabaseAdmin
       .from('clients')
       .delete()
@@ -173,7 +205,7 @@ Deno.serve(async (req) => {
     if (clientsError) console.error('Error deleting clients:', clientsError);
     else console.log('Deleted clients');
 
-    // 7. Delete user_status
+    // 11. Delete user_status
     const { error: statusError } = await supabaseAdmin
       .from('user_status')
       .delete()
@@ -181,7 +213,7 @@ Deno.serve(async (req) => {
     if (statusError) console.error('Error deleting user_status:', statusError);
     else console.log('Deleted user_status');
 
-    // 8. Delete profiles
+    // 12. Delete profiles
     const { error: profilesError } = await supabaseAdmin
       .from('profiles')
       .delete()
@@ -189,7 +221,7 @@ Deno.serve(async (req) => {
     if (profilesError) console.error('Error deleting profiles:', profilesError);
     else console.log('Deleted profiles');
 
-    // 9. Delete user_roles (if any)
+    // 13. Delete user_roles (if any)
     const { error: rolesError } = await supabaseAdmin
       .from('user_roles')
       .delete()
@@ -197,7 +229,7 @@ Deno.serve(async (req) => {
     if (rolesError) console.error('Error deleting user_roles:', rolesError);
     else console.log('Deleted user_roles');
 
-    // 10. Finally, delete the auth user
+    // 14. Finally, delete the auth user
     const { error: deleteError } = await supabaseAdmin.auth.admin.deleteUser(userIdToDelete);
 
     if (deleteError) {
