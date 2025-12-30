@@ -183,31 +183,40 @@ export type Database = {
       profiles: {
         Row: {
           address: string | null
+          cep: string | null
           created_at: string
           first_name: string
           id: string
           last_name: string
+          neighborhood: string | null
           phone: string | null
+          state: string | null
           updated_at: string
           user_id: string
         }
         Insert: {
           address?: string | null
+          cep?: string | null
           created_at?: string
           first_name: string
           id?: string
           last_name: string
+          neighborhood?: string | null
           phone?: string | null
+          state?: string | null
           updated_at?: string
           user_id: string
         }
         Update: {
           address?: string | null
+          cep?: string | null
           created_at?: string
           first_name?: string
           id?: string
           last_name?: string
+          neighborhood?: string | null
           phone?: string | null
+          state?: string | null
           updated_at?: string
           user_id?: string
         }

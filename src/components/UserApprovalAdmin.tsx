@@ -25,6 +25,9 @@ interface PendingUser {
     last_name: string;
     phone: string | null;
     address: string | null;
+    cep: string | null;
+    neighborhood: string | null;
+    state: string | null;
   } | null;
   email?: string;
 }
@@ -54,7 +57,7 @@ const UserApprovalAdmin = () => {
 
       const { data: profiles } = await supabase
         .from("profiles")
-        .select("user_id, first_name, last_name, phone, address")
+        .select("user_id, first_name, last_name, phone, address, cep, neighborhood, state")
         .in("user_id", userIds);
 
       // Map profiles to statuses
@@ -199,13 +202,20 @@ const UserApprovalAdmin = () => {
                         : "Usuário"}
                     </p>
                     {pendingUser.profile?.phone && (
-                      <p className="text-sm text-muted-foreground flex items-center gap-1">
+                      <p className="text-sm text-muted-foreground">
                         <span className="font-medium">Tel:</span> {pendingUser.profile.phone}
                       </p>
                     )}
                     {pendingUser.profile?.address && (
-                      <p className="text-sm text-muted-foreground flex items-center gap-1">
+                      <p className="text-sm text-muted-foreground">
                         <span className="font-medium">End:</span> {pendingUser.profile.address}
+                      </p>
+                    )}
+                    {(pendingUser.profile?.cep || pendingUser.profile?.neighborhood || pendingUser.profile?.state) && (
+                      <p className="text-sm text-muted-foreground">
+                        {pendingUser.profile?.cep && <><span className="font-medium">CEP:</span> {pendingUser.profile.cep} </>}
+                        {pendingUser.profile?.neighborhood && <><span className="font-medium">Bairro:</span> {pendingUser.profile.neighborhood} </>}
+                        {pendingUser.profile?.state && <><span className="font-medium">UF:</span> {pendingUser.profile.state}</>}
                       </p>
                     )}
                     <p className="text-xs text-muted-foreground">
