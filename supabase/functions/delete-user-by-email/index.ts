@@ -67,61 +67,151 @@ Deno.serve(async (req) => {
       );
     }
 
-    // Parse request body
-    const { email } = await req.json();
+    // Parse request body - accept either email OR userId
+    const { email, userId } = await req.json();
 
-    if (!email) {
+    if (!email && !userId) {
       return new Response(
-        JSON.stringify({ error: 'Email is required' }),
+        JSON.stringify({ error: 'Email or userId is required' }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
-    console.log('Looking for user with email:', email);
+    let userIdToDelete = userId;
+    let userEmail = email;
 
-    // Find the user by email
-    const { data: users, error: listError } = await supabaseAdmin.auth.admin.listUsers();
-    
-    if (listError) {
-      console.error('Error listing users:', listError);
-      return new Response(
-        JSON.stringify({ error: 'Could not list users' }),
-        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+    // If only email provided, find the user by email
+    if (email && !userId) {
+      console.log('Looking for user with email:', email);
+      const { data: users, error: listError } = await supabaseAdmin.auth.admin.listUsers();
+      
+      if (listError) {
+        console.error('Error listing users:', listError);
+        return new Response(
+          JSON.stringify({ error: 'Could not list users' }),
+          { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      const userToDelete = users.users.find(u => u.email === email);
+      
+      if (!userToDelete) {
+        return new Response(
+          JSON.stringify({ error: 'User not found' }),
+          { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      userIdToDelete = userToDelete.id;
     }
 
-    const userToDelete = users.users.find(u => u.email === email);
+    console.log('Deleting user with ID:', userIdToDelete);
+
+    // Delete all related data in order (respecting foreign keys)
     
-    if (!userToDelete) {
-      return new Response(
-        JSON.stringify({ error: 'User not found' }),
-        { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+    // 1. Delete video_comments
+    const { error: commentsError } = await supabaseAdmin
+      .from('video_comments')
+      .delete()
+      .eq('user_id', userIdToDelete);
+    if (commentsError) console.error('Error deleting comments:', commentsError);
+    else console.log('Deleted video_comments');
+
+    // 2. Delete video_reactions
+    const { error: reactionsError } = await supabaseAdmin
+      .from('video_reactions')
+      .delete()
+      .eq('user_id', userIdToDelete);
+    if (reactionsError) console.error('Error deleting reactions:', reactionsError);
+    else console.log('Deleted video_reactions');
+
+    // 3. Delete video_views
+    const { error: viewsError } = await supabaseAdmin
+      .from('video_views')
+      .delete()
+      .eq('user_id', userIdToDelete);
+    if (viewsError) console.error('Error deleting views:', viewsError);
+    else console.log('Deleted video_views');
+
+    // 4. Delete channel_subscriptions
+    const { error: subsError } = await supabaseAdmin
+      .from('channel_subscriptions')
+      .delete()
+      .eq('user_id', userIdToDelete);
+    if (subsError) console.error('Error deleting subscriptions:', subsError);
+    else console.log('Deleted channel_subscriptions');
+
+    // 5. Delete client_channels (for clients)
+    const { data: clientData } = await supabaseAdmin
+      .from('clients')
+      .select('id')
+      .eq('user_id', userIdToDelete)
+      .maybeSingle();
+    
+    if (clientData) {
+      const { error: clientChannelsError } = await supabaseAdmin
+        .from('client_channels')
+        .delete()
+        .eq('client_id', clientData.id);
+      if (clientChannelsError) console.error('Error deleting client_channels:', clientChannelsError);
+      else console.log('Deleted client_channels');
+
+      // Update videos to remove client_id reference
+      const { error: videosUpdateError } = await supabaseAdmin
+        .from('videos')
+        .update({ client_id: null })
+        .eq('client_id', clientData.id);
+      if (videosUpdateError) console.error('Error updating videos:', videosUpdateError);
+      else console.log('Updated videos to remove client reference');
     }
 
-    console.log('Found user to delete:', userToDelete.id);
-
-    // Delete any client record first (if exists)
-    await supabaseAdmin
+    // 6. Delete clients record
+    const { error: clientsError } = await supabaseAdmin
       .from('clients')
       .delete()
-      .eq('user_id', userToDelete.id);
+      .eq('user_id', userIdToDelete);
+    if (clientsError) console.error('Error deleting clients:', clientsError);
+    else console.log('Deleted clients');
 
-    // Delete the auth user
-    const { error: deleteError } = await supabaseAdmin.auth.admin.deleteUser(userToDelete.id);
+    // 7. Delete user_status
+    const { error: statusError } = await supabaseAdmin
+      .from('user_status')
+      .delete()
+      .eq('user_id', userIdToDelete);
+    if (statusError) console.error('Error deleting user_status:', statusError);
+    else console.log('Deleted user_status');
+
+    // 8. Delete profiles
+    const { error: profilesError } = await supabaseAdmin
+      .from('profiles')
+      .delete()
+      .eq('user_id', userIdToDelete);
+    if (profilesError) console.error('Error deleting profiles:', profilesError);
+    else console.log('Deleted profiles');
+
+    // 9. Delete user_roles (if any)
+    const { error: rolesError } = await supabaseAdmin
+      .from('user_roles')
+      .delete()
+      .eq('user_id', userIdToDelete);
+    if (rolesError) console.error('Error deleting user_roles:', rolesError);
+    else console.log('Deleted user_roles');
+
+    // 10. Finally, delete the auth user
+    const { error: deleteError } = await supabaseAdmin.auth.admin.deleteUser(userIdToDelete);
 
     if (deleteError) {
-      console.error('Error deleting user:', deleteError);
+      console.error('Error deleting auth user:', deleteError);
       return new Response(
         JSON.stringify({ error: 'Failed to delete user: ' + deleteError.message }),
         { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
-    console.log('User deleted successfully');
+    console.log('User deleted successfully:', userIdToDelete);
 
     return new Response(
-      JSON.stringify({ success: true, message: `User ${email} deleted successfully` }),
+      JSON.stringify({ success: true, message: `User deleted successfully` }),
       { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
 

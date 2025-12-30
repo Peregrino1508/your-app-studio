@@ -168,38 +168,17 @@ const AllUsersAdmin = () => {
     
     setDeletingId(userToDelete.id);
     try {
-      // First, get the user's email from auth (we need to find it)
-      // We'll delete by user_id using a modified approach
+      // Call edge function to delete user and all related data
       const { data, error } = await supabase.functions.invoke('delete-user-by-email', {
         body: { userId: userToDelete.user_id }
       });
 
-      // If the edge function doesn't support userId, we need to find the email first
-      // Let's try a different approach - delete from user_status first, then call the function
-      
-      // Delete from user_status table
-      const { error: statusError } = await supabase
-        .from("user_status")
-        .delete()
-        .eq("user_id", userToDelete.user_id);
-
-      if (statusError) {
-        console.error("Error deleting user status:", statusError);
-      }
-
-      // Delete from profiles table
-      const { error: profileError } = await supabase
-        .from("profiles")
-        .delete()
-        .eq("user_id", userToDelete.user_id);
-
-      if (profileError) {
-        console.error("Error deleting profile:", profileError);
-      }
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
 
       toast({
-        title: "Usuário removido!",
-        description: `O usuário foi removido do sistema.`,
+        title: "Usuário deletado!",
+        description: `O usuário e todos os dados relacionados foram removidos.`,
       });
 
       queryClient.invalidateQueries({ queryKey: ["all-users-admin"] });
