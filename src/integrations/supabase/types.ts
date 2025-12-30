@@ -512,30 +512,37 @@ export type Database = {
       }
     }
     Views: {
-      video_comments_with_author: {
-        Row: {
-          author_name: string | null
-          content: string | null
-          created_at: string | null
-          id: string | null
-          is_owner: boolean | null
-          updated_at: string | null
-          user_id: string | null
-          video_id: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "video_comments_video_id_fkey"
-            columns: ["video_id"]
-            isOneToOne: false
-            referencedRelation: "videos"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
+      [_ in never]: never
     }
     Functions: {
+      cleanup_old_video_views: {
+        Args: { days_to_keep?: number }
+        Returns: number
+      }
+      get_current_user_role: {
+        Args: never
+        Returns: Database["public"]["Enums"]["app_role"]
+      }
       get_total_users_count: { Args: never; Returns: number }
+      get_video_comments: {
+        Args: { p_video_id: string }
+        Returns: {
+          author_name: string
+          content: string
+          created_at: string
+          id: string
+          is_owner: boolean
+          updated_at: string
+          video_id: string
+        }[]
+      }
+      get_video_view_stats: {
+        Args: { p_video_id: string }
+        Returns: {
+          total_views: number
+          unique_viewers: number
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

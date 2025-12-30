@@ -28,16 +28,22 @@ export const useVideoComments = (videoId: string) => {
 
   const fetchComments = useCallback(async () => {
     try {
-      // Use the secure view that hides user_id from non-owners
-      const { data, error } = await supabase
-        .from("video_comments_with_author")
-        .select("*")
-        .eq("video_id", videoId)
-        .order("created_at", { ascending: false });
+      // Use the secure RPC function that hides user_id and returns only safe data
+      const { data, error } = await supabase.rpc("get_video_comments", {
+        p_video_id: videoId
+      });
 
       if (error) throw error;
 
-      const commentsData = (data || []).map((comment) => ({
+      const commentsData = (data || []).map((comment: {
+        id: string;
+        video_id: string;
+        content: string;
+        created_at: string;
+        updated_at: string;
+        is_owner: boolean;
+        author_name: string;
+      }) => ({
         id: comment.id,
         content: comment.content,
         isOwner: comment.is_owner || false,
