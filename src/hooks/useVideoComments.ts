@@ -55,7 +55,7 @@ export const useVideoComments = (videoId: string) => {
         // Get first name from client name or use truncated ID
         const fullName = userNameMap.get(comment.user_id);
         const displayName = fullName 
-          ? fullName.split(' ')[0] // Get first name
+          ? `${fullName.split(' ')[0]} Falou:` // Get first name + "Falou:"
           : comment.user_id.substring(0, 8) + "...";
         
         return {
@@ -116,7 +116,7 @@ export const useVideoComments = (videoId: string) => {
         .maybeSingle();
 
       const displayName = clientData?.name 
-        ? clientData.name.split(' ')[0] 
+        ? `${clientData.name.split(' ')[0]} Falou:` 
         : (userEmail || data.user_id.substring(0, 8) + "...");
 
       const newComment: Comment = {
