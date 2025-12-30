@@ -81,8 +81,18 @@ const Index = () => {
     ? adminPublicVideos 
     : adminPrivateVideos;
 
-  // Filter videos for user view based on client access_mode
+  // Filter videos for user view based on client access_mode or admin status
   const userFilteredVideos = (() => {
+    // If user is admin (not viewing manager panel), allow toggle between public/private
+    if (isAdmin && !showManager) {
+      if (clientViewMode === 'private') {
+        // Show all private videos (from all clients)
+        return videos.filter(v => v.clientId);
+      } else {
+        return videos.filter(v => !v.clientId);
+      }
+    }
+    
     // If user is a client
     if (currentClient) {
       const accessMode = currentClient.access_mode;
@@ -109,8 +119,8 @@ const Index = () => {
     return videos.filter(v => !v.clientId);
   })();
 
-  // Determine if client can toggle between views
-  const canClientToggle = currentClient?.access_mode === 'both';
+  // Determine if user can toggle between views (clients with 'both' OR admins)
+  const canToggleViews = currentClient?.access_mode === 'both' || (isAdmin && !showManager);
 
   const filteredVideos = userFilteredVideos.filter((video) => {
     // Filter by search query
@@ -258,6 +268,41 @@ const Index = () => {
     <div className="min-h-screen bg-background">
       <Header onSearch={handleSearch} showManager={showManager} onToggleManager={() => setShowManager(!showManager)} onGoHome={handleGoHome} />
       
+      {/* Admin View Mode Toggle - For admins outside manager panel */}
+      {isAdmin && !showManager && !currentClient && (
+        <div className="px-4 py-2 border-b border-border bg-muted/30">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2 text-sm">
+              <span className="font-medium text-foreground">Visualização Admin</span>
+            </div>
+            <div className="flex gap-2">
+              <button
+                onClick={() => setClientViewMode('public')}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                  clientViewMode === 'public'
+                    ? 'bg-primary text-primary-foreground'
+                    : 'bg-secondary text-foreground hover:bg-accent'
+                }`}
+              >
+                <Globe className="w-3 h-3" />
+                Área Pública
+              </button>
+              <button
+                onClick={() => setClientViewMode('private')}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                  clientViewMode === 'private'
+                    ? 'bg-primary text-primary-foreground'
+                    : 'bg-secondary text-foreground hover:bg-accent'
+                }`}
+              >
+                <Lock className="w-3 h-3" />
+                Área Privada
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Client View Mode Toggle - Only for clients */}
       {currentClient && !isLoadingClient && (
         <div className="px-4 py-2 border-b border-border bg-muted/30">
@@ -272,7 +317,7 @@ const Index = () => {
                 <span className="text-xs text-muted-foreground">(Área Pública)</span>
               )}
             </div>
-            {canClientToggle && (
+            {canToggleViews && (
               <div className="flex gap-2">
                 <button
                   onClick={() => setClientViewMode('private')}
