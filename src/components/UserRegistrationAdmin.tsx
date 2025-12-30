@@ -21,6 +21,9 @@ const userSchema = z.object({
   email: z.string().email("Email inválido"),
   phone: z.string().optional(),
   address: z.string().optional(),
+  cep: z.string().optional(),
+  neighborhood: z.string().optional(),
+  state: z.string().max(2, "Estado inválido").optional(),
   password: z.string().min(6, "Senha deve ter pelo menos 6 caracteres"),
   confirmPassword: z.string(),
 }).refine((data) => data.password === data.confirmPassword, {
@@ -41,6 +44,9 @@ const UserRegistrationAdmin = () => {
     email: "",
     phone: "",
     address: "",
+    cep: "",
+    neighborhood: "",
+    state: "",
     password: "",
     confirmPassword: "",
   });
@@ -62,9 +68,24 @@ const UserRegistrationAdmin = () => {
     return `(${numbers.slice(0, 2)}) ${numbers.slice(2, 7)}-${numbers.slice(7, 11)}`;
   };
 
+  const formatCep = (value: string) => {
+    const numbers = value.replace(/\D/g, "");
+    if (numbers.length <= 5) return numbers;
+    return `${numbers.slice(0, 5)}-${numbers.slice(5, 8)}`;
+  };
+
   const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const formatted = formatPhone(e.target.value);
     setFormData(prev => ({ ...prev, phone: formatted }));
+  };
+
+  const handleCepChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const formatted = formatCep(e.target.value);
+    setFormData(prev => ({ ...prev, cep: formatted }));
+  };
+
+  const handleStateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setFormData(prev => ({ ...prev, state: e.target.value.toUpperCase() }));
   };
 
   const resetForm = () => {
@@ -74,6 +95,9 @@ const UserRegistrationAdmin = () => {
       email: "",
       phone: "",
       address: "",
+      cep: "",
+      neighborhood: "",
+      state: "",
       password: "",
       confirmPassword: "",
     });
@@ -136,6 +160,9 @@ const UserRegistrationAdmin = () => {
             last_name: formData.lastName,
             phone: formData.phone || null,
             address: formData.address || null,
+            cep: formData.cep || null,
+            neighborhood: formData.neighborhood || null,
+            state: formData.state?.toUpperCase() || null,
           });
 
         if (profileError) {
@@ -268,7 +295,48 @@ const UserRegistrationAdmin = () => {
               name="address"
               value={formData.address}
               onChange={handleChange}
-              placeholder="Rua, número, cidade..."
+              placeholder="Rua, número"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            {/* CEP */}
+            <div className="space-y-2">
+              <Label htmlFor="cep">CEP</Label>
+              <Input
+                id="cep"
+                name="cep"
+                value={formData.cep}
+                onChange={handleCepChange}
+                placeholder="00000-000"
+                maxLength={9}
+              />
+            </div>
+
+            {/* Bairro */}
+            <div className="space-y-2">
+              <Label htmlFor="neighborhood">Bairro</Label>
+              <Input
+                id="neighborhood"
+                name="neighborhood"
+                value={formData.neighborhood}
+                onChange={handleChange}
+                placeholder="Centro"
+                maxLength={100}
+              />
+            </div>
+          </div>
+
+          {/* Estado */}
+          <div className="space-y-2">
+            <Label htmlFor="state">Estado (UF)</Label>
+            <Input
+              id="state"
+              name="state"
+              value={formData.state}
+              onChange={handleStateChange}
+              placeholder="SP"
+              maxLength={2}
             />
           </div>
 

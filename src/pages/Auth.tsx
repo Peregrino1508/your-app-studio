@@ -17,7 +17,10 @@ const loginSchema = z.object({
 const signupSchema = z.object({
   firstName: z.string().min(2, "Nome deve ter no mínimo 2 caracteres").max(50, "Nome muito longo"),
   lastName: z.string().min(2, "Sobrenome deve ter no mínimo 2 caracteres").max(50, "Sobrenome muito longo"),
-  address: z.string().min(5, "Endereço deve ter no mínimo 5 caracteres").max(200, "Endereço muito longo").optional().or(z.literal("")),
+  address: z.string().max(200, "Endereço muito longo").optional().or(z.literal("")),
+  cep: z.string().regex(/^\d{5}-?\d{3}$/, "CEP inválido. Use o formato 00000-000").optional().or(z.literal("")),
+  neighborhood: z.string().max(100, "Bairro muito longo").optional().or(z.literal("")),
+  state: z.string().max(2, "Estado inválido").optional().or(z.literal("")),
   phone: z.string().regex(/^\(\d{2}\)\s?\d{4,5}-?\d{4}$/, "Telefone inválido. Use o formato (XX) XXXXX-XXXX").optional().or(z.literal("")),
   email: z.string().email("Email inválido"),
   password: z.string().min(6, "A senha deve ter no mínimo 6 caracteres"),
@@ -46,6 +49,9 @@ const Auth = () => {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [address, setAddress] = useState("");
+  const [cep, setCep] = useState("");
+  const [neighborhood, setNeighborhood] = useState("");
+  const [state, setState] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -71,10 +77,23 @@ const Auth = () => {
     setPhone(formatPhone(e.target.value));
   };
 
+  const formatCep = (value: string) => {
+    const numbers = value.replace(/\D/g, "");
+    if (numbers.length <= 5) return numbers;
+    return `${numbers.slice(0, 5)}-${numbers.slice(5, 8)}`;
+  };
+
+  const handleCepChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setCep(formatCep(e.target.value));
+  };
+
   const resetForm = () => {
     setFirstName("");
     setLastName("");
     setAddress("");
+    setCep("");
+    setNeighborhood("");
+    setState("");
     setPhone("");
     setEmail("");
     setPassword("");
@@ -98,7 +117,10 @@ const Auth = () => {
       const validation = signupSchema.safeParse({ 
         firstName, 
         lastName, 
-        address, 
+        address,
+        cep,
+        neighborhood,
+        state, 
         phone, 
         email, 
         password, 
@@ -157,6 +179,9 @@ const Auth = () => {
               first_name: firstName.trim(),
               last_name: lastName.trim(),
               address: address.trim() || null,
+              cep: cep.trim() || null,
+              neighborhood: neighborhood.trim() || null,
+              state: state.trim().toUpperCase() || null,
               phone: phone || null,
             });
 
@@ -240,22 +265,62 @@ const Auth = () => {
                     type="text"
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
-                    placeholder="Rua, número, bairro, cidade - UF"
+                    placeholder="Rua, número"
                     disabled={isLoading}
                     maxLength={200}
                   />
                 </div>
-                <div>
-                  <Label htmlFor="phone">Telefone com DDD</Label>
-                  <Input
-                    id="phone"
-                    type="tel"
-                    value={phone}
-                    onChange={handlePhoneChange}
-                    placeholder="(11) 99999-9999"
-                    disabled={isLoading}
-                    maxLength={15}
-                  />
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <Label htmlFor="cep">CEP</Label>
+                    <Input
+                      id="cep"
+                      type="text"
+                      value={cep}
+                      onChange={handleCepChange}
+                      placeholder="00000-000"
+                      disabled={isLoading}
+                      maxLength={9}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="neighborhood">Bairro</Label>
+                    <Input
+                      id="neighborhood"
+                      type="text"
+                      value={neighborhood}
+                      onChange={(e) => setNeighborhood(e.target.value)}
+                      placeholder="Centro"
+                      disabled={isLoading}
+                      maxLength={100}
+                    />
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <Label htmlFor="state">Estado (UF)</Label>
+                    <Input
+                      id="state"
+                      type="text"
+                      value={state}
+                      onChange={(e) => setState(e.target.value.toUpperCase())}
+                      placeholder="SP"
+                      disabled={isLoading}
+                      maxLength={2}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="phone">Telefone com DDD</Label>
+                    <Input
+                      id="phone"
+                      type="tel"
+                      value={phone}
+                      onChange={handlePhoneChange}
+                      placeholder="(11) 99999-9999"
+                      disabled={isLoading}
+                      maxLength={15}
+                    />
+                  </div>
                 </div>
               </>
             )}
