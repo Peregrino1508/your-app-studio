@@ -162,11 +162,23 @@ const Auth = () => {
           if (profileError) {
             console.error("Error creating profile:", profileError);
           }
+
+          // Create user_status as pending (requires admin approval)
+          const { error: statusError } = await supabase
+            .from("user_status")
+            .insert({
+              user_id: data.user.id,
+              status: "pending",
+            });
+
+          if (statusError) {
+            console.error("Error creating user status:", statusError);
+          }
         }
         
         toast({ 
-          title: "Conta criada com sucesso!",
-          description: "Você já pode fazer login.",
+          title: "Cadastro realizado!",
+          description: "Aguarde a aprovação do administrador para acessar a plataforma.",
         });
         resetForm();
         setIsLogin(true);

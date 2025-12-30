@@ -14,6 +14,7 @@ import ClientDetails from "./pages/ClientDetails";
 import History from "./pages/History";
 import Subscriptions from "./pages/Subscriptions";
 import SystemReport from "./pages/SystemReport";
+import PendingApproval from "./pages/PendingApproval";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -27,6 +28,7 @@ const App = () => (
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/auth" element={<Auth />} />
+          <Route path="/pending-approval" element={<PendingApproval />} />
           <Route path="/search" element={<Search />} />
           <Route path="/create" element={<Create />} />
           <Route path="/library" element={<Library />} />

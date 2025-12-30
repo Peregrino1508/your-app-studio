@@ -19,6 +19,7 @@ import { Video } from "@/types/video";
 import { toast } from "@/hooks/use-toast";
 import { Loader2, Tv, Film, ChevronLeft, ChevronRight, Lock, Globe } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import PendingApproval from "@/pages/PendingApproval";
 
 const Index = () => {
   const navigate = useNavigate();
@@ -49,7 +50,7 @@ const Index = () => {
   }, [searchParams, setSearchParams]);
 
   const { videos, isLoading: isLoadingVideos, addVideo, updateVideo, deleteVideo } = useVideosDB();
-  const { user, isAdmin } = useAuth();
+  const { user, isAdmin, isApproved, isLoading: isAuthLoading } = useAuth();
   const { channels } = useChannels();
   const { subscribedChannelIds } = useUserSubscriptions(user?.id);
   const { allSeries, allSeasons } = useAllSeries();
@@ -259,6 +260,20 @@ const Index = () => {
   const getSelectedChannelName = () => {
     return channels.find(c => c.id === selectedChannelFilter)?.name || "";
   };
+
+  // Show loading while checking auth
+  if (isAuthLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  // Redirect unapproved users to pending page
+  if (user && !isAdmin && isApproved === false) {
+    return <PendingApproval />;
+  }
 
   if (selectedVideo) {
     return <VideoPlayer video={selectedVideo} onBack={handleBackFromPlayer} />;

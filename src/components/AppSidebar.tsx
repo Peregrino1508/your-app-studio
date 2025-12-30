@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useQuery } from "@tanstack/react-query";
 import PlatformSettings from "@/components/PlatformSettings";
 import UserRegistrationAdmin from "@/components/UserRegistrationAdmin";
+import UserApprovalAdmin from "@/components/UserApprovalAdmin";
 
 interface AppSidebarProps {
   isOpen: boolean;
@@ -125,6 +126,11 @@ const AppSidebar = ({ isOpen, onClose, showManager, onToggleManager, onGoHome }:
             {/* User Registration */}
             <div className="px-2">
               <UserRegistrationAdmin />
+            </div>
+
+            {/* User Approval */}
+            <div className="px-2">
+              <UserApprovalAdmin />
             </div>
 
             {/* Admin Panel Toggle */}
