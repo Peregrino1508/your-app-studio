@@ -98,14 +98,18 @@ const VideoPlayer = ({ video, onBack }: VideoPlayerProps) => {
         >
           <ArrowLeft className="w-5 h-5 text-foreground" />
         </button>
-        <div className="aspect-video bg-secondary">
+        <div className="aspect-video bg-secondary relative">
           {video.videoUrl.includes("drive.google.com") ? (
-            <iframe
-              src={video.videoUrl}
-              className="w-full h-full"
-              allow="autoplay; encrypted-media"
-              allowFullScreen
-            />
+            <>
+              <iframe
+                src={video.videoUrl}
+                className="w-full h-full"
+                allow="autoplay; encrypted-media"
+                allowFullScreen
+              />
+              {/* Overlay para cobrir o botão de pop-out do Google Drive */}
+              <div className="absolute top-0 right-0 w-16 h-12 bg-black z-10 pointer-events-auto" />
+            </>
           ) : (
             <video
               src={video.videoUrl}
