@@ -86,7 +86,7 @@ const PlatformSettings = () => {
       <DialogTrigger asChild>
         <Button size="sm" variant="outline" className="gap-2">
           <Settings className="w-4 h-4" />
-          Configurações
+          Configurações de Logo
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-md">
