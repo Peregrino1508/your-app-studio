@@ -1,25 +1,22 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, User, LogIn, LogOut, Settings, Shield, Bell, HelpCircle } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import UserSettingsDialog from "@/components/UserSettingsDialog";
+import { toast } from "@/hooks/use-toast";
 
 const Profile = () => {
   const navigate = useNavigate();
   const { user, isAdmin, isLoading, signOut } = useAuth();
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   const getUserDisplayName = () => {
     if (!user?.email) return "Usuário";
     const emailName = user.email.split("@")[0];
     return emailName.charAt(0).toUpperCase() + emailName.slice(1);
   };
-
-  const menuItems = [
-    { icon: User, label: "Seu canal", onClick: () => {} },
-    { icon: Settings, label: "Configurações", onClick: () => {} },
-    { icon: Bell, label: "Notificações", onClick: () => {} },
-    { icon: HelpCircle, label: "Ajuda e feedback", onClick: () => {} },
-  ];
 
   return (
     <div className="min-h-screen bg-secondary/30">
@@ -82,21 +79,75 @@ const Profile = () => {
 
             {/* Menu Items */}
             <div className="space-y-1">
-              {menuItems.map((item, index) => (
-                <button
-                  key={index}
-                  onClick={item.onClick}
-                  className="w-full flex items-center gap-4 px-4 py-3 rounded-lg hover:bg-accent transition-colors text-left"
-                >
-                  <item.icon className="w-5 h-5 text-muted-foreground" />
-                  <span className="flex-1">{item.label}</span>
-                </button>
-              ))}
+              {/* Seu canal */}
+              <button
+                onClick={() => navigate("/")}
+                className="w-full flex items-center gap-4 px-4 py-3 rounded-lg hover:bg-accent transition-colors text-left"
+              >
+                <User className="w-5 h-5 text-muted-foreground" />
+                <span className="flex-1">Seu canal</span>
+              </button>
+
+              {/* Configurações - Opens UserSettingsDialog */}
+              <button
+                onClick={() => setSettingsOpen(true)}
+                className="w-full flex items-center gap-4 px-4 py-3 rounded-lg hover:bg-accent transition-colors text-left"
+              >
+                <Settings className="w-5 h-5 text-muted-foreground" />
+                <span className="flex-1">Configurações</span>
+              </button>
+
+              {/* Notificações */}
+              <button
+                onClick={() => {
+                  toast({
+                    title: "Em breve",
+                    description: "Funcionalidade de notificações em desenvolvimento.",
+                  });
+                }}
+                className="w-full flex items-center gap-4 px-4 py-3 rounded-lg hover:bg-accent transition-colors text-left"
+              >
+                <Bell className="w-5 h-5 text-muted-foreground" />
+                <span className="flex-1">Notificações</span>
+              </button>
+
+              {/* Ajuda e feedback */}
+              <button
+                onClick={() => {
+                  toast({
+                    title: "Em breve",
+                    description: "Funcionalidade de ajuda em desenvolvimento.",
+                  });
+                }}
+                className="w-full flex items-center gap-4 px-4 py-3 rounded-lg hover:bg-accent transition-colors text-left"
+              >
+                <HelpCircle className="w-5 h-5 text-muted-foreground" />
+                <span className="flex-1">Ajuda e feedback</span>
+              </button>
             </div>
 
+            {/* Logout */}
+            <Separator />
+            <button
+              onClick={signOut}
+              className="w-full flex items-center gap-4 px-4 py-3 rounded-lg hover:bg-accent transition-colors text-left"
+            >
+              <LogOut className="w-5 h-5 text-muted-foreground" />
+              <span className="flex-1">Sair</span>
+            </button>
           </div>
         )}
       </main>
+
+      {/* User Settings Dialog - Controlled */}
+      {user && (
+        <UserSettingsDialog
+          userId={user.id}
+          userEmail={user.email || ""}
+          open={settingsOpen}
+          onOpenChange={setSettingsOpen}
+        />
+      )}
     </div>
   );
 };
