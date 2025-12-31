@@ -516,6 +516,7 @@ export type Database = {
           video_url: string
           view_count: number | null
           views: string | null
+          visibility: string
         }
         Insert: {
           category?: string | null
@@ -539,6 +540,7 @@ export type Database = {
           video_url: string
           view_count?: number | null
           views?: string | null
+          visibility?: string
         }
         Update: {
           category?: string | null
@@ -562,6 +564,7 @@ export type Database = {
           video_url?: string
           view_count?: number | null
           views?: string | null
+          visibility?: string
         }
         Relationships: [
           {
