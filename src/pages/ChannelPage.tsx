@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { ArrowLeft, Loader2, Tv, Play, User, Settings, LogOut, Bell, HelpCircle } from "lucide-react";
+import { ArrowLeft, Loader2, Tv, Play, User, Settings, LogOut } from "lucide-react";
 import Header from "@/components/Header";
 import VideoCard from "@/components/VideoCard";
 import VideoPlayer from "@/components/VideoPlayer";
@@ -267,86 +267,50 @@ const ChannelPage = () => {
         )}
 
         {activeTab === "voce" && user && (
-          <div className="space-y-4">
-            {/* User Profile Header */}
-            <div className="flex items-center gap-3 p-3 bg-card border border-border rounded-lg">
-              <div className="w-14 h-14 bg-primary rounded-full flex items-center justify-center">
-                <span className="text-xl font-bold text-primary-foreground">
-                  {user.email?.charAt(0).toUpperCase() || "U"}
-                </span>
-              </div>
-              <div className="flex-1">
-                <p className="font-semibold text-foreground text-lg">{user.email?.split("@")[0] || "Usuário"}</p>
-                <p className="text-sm text-muted-foreground">{user.email}</p>
-              </div>
-            </div>
-
-            {/* Menu Options */}
-            <div className="bg-card border border-border rounded-lg divide-y divide-border">
-              {/* Seu canal */}
-              <button
-                onClick={() => navigate("/")}
-                className="w-full flex items-center gap-4 p-4 hover:bg-accent/50 transition-colors text-left"
-              >
-                <User className="w-5 h-5 text-muted-foreground" />
-                <span className="text-foreground">Seu canal</span>
-              </button>
-
-              {/* Configurações - Opens the UserSettingsDialog */}
-              <div className="w-full flex items-center gap-4 p-4 hover:bg-accent/50 transition-colors">
+          <div className="space-y-6">
+            {/* User Settings Section */}
+            <div className="bg-card border border-border rounded-lg p-4">
+              <h3 className="font-semibold mb-4 flex items-center gap-2">
                 <Settings className="w-5 h-5 text-muted-foreground" />
-                <span className="text-foreground flex-1">Configurações</span>
-                <UserSettingsDialog 
-                  userId={user.id} 
-                  userEmail={user.email || ""} 
-                />
+                Configurações
+              </h3>
+              
+              <div className="space-y-3">
+                {/* Profile Info */}
+                <div className="flex items-center gap-3 p-3 bg-secondary/30 rounded-lg">
+                  <div className="w-12 h-12 bg-primary rounded-full flex items-center justify-center">
+                    <span className="text-lg font-bold text-primary-foreground">
+                      {user.email?.charAt(0).toUpperCase() || "U"}
+                    </span>
+                  </div>
+                  <div className="flex-1">
+                    <p className="font-medium text-foreground">{user.email}</p>
+                    <p className="text-sm text-muted-foreground">Sua conta</p>
+                  </div>
+                  <UserSettingsDialog 
+                    userId={user.id} 
+                    userEmail={user.email || ""} 
+                  />
+                </div>
+
+                {/* Logout Button */}
+                <Button
+                  variant="outline"
+                  className="w-full justify-start gap-2"
+                  onClick={async () => {
+                    await supabase.auth.signOut();
+                    navigate("/");
+                    toast({
+                      title: "Desconectado",
+                      description: "Você saiu da sua conta.",
+                    });
+                  }}
+                >
+                  <LogOut className="w-4 h-4" />
+                  Sair da conta
+                </Button>
               </div>
-
-              {/* Notificações */}
-              <button
-                onClick={() => {
-                  toast({
-                    title: "Em breve",
-                    description: "Funcionalidade de notificações em desenvolvimento.",
-                  });
-                }}
-                className="w-full flex items-center gap-4 p-4 hover:bg-accent/50 transition-colors text-left"
-              >
-                <Bell className="w-5 h-5 text-muted-foreground" />
-                <span className="text-foreground">Notificações</span>
-              </button>
-
-              {/* Ajuda e feedback */}
-              <button
-                onClick={() => {
-                  toast({
-                    title: "Em breve",
-                    description: "Funcionalidade de ajuda em desenvolvimento.",
-                  });
-                }}
-                className="w-full flex items-center gap-4 p-4 hover:bg-accent/50 transition-colors text-left"
-              >
-                <HelpCircle className="w-5 h-5 text-muted-foreground" />
-                <span className="text-foreground">Ajuda e feedback</span>
-              </button>
             </div>
-
-            {/* Logout Button */}
-            <Button
-              variant="outline"
-              className="w-full justify-start gap-4 h-12"
-              onClick={async () => {
-                await supabase.auth.signOut();
-                navigate("/");
-                toast({
-                  title: "Desconectado",
-                  description: "Você saiu da sua conta.",
-                });
-              }}
-            >
-              <LogOut className="w-5 h-5" />
-              Sair da conta
-            </Button>
           </div>
         )}
       </main>

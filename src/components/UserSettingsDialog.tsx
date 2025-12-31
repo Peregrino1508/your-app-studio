@@ -19,8 +19,6 @@ interface UserSettingsDialogProps {
   userId: string;
   userEmail: string;
   userName?: string;
-  open?: boolean;
-  onOpenChange?: (open: boolean) => void;
 }
 
 interface ProfileData {
@@ -33,20 +31,8 @@ interface ProfileData {
   state: string;
 }
 
-const UserSettingsDialog = ({ userId, userEmail, userName, open: controlledOpen, onOpenChange }: UserSettingsDialogProps) => {
-  const [internalOpen, setInternalOpen] = useState(false);
-  
-  // Support both controlled and uncontrolled modes
-  const isControlled = controlledOpen !== undefined;
-  const open = isControlled ? controlledOpen : internalOpen;
-  const setOpen = (value: boolean) => {
-    if (isControlled && onOpenChange) {
-      onOpenChange(value);
-    } else {
-      setInternalOpen(value);
-    }
-  };
-  
+const UserSettingsDialog = ({ userId, userEmail, userName }: UserSettingsDialogProps) => {
+  const [open, setOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   
