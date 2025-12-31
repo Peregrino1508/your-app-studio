@@ -1,8 +1,10 @@
-import { useState, useMemo } from "react";
-import { Users, Clock, Check, X, Loader2, RefreshCw, UserCheck, UserX, ChevronDown, Trash2, Search } from "lucide-react";
+import { useState, useMemo, useEffect } from "react";
+import { Users, Clock, Check, X, Loader2, RefreshCw, UserCheck, UserX, ChevronDown, Trash2, Search, Settings, Plus, Minus } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
   Dialog,
   DialogContent,
@@ -26,10 +28,14 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { toast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
+import { useChannels } from "@/hooks/useChannels";
+import { useUserAccessSettings, AccessMode } from "@/hooks/useUserAccessSettings";
+import { useUserChannels } from "@/hooks/useUserChannels";
 
 interface UserWithDetails {
   id: string;
@@ -56,8 +62,36 @@ const AllUsersAdmin = () => {
   const [userToDelete, setUserToDelete] = useState<UserWithDetails | null>(null);
   const [expandedUsers, setExpandedUsers] = useState<Set<string>>(new Set());
   const [searchQuery, setSearchQuery] = useState("");
+  const [settingsUser, setSettingsUser] = useState<UserWithDetails | null>(null);
+  const [channelSearchQuery, setChannelSearchQuery] = useState("");
   const { user } = useAuth();
   const queryClient = useQueryClient();
+  const { channels } = useChannels();
+
+  // Hooks for the selected user's settings
+  const { 
+    accessSettings, 
+    updateAccessMode, 
+    isLoading: accessSettingsLoading 
+  } = useUserAccessSettings(settingsUser?.user_id || null);
+  
+  const { 
+    userChannels, 
+    addChannelToUser, 
+    removeChannelFromUser, 
+    isChannelAssigned,
+    isLoading: userChannelsLoading 
+  } = useUserChannels(settingsUser?.user_id || null);
+
+  const [localAccessMode, setLocalAccessMode] = useState<AccessMode>('public_only');
+
+  useEffect(() => {
+    if (accessSettings) {
+      setLocalAccessMode(accessSettings.access_mode);
+    } else {
+      setLocalAccessMode('public_only');
+    }
+  }, [accessSettings]);
 
   const { data: allUsers, isLoading, refetch } = useQuery({
     queryKey: ["all-users-admin"],
@@ -219,6 +253,54 @@ const AllUsersAdmin = () => {
     });
   };
 
+  const handleSaveAccessMode = async () => {
+    const result = await updateAccessMode(localAccessMode);
+    if (result.success) {
+      toast({
+        title: "Modo de acesso atualizado!",
+        description: "As configurações do usuário foram salvas.",
+      });
+    } else {
+      toast({
+        title: "Erro ao salvar",
+        description: result.error,
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleAddChannel = async (channelId: string) => {
+    const result = await addChannelToUser(channelId);
+    if (result.success) {
+      toast({
+        title: "Canal adicionado!",
+        description: "O canal foi atribuído ao usuário.",
+      });
+    } else {
+      toast({
+        title: "Erro ao adicionar canal",
+        description: result.error,
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleRemoveChannel = async (channelId: string) => {
+    const result = await removeChannelFromUser(channelId);
+    if (result.success) {
+      toast({
+        title: "Canal removido!",
+        description: "O canal foi removido do usuário.",
+      });
+    } else {
+      toast({
+        title: "Erro ao remover canal",
+        description: result.error,
+        variant: "destructive",
+      });
+    }
+  };
+
   const pendingCount = allUsers?.pending?.length || 0;
   const approvedCount = allUsers?.approved?.length || 0;
   const rejectedCount = allUsers?.rejected?.length || 0;
@@ -239,6 +321,13 @@ const AllUsersAdmin = () => {
   const filteredPending = useMemo(() => filterUsers(allUsers?.pending), [allUsers?.pending, searchQuery]);
   const filteredApproved = useMemo(() => filterUsers(allUsers?.approved), [allUsers?.approved, searchQuery]);
   const filteredRejected = useMemo(() => filterUsers(allUsers?.rejected), [allUsers?.rejected, searchQuery]);
+
+  // Filter channels for assignment
+  const filteredChannels = useMemo(() => {
+    if (!channels || !channelSearchQuery.trim()) return channels || [];
+    const query = channelSearchQuery.toLowerCase().trim();
+    return channels.filter(c => c.name.toLowerCase().includes(query));
+  }, [channels, channelSearchQuery]);
 
   const renderUserCard = (userItem: UserWithDetails, showActions: boolean = false) => (
     <Collapsible
@@ -290,6 +379,18 @@ const AllUsersAdmin = () => {
                   )}
                 </Button>
               </>
+            )}
+            {userItem.status === 'approved' && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSettingsUser(userItem);
+                }}
+              >
+                <Settings className="w-4 h-4" />
+              </Button>
             )}
             <Button
               size="sm"
@@ -491,6 +592,170 @@ const AllUsersAdmin = () => {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* User Settings Dialog */}
+      <Dialog open={!!settingsUser} onOpenChange={() => setSettingsUser(null)}>
+        <DialogContent className="sm:max-w-md max-h-[80vh] overflow-hidden flex flex-col">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Settings className="w-5 h-5" />
+              Configurações do Usuário
+            </DialogTitle>
+            <DialogDescription>
+              {settingsUser?.profile 
+                ? `${settingsUser.profile.first_name} ${settingsUser.profile.last_name}`
+                : "Usuário"}
+              {settingsUser?.email && ` - ${settingsUser.email}`}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="flex-1 overflow-y-auto space-y-6 pr-2">
+            {/* Access Mode Section */}
+            <div className="space-y-3">
+              <h4 className="font-medium text-sm">Modo de Acesso</h4>
+              {accessSettingsLoading ? (
+                <div className="flex items-center justify-center py-4">
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                </div>
+              ) : (
+                <>
+                  <RadioGroup
+                    value={localAccessMode}
+                    onValueChange={(value) => setLocalAccessMode(value as AccessMode)}
+                    className="space-y-2"
+                  >
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="public_only" id="public_only" />
+                      <Label htmlFor="public_only" className="cursor-pointer">
+                        Somente Área Pública
+                      </Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="private_only" id="private_only" />
+                      <Label htmlFor="private_only" className="cursor-pointer">
+                        Somente Área Privada
+                      </Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="both" id="both" />
+                      <Label htmlFor="both" className="cursor-pointer">
+                        Ambas as Áreas
+                      </Label>
+                    </div>
+                  </RadioGroup>
+                  <Button
+                    size="sm"
+                    onClick={handleSaveAccessMode}
+                    disabled={accessSettings?.access_mode === localAccessMode && !!accessSettings}
+                  >
+                    Salvar Modo de Acesso
+                  </Button>
+                </>
+              )}
+            </div>
+
+            {/* User Channels Section */}
+            <div className="space-y-3">
+              <h4 className="font-medium text-sm">Canais Atribuídos</h4>
+              <p className="text-xs text-muted-foreground">
+                Atribua canais específicos para que somente este usuário possa vê-los na área privada.
+              </p>
+              
+              {userChannelsLoading ? (
+                <div className="flex items-center justify-center py-4">
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                </div>
+              ) : (
+                <>
+                  {/* Assigned Channels */}
+                  {userChannels.length > 0 && (
+                    <div className="space-y-2">
+                      <p className="text-xs font-medium text-muted-foreground">Canais do usuário:</p>
+                      <div className="flex flex-wrap gap-2">
+                        {userChannels.map(uc => {
+                          const channel = channels?.find(c => c.id === uc.channel_id);
+                          return (
+                            <Badge key={uc.id} variant="secondary" className="flex items-center gap-1">
+                              {channel?.name || "Canal desconhecido"}
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="h-4 w-4 p-0 hover:bg-destructive/20"
+                                onClick={() => handleRemoveChannel(uc.channel_id)}
+                              >
+                                <X className="w-3 h-3" />
+                              </Button>
+                            </Badge>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Channel Search and Add */}
+                  <div className="space-y-2">
+                    <div className="relative">
+                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                      <Input
+                        placeholder="Buscar canal..."
+                        value={channelSearchQuery}
+                        onChange={(e) => setChannelSearchQuery(e.target.value)}
+                        className="pl-9"
+                      />
+                    </div>
+                    <ScrollArea className="h-40 border rounded-md">
+                      <div className="p-2 space-y-1">
+                        {filteredChannels.length > 0 ? (
+                          filteredChannels.map(channel => {
+                            const assigned = isChannelAssigned(channel.id);
+                            return (
+                              <div
+                                key={channel.id}
+                                className="flex items-center justify-between p-2 rounded-md hover:bg-secondary"
+                              >
+                                <div className="flex items-center gap-2">
+                                  {channel.avatar_url ? (
+                                    <img
+                                      src={channel.avatar_url}
+                                      alt={channel.name}
+                                      className="w-6 h-6 rounded-full object-cover"
+                                    />
+                                  ) : (
+                                    <div className="w-6 h-6 rounded-full bg-muted flex items-center justify-center text-xs font-medium">
+                                      {channel.name.charAt(0).toUpperCase()}
+                                    </div>
+                                  )}
+                                  <span className="text-sm">{channel.name}</span>
+                                </div>
+                                <Button
+                                  size="sm"
+                                  variant={assigned ? "destructive" : "outline"}
+                                  className="h-7 px-2"
+                                  onClick={() => assigned ? handleRemoveChannel(channel.id) : handleAddChannel(channel.id)}
+                                >
+                                  {assigned ? (
+                                    <Minus className="w-4 h-4" />
+                                  ) : (
+                                    <Plus className="w-4 h-4" />
+                                  )}
+                                </Button>
+                              </div>
+                            );
+                          })
+                        ) : (
+                          <p className="text-center text-sm text-muted-foreground py-4">
+                            {channelSearchQuery ? "Nenhum canal encontrado" : "Nenhum canal disponível"}
+                          </p>
+                        )}
+                      </div>
+                    </ScrollArea>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </>
   );
 };
