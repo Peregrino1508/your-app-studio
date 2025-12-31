@@ -28,6 +28,13 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { toast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
@@ -732,69 +739,57 @@ const AllUsersAdmin = () => {
                     )}
                   </div>
 
-                  {/* Channel Search and Add */}
+                  {/* Channel Select Dropdown */}
                   <div className="space-y-2">
                     <p className="text-xs font-medium text-muted-foreground">Adicionar canal à área privada:</p>
-                    <div className="relative">
-                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                      <Input
-                        placeholder="Buscar canal..."
-                        value={channelSearchQuery}
-                        onChange={(e) => setChannelSearchQuery(e.target.value)}
-                        className="pl-9"
-                      />
-                    </div>
-                    <ScrollArea className="h-40 border rounded-md">
-                      <div className="p-2 space-y-1">
+                    <Select
+                      onValueChange={(channelId) => {
+                        if (channelId && !isChannelAssigned(channelId)) {
+                          handleAddChannel(channelId);
+                        }
+                      }}
+                    >
+                      <SelectTrigger className="w-full bg-background">
+                        <SelectValue placeholder="Selecione um canal..." />
+                      </SelectTrigger>
+                      <SelectContent className="bg-background border border-border z-50">
                         {filteredChannels.length > 0 ? (
-                          filteredChannels.map(channel => {
-                            const assigned = isChannelAssigned(channel.id);
-                            return (
-                              <div
-                                key={channel.id}
-                                className="flex items-center justify-between p-2 rounded-md hover:bg-secondary"
+                          filteredChannels
+                            .filter(channel => !isChannelAssigned(channel.id))
+                            .map(channel => (
+                              <SelectItem 
+                                key={channel.id} 
+                                value={channel.id}
+                                className="cursor-pointer"
                               >
                                 <div className="flex items-center gap-2">
                                   {channel.avatar_url ? (
                                     <img
                                       src={channel.avatar_url}
                                       alt={channel.name}
-                                      className="w-6 h-6 rounded-full object-cover"
+                                      className="w-5 h-5 rounded-full object-cover"
                                     />
                                   ) : (
-                                    <div className="w-6 h-6 rounded-full bg-muted flex items-center justify-center text-xs font-medium">
+                                    <div className="w-5 h-5 rounded-full bg-muted flex items-center justify-center text-xs font-medium">
                                       {channel.name.charAt(0).toUpperCase()}
                                     </div>
                                   )}
-                                  <span className="text-sm">{channel.name}</span>
-                                  {assigned && (
-                                    <Badge variant="outline" className="text-xs border-purple-500/50 text-purple-400">
-                                      Privado
-                                    </Badge>
-                                  )}
+                                  <span>{channel.name}</span>
                                 </div>
-                                <Button
-                                  size="sm"
-                                  variant={assigned ? "destructive" : "outline"}
-                                  className="h-7 px-2"
-                                  onClick={() => assigned ? handleRemoveChannel(channel.id) : handleAddChannel(channel.id)}
-                                >
-                                  {assigned ? (
-                                    <Minus className="w-4 h-4" />
-                                  ) : (
-                                    <Plus className="w-4 h-4" />
-                                  )}
-                                </Button>
-                              </div>
-                            );
-                          })
+                              </SelectItem>
+                            ))
                         ) : (
-                          <p className="text-center text-sm text-muted-foreground py-4">
-                            {channelSearchQuery ? "Nenhum canal encontrado" : "Nenhum canal disponível"}
-                          </p>
+                          <div className="p-2 text-sm text-muted-foreground text-center">
+                            Nenhum canal disponível
+                          </div>
                         )}
-                      </div>
-                    </ScrollArea>
+                        {filteredChannels.filter(channel => !isChannelAssigned(channel.id)).length === 0 && filteredChannels.length > 0 && (
+                          <div className="p-2 text-sm text-muted-foreground text-center">
+                            Todos os canais já estão atribuídos
+                          </div>
+                        )}
+                      </SelectContent>
+                    </Select>
                   </div>
                 </>
               )}
