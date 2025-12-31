@@ -1,11 +1,13 @@
 import { useNavigate, useLocation } from "react-router-dom";
 import { Home, Search, PlusSquare, Library, User, X, LogOut, LogIn, Settings, Users, History, Tv } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import { useCurrentClient } from "@/hooks/useClients";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery } from "@tanstack/react-query";
 import PlatformSettings from "@/components/PlatformSettings";
 import UserRegistrationAdmin from "@/components/UserRegistrationAdmin";
 import AllUsersAdmin from "@/components/AllUsersAdmin";
+import ClientSettingsDialog from "@/components/ClientSettingsDialog";
 
 interface AppSidebarProps {
   isOpen: boolean;
@@ -19,7 +21,7 @@ const AppSidebar = ({ isOpen, onClose, showManager, onToggleManager, onGoHome }:
   const navigate = useNavigate();
   const location = useLocation();
   const { user, isAdmin } = useAuth();
-
+  const { currentClient } = useCurrentClient();
   // Total users count (admin only)
   const { data: totalUsers } = useQuery({
     queryKey: ["total-users-count"],
@@ -160,17 +162,20 @@ const AppSidebar = ({ isOpen, onClose, showManager, onToggleManager, onGoHome }:
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center">
                   <span className="text-sm font-bold text-primary-foreground">
-                    {user.email?.charAt(0).toUpperCase()}
+                    {currentClient?.name?.charAt(0).toUpperCase() || user.email?.charAt(0).toUpperCase()}
                   </span>
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium truncate">
-                    {user.email?.split("@")[0]}
+                    {currentClient?.name || user.email?.split("@")[0]}
                   </p>
                   <p className="text-xs text-muted-foreground truncate">
                     {user.email}
                   </p>
                 </div>
+                {currentClient && (
+                  <ClientSettingsDialog client={currentClient} userEmail={currentClient.email} />
+                )}
               </div>
               <button
                 onClick={() => {
