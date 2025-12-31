@@ -73,13 +73,24 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
   const [newSeasonSeriesId, setNewSeasonSeriesId] = useState("");
   const [newSeasonNumber, setNewSeasonNumber] = useState("");
   const [newSeasonName, setNewSeasonName] = useState("");
-  const [videoSearchQuery, setVideoSearchQuery] = useState("");
   const [channelComboOpen, setChannelComboOpen] = useState(false);
   const [selectedChannelId, setSelectedChannelId] = useState<string>("");
+  const [recentChannelIds, setRecentChannelIds] = useState<string[]>([]);
   const [seriesComboOpen, setSeriesComboOpen] = useState(false);
   const [selectedSeriesId, setSelectedSeriesId] = useState<string>("");
+  const [recentSeriesIds, setRecentSeriesIds] = useState<string[]>([]);
   const [seasonComboOpen, setSeasonComboOpen] = useState(false);
   const [selectedSeasonId, setSelectedSeasonId] = useState<string>("");
+  const [recentSeasonIds, setRecentSeasonIds] = useState<string[]>([]);
+  const [recentVideoIds, setRecentVideoIds] = useState<string[]>([]);
+
+  // Helper function to add item to recent list (max 3, most recent first)
+  const addToRecent = (id: string, recentList: string[], setRecent: React.Dispatch<React.SetStateAction<string[]>>) => {
+    setRecent(prev => {
+      const filtered = prev.filter(item => item !== id);
+      return [id, ...filtered].slice(0, 3);
+    });
+  };
 
   // Get filtered series and seasons based on selection
   const filteredSeries = formData.channelId 
@@ -639,12 +650,8 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
                           value={channel.name}
                           onSelect={() => {
                             setSelectedChannelId(channel.id);
+                            addToRecent(channel.id, recentChannelIds, setRecentChannelIds);
                             setChannelComboOpen(false);
-                            // Scroll to the channel or highlight it
-                            const element = document.getElementById(`channel-${channel.id}`);
-                            element?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                            element?.classList.add('ring-2', 'ring-primary');
-                            setTimeout(() => element?.classList.remove('ring-2', 'ring-primary'), 2000);
                           }}
                         >
                           <div className="flex items-center gap-2 flex-1">
@@ -679,53 +686,58 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
               </PopoverContent>
             </Popover>
 
-            {/* Lista compacta de canais com ações */}
-            <div className="flex flex-wrap gap-2">
-              {channels.map((channel) => (
-                <div 
-                  id={`channel-${channel.id}`}
-                  key={channel.id} 
-                  className={cn(
-                    "flex items-center gap-2 bg-secondary/50 px-3 py-1.5 rounded-full transition-all",
-                    selectedChannelId === channel.id && "ring-2 ring-primary"
-                  )}
-                >
-                  {channel.avatar_url && (
-                    <img src={channel.avatar_url} alt={channel.name} className="w-5 h-5 rounded-full object-cover" />
-                  )}
-                  <span className="text-sm text-foreground">{channel.name}</span>
-                  {/* Visibility indicator */}
-                  {channel.visibility === 'private' && (
-                    <span title="Área Privada">
-                      <Lock className="w-3 h-3 text-orange-500" />
-                    </span>
-                  )}
-                  {channel.visibility === 'public' && (
-                    <span title="Área Pública">
-                      <Globe className="w-3 h-3 text-blue-500" />
-                    </span>
-                  )}
-                  {channel.visibility === 'both' && (
-                    <span className="flex items-center" title="Ambas as Áreas">
-                      <Globe className="w-3 h-3 text-blue-500" />
-                      <Lock className="w-3 h-3 text-orange-500 -ml-1" />
-                    </span>
-                  )}
-                  <Button 
-                    variant="ghost" 
-                    size="icon" 
-                    className="h-5 w-5" 
-                    onClick={() => handleToggleChannelVisibility(channel)}
-                    title="Alternar visibilidade (Pública → Privada → Ambas)"
-                  >
-                    <ArrowRightLeft className="w-3 h-3 text-primary" />
-                  </Button>
-                  <Button variant="ghost" size="icon" className="h-5 w-5" onClick={() => handleDeleteChannel(channel.id)}>
-                    <Trash2 className="w-3 h-3 text-destructive" />
-                  </Button>
-                </div>
-              ))}
-            </div>
+            {/* Lista dos últimos 3 canais selecionados */}
+            {recentChannelIds.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                {recentChannelIds
+                  .map(id => channels.find(c => c.id === id))
+                  .filter(Boolean)
+                  .map((channel) => (
+                    <div 
+                      id={`channel-${channel!.id}`}
+                      key={channel!.id} 
+                      className={cn(
+                        "flex items-center gap-2 bg-secondary/50 px-3 py-1.5 rounded-full transition-all cursor-pointer hover:bg-secondary",
+                        selectedChannelId === channel!.id && "ring-2 ring-primary"
+                      )}
+                      onClick={() => setSelectedChannelId(channel!.id)}
+                    >
+                      {channel!.avatar_url && (
+                        <img src={channel!.avatar_url} alt={channel!.name} className="w-5 h-5 rounded-full object-cover" />
+                      )}
+                      <span className="text-sm text-foreground">{channel!.name}</span>
+                      {channel!.visibility === 'private' && (
+                        <span title="Área Privada">
+                          <Lock className="w-3 h-3 text-orange-500" />
+                        </span>
+                      )}
+                      {channel!.visibility === 'public' && (
+                        <span title="Área Pública">
+                          <Globe className="w-3 h-3 text-blue-500" />
+                        </span>
+                      )}
+                      {channel!.visibility === 'both' && (
+                        <span className="flex items-center" title="Ambas as Áreas">
+                          <Globe className="w-3 h-3 text-blue-500" />
+                          <Lock className="w-3 h-3 text-orange-500 -ml-1" />
+                        </span>
+                      )}
+                      <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        className="h-5 w-5" 
+                        onClick={(e) => { e.stopPropagation(); handleToggleChannelVisibility(channel!); }}
+                        title="Alternar visibilidade (Pública → Privada → Ambas)"
+                      >
+                        <ArrowRightLeft className="w-3 h-3 text-primary" />
+                      </Button>
+                      <Button variant="ghost" size="icon" className="h-5 w-5" onClick={(e) => { e.stopPropagation(); handleDeleteChannel(channel!.id); }}>
+                        <Trash2 className="w-3 h-3 text-destructive" />
+                      </Button>
+                    </div>
+                  ))}
+              </div>
+            )}
           </div>
         ) : (
           <p className="text-sm text-muted-foreground">Nenhum canal criado.</p>
@@ -841,11 +853,8 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
                             value={series.name}
                             onSelect={() => {
                               setSelectedSeriesId(series.id);
+                              addToRecent(series.id, recentSeriesIds, setRecentSeriesIds);
                               setSeriesComboOpen(false);
-                              const element = document.getElementById(`series-${series.id}`);
-                              element?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                              element?.classList.add('ring-2', 'ring-primary');
-                              setTimeout(() => element?.classList.remove('ring-2', 'ring-primary'), 2000);
                             }}
                           >
                             <div className="flex items-center gap-2 flex-1">
@@ -867,27 +876,33 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
               </PopoverContent>
             </Popover>
 
-            {/* Lista compacta de séries com ações */}
-            <div className="flex flex-wrap gap-2">
-              {allSeries.map((series) => (
-                <div 
-                  id={`series-${series.id}`}
-                  key={series.id} 
-                  className={cn(
-                    "flex items-center gap-2 bg-secondary/50 px-3 py-1.5 rounded-full transition-all",
-                    selectedSeriesId === series.id && "ring-2 ring-primary"
-                  )}
-                >
-                  <span className="text-sm text-foreground">{series.name}</span>
-                  <span className="text-xs text-muted-foreground">
-                    ({channels.find(c => c.id === series.channel_id)?.name})
-                  </span>
-                  <Button variant="ghost" size="icon" className="h-5 w-5" onClick={() => handleDeleteSeries(series.id)}>
-                    <Trash2 className="w-3 h-3 text-destructive" />
-                  </Button>
-                </div>
-              ))}
-            </div>
+            {/* Lista das últimas 3 séries selecionadas */}
+            {recentSeriesIds.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                {recentSeriesIds
+                  .map(id => allSeries.find(s => s.id === id))
+                  .filter(Boolean)
+                  .map((series) => (
+                    <div 
+                      id={`series-${series!.id}`}
+                      key={series!.id} 
+                      className={cn(
+                        "flex items-center gap-2 bg-secondary/50 px-3 py-1.5 rounded-full transition-all cursor-pointer hover:bg-secondary",
+                        selectedSeriesId === series!.id && "ring-2 ring-primary"
+                      )}
+                      onClick={() => setSelectedSeriesId(series!.id)}
+                    >
+                      <span className="text-sm text-foreground">{series!.name}</span>
+                      <span className="text-xs text-muted-foreground">
+                        ({channels.find(c => c.id === series!.channel_id)?.name})
+                      </span>
+                      <Button variant="ghost" size="icon" className="h-5 w-5" onClick={(e) => { e.stopPropagation(); handleDeleteSeries(series!.id); }}>
+                        <Trash2 className="w-3 h-3 text-destructive" />
+                      </Button>
+                    </div>
+                  ))}
+              </div>
+            )}
           </div>
         ) : (
           <p className="text-sm text-muted-foreground">Nenhuma série criada. Crie um canal primeiro.</p>
@@ -1005,11 +1020,8 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
                             value={displayName}
                             onSelect={() => {
                               setSelectedSeasonId(season.id);
+                              addToRecent(season.id, recentSeasonIds, setRecentSeasonIds);
                               setSeasonComboOpen(false);
-                              const element = document.getElementById(`season-${season.id}`);
-                              element?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                              element?.classList.add('ring-2', 'ring-primary');
-                              setTimeout(() => element?.classList.remove('ring-2', 'ring-primary'), 2000);
                             }}
                           >
                             <div className="flex items-center gap-2 flex-1">
@@ -1031,24 +1043,30 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
               </PopoverContent>
             </Popover>
 
-            {/* Lista compacta de temporadas */}
-            <div className="flex flex-wrap gap-2">
-              {allSeasons.map((season) => (
-                <div 
-                  id={`season-${season.id}`}
-                  key={season.id} 
-                  className={cn(
-                    "flex items-center gap-2 bg-secondary/50 px-3 py-1.5 rounded-full transition-all",
-                    selectedSeasonId === season.id && "ring-2 ring-primary"
-                  )}
-                >
-                  <span className="text-sm text-foreground">
-                    {getSeriesName(season.series_id)} - T{season.season_number}
-                    {season.name && ` (${season.name})`}
-                  </span>
-                </div>
-              ))}
-            </div>
+            {/* Lista das últimas 3 temporadas selecionadas */}
+            {recentSeasonIds.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                {recentSeasonIds
+                  .map(id => allSeasons.find(s => s.id === id))
+                  .filter(Boolean)
+                  .map((season) => (
+                    <div 
+                      id={`season-${season!.id}`}
+                      key={season!.id} 
+                      className={cn(
+                        "flex items-center gap-2 bg-secondary/50 px-3 py-1.5 rounded-full transition-all cursor-pointer hover:bg-secondary",
+                        selectedSeasonId === season!.id && "ring-2 ring-primary"
+                      )}
+                      onClick={() => setSelectedSeasonId(season!.id)}
+                    >
+                      <span className="text-sm text-foreground">
+                        {getSeriesName(season!.series_id)} - T{season!.season_number}
+                        {season!.name && ` (${season!.name})`}
+                      </span>
+                    </div>
+                  ))}
+              </div>
+            )}
           </div>
         ) : (
           <p className="text-sm text-muted-foreground">Nenhuma temporada criada. Crie uma série primeiro.</p>
@@ -1222,112 +1240,126 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
         </Dialog>
       </div>
 
-      {/* Video Search Bar */}
-      <div className="relative mb-3">
-        <Search className="absolute left-2.5 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-        <Input
-          type="text"
-          placeholder="Buscar vídeo em todos os canais..."
-          value={videoSearchQuery}
-          onChange={(e) => setVideoSearchQuery(e.target.value)}
-          className="pl-8 h-9 text-sm"
-        />
-      </div>
-
-      {(() => {
-        // Filter videos based on search query
-        const filteredVideos = videoSearchQuery.trim()
-          ? videos.filter(v => 
-              v.title.toLowerCase().includes(videoSearchQuery.toLowerCase()) ||
-              v.channelName.toLowerCase().includes(videoSearchQuery.toLowerCase()) ||
-              (v.description && v.description.toLowerCase().includes(videoSearchQuery.toLowerCase()))
-            )
-          : videos;
-
-        if (filteredVideos.length === 0 && videoSearchQuery.trim()) {
-          return (
-            <p className="text-sm text-muted-foreground text-center py-4">
-              Nenhum vídeo encontrado para "{videoSearchQuery}"
-            </p>
-          );
-        }
-
-        if (filteredVideos.length === 0) {
-          return (
-            <p className="text-sm text-muted-foreground text-center py-4">
-              Nenhum capítulo cadastrado. Crie um canal, série e temporada primeiro.
-            </p>
-          );
-        }
-
-        return (
-          <div className="space-y-2 max-h-64 overflow-y-auto">
-            {filteredVideos.map((video) => (
-            <div key={video.id} className="flex items-center justify-between p-2 bg-secondary/50 rounded-lg">
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="text-sm text-foreground truncate">{video.title}</span>
-                  {(() => {
-                    const videoChannel = channels.find(c => c.id === video.channelId);
-                    const channelVisibility = videoChannel?.visibility || 'public';
-                    
-                    // Determine effective visibility (video's own or inherited from channel)
-                    const effectiveVisibility = video.visibility === 'channel' ? channelVisibility : video.visibility;
-                    
-                    if (effectiveVisibility === 'private') {
-                      return (
-                        <span title="Área Privada" className="flex-shrink-0">
-                          <Lock className="w-3 h-3 text-orange-500" />
-                        </span>
-                      );
-                    } else if (effectiveVisibility === 'both' || channelVisibility === 'both') {
-                      return (
-                        <span title="Área Pública e Privada" className="flex-shrink-0 flex items-center gap-0.5">
-                          <Globe className="w-3 h-3 text-blue-500" />
-                          <Lock className="w-3 h-3 text-orange-500" />
-                        </span>
-                      );
-                    } else {
-                      return (
-                        <span title="Área Pública" className="flex-shrink-0">
-                          <Globe className="w-3 h-3 text-blue-500" />
-                        </span>
-                      );
-                    }
-                  })()}
-                </div>
-                <span className="text-xs text-muted-foreground">
-                  {video.channelName}
-                  {video.seriesId && ` • ${getSeriesName(video.seriesId)}`}
-                  {video.episodeNumber && ` • Cap. ${video.episodeNumber}`}
-                </span>
-              </div>
-              <div className="flex gap-1">
-                <Button 
-                  variant="ghost" 
-                  size="icon" 
-                  onClick={() => handleToggleVideoVisibility(video)}
-                  title={(() => {
-                    const videoChannel = channels.find(c => c.id === video.channelId);
-                    const channelVisibility = videoChannel?.visibility || 'public';
-                    const effectiveVisibility = video.visibility === 'channel' ? channelVisibility : video.visibility;
-                    return effectiveVisibility === 'private' ? "Mover para área pública" : "Mover para área privada";
-                  })()}
-                >
-                  <ArrowRightLeft className="w-4 h-4 text-primary" />
-                </Button>
-                <Button variant="ghost" size="icon" onClick={() => handleEdit(video)}>
-                  <Edit2 className="w-4 h-4" />
-                </Button>
-                <Button variant="ghost" size="icon" onClick={() => handleDelete(video.id)}>
-                  <Trash2 className="w-4 h-4 text-destructive" />
-                </Button>
-              </div>
+      {/* Video Search Combobox */}
+      <Popover>
+        <PopoverTrigger asChild>
+          <Button
+            variant="outline"
+            role="combobox"
+            className="w-full justify-between bg-background mb-3"
+          >
+            <div className="flex items-center gap-2">
+              <Search className="w-4 h-4 text-muted-foreground" />
+              <span className="text-muted-foreground">Buscar vídeo em todos os canais... ({videos.length} disponíveis)</span>
             </div>
-          ))}
-          </div>
-        );
-      })()}
+            <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent className="w-full p-0 bg-background border border-border z-50" align="start">
+          <Command>
+            <CommandInput placeholder="Digite para filtrar vídeos..." />
+            <CommandList>
+              <CommandEmpty>Nenhum vídeo encontrado.</CommandEmpty>
+              <CommandGroup>
+                {videos.map((video) => (
+                  <CommandItem
+                    key={video.id}
+                    value={`${video.title} ${video.channelName}`}
+                    onSelect={() => {
+                      addToRecent(video.id, recentVideoIds, setRecentVideoIds);
+                    }}
+                  >
+                    <div className="flex items-center gap-2 flex-1">
+                      <span>{video.title}</span>
+                      <span className="text-xs text-muted-foreground">({video.channelName})</span>
+                    </div>
+                    <Check
+                      className={cn(
+                        "ml-auto h-4 w-4",
+                        recentVideoIds.includes(video.id) ? "opacity-100" : "opacity-0"
+                      )}
+                    />
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            </CommandList>
+          </Command>
+        </PopoverContent>
+      </Popover>
+
+      {/* Lista dos últimos 3 vídeos selecionados */}
+      {recentVideoIds.length > 0 ? (
+        <div className="space-y-2 max-h-64 overflow-y-auto">
+          {recentVideoIds
+            .map(id => videos.find(v => v.id === id))
+            .filter(Boolean)
+            .map((video) => (
+              <div key={video!.id} className="flex items-center justify-between p-2 bg-secondary/50 rounded-lg">
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm text-foreground truncate">{video!.title}</span>
+                    {(() => {
+                      const videoChannel = channels.find(c => c.id === video!.channelId);
+                      const channelVisibility = videoChannel?.visibility || 'public';
+                      const effectiveVisibility = video!.visibility === 'channel' ? channelVisibility : video!.visibility;
+                      
+                      if (effectiveVisibility === 'private') {
+                        return (
+                          <span title="Área Privada" className="flex-shrink-0">
+                            <Lock className="w-3 h-3 text-orange-500" />
+                          </span>
+                        );
+                      } else if (effectiveVisibility === 'both' || channelVisibility === 'both') {
+                        return (
+                          <span title="Área Pública e Privada" className="flex-shrink-0 flex items-center gap-0.5">
+                            <Globe className="w-3 h-3 text-blue-500" />
+                            <Lock className="w-3 h-3 text-orange-500" />
+                          </span>
+                        );
+                      } else {
+                        return (
+                          <span title="Área Pública" className="flex-shrink-0">
+                            <Globe className="w-3 h-3 text-blue-500" />
+                          </span>
+                        );
+                      }
+                    })()}
+                  </div>
+                  <span className="text-xs text-muted-foreground">
+                    {video!.channelName}
+                    {video!.seriesId && ` • ${getSeriesName(video!.seriesId)}`}
+                    {video!.episodeNumber && ` • Cap. ${video!.episodeNumber}`}
+                  </span>
+                </div>
+                <div className="flex gap-1">
+                  <Button 
+                    variant="ghost" 
+                    size="icon" 
+                    onClick={() => handleToggleVideoVisibility(video!)}
+                    title={(() => {
+                      const videoChannel = channels.find(c => c.id === video!.channelId);
+                      const channelVisibility = videoChannel?.visibility || 'public';
+                      const effectiveVisibility = video!.visibility === 'channel' ? channelVisibility : video!.visibility;
+                      return effectiveVisibility === 'private' ? "Mover para área pública" : "Mover para área privada";
+                    })()}
+                  >
+                    <ArrowRightLeft className="w-4 h-4 text-primary" />
+                  </Button>
+                  <Button variant="ghost" size="icon" onClick={() => handleEdit(video!)}>
+                    <Edit2 className="w-4 h-4" />
+                  </Button>
+                  <Button variant="ghost" size="icon" onClick={() => handleDelete(video!.id)}>
+                    <Trash2 className="w-4 h-4 text-destructive" />
+                  </Button>
+                </div>
+              </div>
+            ))}
+        </div>
+      ) : (
+        <p className="text-sm text-muted-foreground text-center py-4">
+          Nenhum capítulo selecionado. Use a busca acima para selecionar vídeos.
+        </p>
+      )}
     </div>
   );
 };
