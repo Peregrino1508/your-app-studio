@@ -1,8 +1,9 @@
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, User, LogIn, LogOut, Settings, Shield, Bell, HelpCircle } from "lucide-react";
+import { ArrowLeft, User, LogIn, LogOut, Shield, Bell, HelpCircle, Settings } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import UserSettingsDialog from "@/components/UserSettingsDialog";
 
 const Profile = () => {
   const navigate = useNavigate();
@@ -16,7 +17,6 @@ const Profile = () => {
 
   const menuItems = [
     { icon: User, label: "Seu canal", onClick: () => {} },
-    { icon: Settings, label: "Configurações", onClick: () => {} },
     { icon: Bell, label: "Notificações", onClick: () => {} },
     { icon: HelpCircle, label: "Ajuda e feedback", onClick: () => {} },
   ];
@@ -92,6 +92,19 @@ const Profile = () => {
                   <span className="flex-1">{item.label}</span>
                 </button>
               ))}
+              
+              {/* Configurações com UserSettingsDialog */}
+              <UserSettingsDialog 
+                userId={user.id} 
+                userEmail={user.email || ''} 
+                userName={getUserDisplayName()}
+                trigger={
+                  <button className="w-full flex items-center gap-4 px-4 py-3 rounded-lg hover:bg-accent transition-colors text-left">
+                    <Settings className="w-5 h-5 text-muted-foreground" />
+                    <span className="flex-1">Configurações</span>
+                  </button>
+                }
+              />
             </div>
 
           </div>
