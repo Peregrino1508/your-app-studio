@@ -76,6 +76,10 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
   const [videoSearchQuery, setVideoSearchQuery] = useState("");
   const [channelComboOpen, setChannelComboOpen] = useState(false);
   const [selectedChannelId, setSelectedChannelId] = useState<string>("");
+  const [seriesComboOpen, setSeriesComboOpen] = useState(false);
+  const [selectedSeriesId, setSelectedSeriesId] = useState<string>("");
+  const [seasonComboOpen, setSeasonComboOpen] = useState(false);
+  const [selectedSeasonId, setSelectedSeasonId] = useState<string>("");
 
   // Get filtered series and seasons based on selection
   const filteredSeries = formData.channelId 
@@ -793,18 +797,97 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
         </div>
         
         {allSeries.length > 0 ? (
-          <div className="flex flex-wrap gap-2">
-            {allSeries.map((series) => (
-              <div key={series.id} className="flex items-center gap-2 bg-secondary/50 px-3 py-1.5 rounded-full">
-                <span className="text-sm text-foreground">{series.name}</span>
-                <span className="text-xs text-muted-foreground">
-                  ({channels.find(c => c.id === series.channel_id)?.name})
-                </span>
-                <Button variant="ghost" size="icon" className="h-5 w-5" onClick={() => handleDeleteSeries(series.id)}>
-                  <Trash2 className="w-3 h-3 text-destructive" />
+          <div className="space-y-3">
+            {/* Combobox com busca para selecionar série */}
+            <Popover open={seriesComboOpen} onOpenChange={setSeriesComboOpen}>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  role="combobox"
+                  aria-expanded={seriesComboOpen}
+                  className="w-full justify-between bg-background"
+                >
+                  {selectedSeriesId ? (
+                    <div className="flex items-center gap-2">
+                      {(() => {
+                        const series = allSeries.find(s => s.id === selectedSeriesId);
+                        if (!series) return "Selecione uma série...";
+                        const channelName = channels.find(c => c.id === series.channel_id)?.name;
+                        return (
+                          <>
+                            <span>{series.name}</span>
+                            <span className="text-xs text-muted-foreground">({channelName})</span>
+                          </>
+                        );
+                      })()}
+                    </div>
+                  ) : (
+                    <span className="text-muted-foreground">Buscar série... ({allSeries.length} disponíveis)</span>
+                  )}
+                  <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                 </Button>
-              </div>
-            ))}
+              </PopoverTrigger>
+              <PopoverContent className="w-full p-0 bg-background border border-border z-50" align="start">
+                <Command>
+                  <CommandInput placeholder="Digite para filtrar séries..." />
+                  <CommandList>
+                    <CommandEmpty>Nenhuma série encontrada.</CommandEmpty>
+                    <CommandGroup>
+                      {allSeries.map((series) => {
+                        const channelName = channels.find(c => c.id === series.channel_id)?.name;
+                        return (
+                          <CommandItem
+                            key={series.id}
+                            value={series.name}
+                            onSelect={() => {
+                              setSelectedSeriesId(series.id);
+                              setSeriesComboOpen(false);
+                              const element = document.getElementById(`series-${series.id}`);
+                              element?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                              element?.classList.add('ring-2', 'ring-primary');
+                              setTimeout(() => element?.classList.remove('ring-2', 'ring-primary'), 2000);
+                            }}
+                          >
+                            <div className="flex items-center gap-2 flex-1">
+                              <span>{series.name}</span>
+                              <span className="text-xs text-muted-foreground">({channelName})</span>
+                            </div>
+                            <Check
+                              className={cn(
+                                "ml-auto h-4 w-4",
+                                selectedSeriesId === series.id ? "opacity-100" : "opacity-0"
+                              )}
+                            />
+                          </CommandItem>
+                        );
+                      })}
+                    </CommandGroup>
+                  </CommandList>
+                </Command>
+              </PopoverContent>
+            </Popover>
+
+            {/* Lista compacta de séries com ações */}
+            <div className="flex flex-wrap gap-2">
+              {allSeries.map((series) => (
+                <div 
+                  id={`series-${series.id}`}
+                  key={series.id} 
+                  className={cn(
+                    "flex items-center gap-2 bg-secondary/50 px-3 py-1.5 rounded-full transition-all",
+                    selectedSeriesId === series.id && "ring-2 ring-primary"
+                  )}
+                >
+                  <span className="text-sm text-foreground">{series.name}</span>
+                  <span className="text-xs text-muted-foreground">
+                    ({channels.find(c => c.id === series.channel_id)?.name})
+                  </span>
+                  <Button variant="ghost" size="icon" className="h-5 w-5" onClick={() => handleDeleteSeries(series.id)}>
+                    <Trash2 className="w-3 h-3 text-destructive" />
+                  </Button>
+                </div>
+              ))}
+            </div>
           </div>
         ) : (
           <p className="text-sm text-muted-foreground">Nenhuma série criada. Crie um canal primeiro.</p>
@@ -878,15 +961,94 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
         </div>
         
         {allSeasons.length > 0 ? (
-          <div className="flex flex-wrap gap-2">
-            {allSeasons.map((season) => (
-              <div key={season.id} className="flex items-center gap-2 bg-secondary/50 px-3 py-1.5 rounded-full">
-                <span className="text-sm text-foreground">
-                  {getSeriesName(season.series_id)} - T{season.season_number}
-                  {season.name && ` (${season.name})`}
-                </span>
-              </div>
-            ))}
+          <div className="space-y-3">
+            {/* Combobox com busca para selecionar temporada */}
+            <Popover open={seasonComboOpen} onOpenChange={setSeasonComboOpen}>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  role="combobox"
+                  aria-expanded={seasonComboOpen}
+                  className="w-full justify-between bg-background"
+                >
+                  {selectedSeasonId ? (
+                    <div className="flex items-center gap-2">
+                      {(() => {
+                        const season = allSeasons.find(s => s.id === selectedSeasonId);
+                        if (!season) return "Selecione uma temporada...";
+                        return (
+                          <>
+                            <span>{getSeriesName(season.series_id)} - T{season.season_number}</span>
+                            {season.name && <span className="text-xs text-muted-foreground">({season.name})</span>}
+                          </>
+                        );
+                      })()}
+                    </div>
+                  ) : (
+                    <span className="text-muted-foreground">Buscar temporada... ({allSeasons.length} disponíveis)</span>
+                  )}
+                  <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-full p-0 bg-background border border-border z-50" align="start">
+                <Command>
+                  <CommandInput placeholder="Digite para filtrar temporadas..." />
+                  <CommandList>
+                    <CommandEmpty>Nenhuma temporada encontrada.</CommandEmpty>
+                    <CommandGroup>
+                      {allSeasons.map((season) => {
+                        const seriesName = getSeriesName(season.series_id);
+                        const displayName = `${seriesName} - T${season.season_number}${season.name ? ` (${season.name})` : ''}`;
+                        return (
+                          <CommandItem
+                            key={season.id}
+                            value={displayName}
+                            onSelect={() => {
+                              setSelectedSeasonId(season.id);
+                              setSeasonComboOpen(false);
+                              const element = document.getElementById(`season-${season.id}`);
+                              element?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                              element?.classList.add('ring-2', 'ring-primary');
+                              setTimeout(() => element?.classList.remove('ring-2', 'ring-primary'), 2000);
+                            }}
+                          >
+                            <div className="flex items-center gap-2 flex-1">
+                              <span>{seriesName} - T{season.season_number}</span>
+                              {season.name && <span className="text-xs text-muted-foreground">({season.name})</span>}
+                            </div>
+                            <Check
+                              className={cn(
+                                "ml-auto h-4 w-4",
+                                selectedSeasonId === season.id ? "opacity-100" : "opacity-0"
+                              )}
+                            />
+                          </CommandItem>
+                        );
+                      })}
+                    </CommandGroup>
+                  </CommandList>
+                </Command>
+              </PopoverContent>
+            </Popover>
+
+            {/* Lista compacta de temporadas */}
+            <div className="flex flex-wrap gap-2">
+              {allSeasons.map((season) => (
+                <div 
+                  id={`season-${season.id}`}
+                  key={season.id} 
+                  className={cn(
+                    "flex items-center gap-2 bg-secondary/50 px-3 py-1.5 rounded-full transition-all",
+                    selectedSeasonId === season.id && "ring-2 ring-primary"
+                  )}
+                >
+                  <span className="text-sm text-foreground">
+                    {getSeriesName(season.series_id)} - T{season.season_number}
+                    {season.name && ` (${season.name})`}
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
         ) : (
           <p className="text-sm text-muted-foreground">Nenhuma temporada criada. Crie uma série primeiro.</p>
