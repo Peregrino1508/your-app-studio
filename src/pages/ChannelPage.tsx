@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { ArrowLeft, Loader2, Tv, Play } from "lucide-react";
+import Header from "@/components/Header";
 import VideoCard from "@/components/VideoCard";
 import VideoPlayer from "@/components/VideoPlayer";
 import { useAuth } from "@/hooks/useAuth";
@@ -116,8 +117,11 @@ const ChannelPage = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Header */}
-      <header className="sticky top-0 z-40 bg-background border-b border-border">
+      {/* Header with Sidebar */}
+      <Header onGoHome={() => navigate("/")} />
+      
+      {/* Back Button + Channel Title */}
+      <div className="sticky top-14 z-30 bg-background border-b border-border">
         <div className="flex items-center gap-3 px-4 py-3">
           <button
             onClick={() => navigate(-1)}
@@ -127,7 +131,7 @@ const ChannelPage = () => {
           </button>
           <h1 className="text-lg font-semibold truncate">{channel.name}</h1>
         </div>
-      </header>
+      </div>
 
       {/* Channel Banner/Info */}
       <div className="bg-gradient-to-b from-secondary to-background">
