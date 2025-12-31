@@ -231,7 +231,8 @@ const AllUsersAdmin = () => {
       const fullName = u.profile 
         ? `${u.profile.first_name} ${u.profile.last_name}`.toLowerCase()
         : "usuário";
-      return fullName.includes(query);
+      const email = u.email?.toLowerCase() || "";
+      return fullName.includes(query) || email.includes(query);
     });
   };
 
@@ -404,7 +405,7 @@ const AllUsersAdmin = () => {
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
-              placeholder="Buscar usuário por nome..."
+              placeholder="Buscar por nome ou email..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-9"
