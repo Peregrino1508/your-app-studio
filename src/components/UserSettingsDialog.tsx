@@ -14,11 +14,11 @@ import {
 } from "@/components/ui/dialog";
 import { toast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { Client } from "@/hooks/useClients";
 
-interface ClientSettingsDialogProps {
-  client: Client;
+interface UserSettingsDialogProps {
+  userId: string;
   userEmail: string;
+  userName?: string;
 }
 
 interface ProfileData {
@@ -31,7 +31,7 @@ interface ProfileData {
   state: string;
 }
 
-const ClientSettingsDialog = ({ client, userEmail }: ClientSettingsDialogProps) => {
+const UserSettingsDialog = ({ userId, userEmail, userName }: UserSettingsDialogProps) => {
   const [open, setOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -46,7 +46,6 @@ const ClientSettingsDialog = ({ client, userEmail }: ClientSettingsDialogProps) 
     neighborhood: "",
     state: "",
   });
-  const [clientName, setClientName] = useState(client.name);
   
   // Password state
   const [currentPassword, setCurrentPassword] = useState("");
@@ -60,9 +59,8 @@ const ClientSettingsDialog = ({ client, userEmail }: ClientSettingsDialogProps) 
   useEffect(() => {
     if (open) {
       fetchProfile();
-      setClientName(client.name);
     }
-  }, [open, client]);
+  }, [open, userId]);
 
   const fetchProfile = async () => {
     setIsLoading(true);
@@ -70,7 +68,7 @@ const ClientSettingsDialog = ({ client, userEmail }: ClientSettingsDialogProps) 
       const { data, error } = await supabase
         .from("profiles")
         .select("*")
-        .eq("user_id", client.user_id)
+        .eq("user_id", userId)
         .maybeSingle();
 
       if (error) throw error;
@@ -85,6 +83,18 @@ const ClientSettingsDialog = ({ client, userEmail }: ClientSettingsDialogProps) 
           neighborhood: data.neighborhood || "",
           state: data.state || "",
         });
+      } else {
+        // Initialize with default values from email or userName
+        const defaultName = userName || userEmail.split("@")[0];
+        setProfile({
+          first_name: defaultName.split(" ")[0] || "",
+          last_name: defaultName.split(" ").slice(1).join(" ") || "",
+          phone: "",
+          address: "",
+          cep: "",
+          neighborhood: "",
+          state: "",
+        });
       }
     } catch (error) {
       console.error("Error fetching profile:", error);
@@ -94,21 +104,22 @@ const ClientSettingsDialog = ({ client, userEmail }: ClientSettingsDialogProps) 
   };
 
   const handleSaveProfile = async () => {
+    if (!profile.first_name || !profile.last_name) {
+      toast({
+        title: "Campos obrigatórios",
+        description: "Nome e sobrenome são obrigatórios.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     setIsSaving(true);
     try {
-      // Update client name
-      const { error: clientError } = await supabase
-        .from("clients")
-        .update({ name: clientName })
-        .eq("id", client.id);
-
-      if (clientError) throw clientError;
-
       // Check if profile exists
       const { data: existingProfile } = await supabase
         .from("profiles")
         .select("id")
-        .eq("user_id", client.user_id)
+        .eq("user_id", userId)
         .maybeSingle();
 
       if (existingProfile) {
@@ -124,7 +135,7 @@ const ClientSettingsDialog = ({ client, userEmail }: ClientSettingsDialogProps) 
             neighborhood: profile.neighborhood,
             state: profile.state,
           })
-          .eq("user_id", client.user_id);
+          .eq("user_id", userId);
 
         if (profileError) throw profileError;
       } else {
@@ -132,9 +143,9 @@ const ClientSettingsDialog = ({ client, userEmail }: ClientSettingsDialogProps) 
         const { error: profileError } = await supabase
           .from("profiles")
           .insert({
-            user_id: client.user_id,
-            first_name: profile.first_name || client.name.split(" ")[0] || "Cliente",
-            last_name: profile.last_name || client.name.split(" ").slice(1).join(" ") || "",
+            user_id: userId,
+            first_name: profile.first_name,
+            last_name: profile.last_name,
             phone: profile.phone,
             address: profile.address,
             cep: profile.cep,
@@ -281,19 +292,9 @@ const ClientSettingsDialog = ({ client, userEmail }: ClientSettingsDialogProps) 
                   <Input value={userEmail} disabled className="bg-muted" />
                 </div>
 
-                {/* Name */}
-                <div className="space-y-2">
-                  <Label>Nome Completo</Label>
-                  <Input
-                    value={clientName}
-                    onChange={(e) => setClientName(e.target.value)}
-                    placeholder="Seu nome"
-                  />
-                </div>
-
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-2">
-                    <Label>Nome</Label>
+                    <Label>Nome *</Label>
                     <Input
                       value={profile.first_name}
                       onChange={(e) => setProfile(prev => ({ ...prev, first_name: e.target.value }))}
@@ -301,7 +302,7 @@ const ClientSettingsDialog = ({ client, userEmail }: ClientSettingsDialogProps) 
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Sobrenome</Label>
+                    <Label>Sobrenome *</Label>
                     <Input
                       value={profile.last_name}
                       onChange={(e) => setProfile(prev => ({ ...prev, last_name: e.target.value }))}
@@ -496,4 +497,4 @@ const ClientSettingsDialog = ({ client, userEmail }: ClientSettingsDialogProps) 
   );
 };
 
-export default ClientSettingsDialog;
+export default UserSettingsDialog;
