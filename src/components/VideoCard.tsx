@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom";
 import { Video } from "@/types/video";
 import { MoreVertical } from "lucide-react";
 
@@ -7,6 +8,15 @@ interface VideoCardProps {
 }
 
 const VideoCard = ({ video, onClick }: VideoCardProps) => {
+  const navigate = useNavigate();
+
+  const handleChannelClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (video.channelId) {
+      navigate(`/channel/${video.channelId}`);
+    }
+  };
+
   return (
     <article 
       className="video-card animate-fade-in"
@@ -30,13 +40,17 @@ const VideoCard = ({ video, onClick }: VideoCardProps) => {
         <img
           src={video.channelAvatar}
           alt={video.channelName}
-          className="w-9 h-9 rounded-full object-cover flex-shrink-0"
+          className={`w-9 h-9 rounded-full object-cover flex-shrink-0 ${video.channelId ? 'cursor-pointer hover:opacity-80 transition-opacity' : ''}`}
+          onClick={handleChannelClick}
         />
         <div className="flex-1 min-w-0">
           <h3 className="text-sm font-medium text-foreground line-clamp-2 leading-snug mb-1">
             {video.title}
           </h3>
-          <p className="text-xs text-muted-foreground">
+          <p 
+            className={`text-xs text-muted-foreground ${video.channelId ? 'cursor-pointer hover:text-foreground transition-colors' : ''}`}
+            onClick={handleChannelClick}
+          >
             {video.channelName}
           </p>
           <p className="text-xs text-muted-foreground">

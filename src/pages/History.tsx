@@ -173,7 +173,15 @@ const History = () => {
                     <h3 className="font-medium text-sm line-clamp-2 mb-1">
                       {item.video.title}
                     </h3>
-                    <p className="text-xs text-muted-foreground">
+                    <p 
+                      className={`text-xs text-muted-foreground ${item.video.channelId ? 'cursor-pointer hover:text-foreground transition-colors' : ''}`}
+                      onClick={(e) => {
+                        if (item.video?.channelId) {
+                          e.stopPropagation();
+                          navigate(`/channel/${item.video.channelId}`);
+                        }
+                      }}
+                    >
                       {item.video.channelName}
                     </p>
                     <p className="text-xs text-muted-foreground mt-1">

@@ -456,7 +456,10 @@ const ClientDetails = () => {
                         : "border-border hover:bg-accent/50"
                     }`}
                   >
-                    <div className="flex items-center gap-3">
+                    <div 
+                      className="flex items-center gap-3 cursor-pointer hover:opacity-80 transition-opacity"
+                      onClick={() => navigate(`/channel/${channel.id}`)}
+                    >
                       {channel.avatar_url ? (
                         <img 
                           src={channel.avatar_url} 
