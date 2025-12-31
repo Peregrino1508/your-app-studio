@@ -7,7 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import PlatformSettings from "@/components/PlatformSettings";
 import UserRegistrationAdmin from "@/components/UserRegistrationAdmin";
 import AllUsersAdmin from "@/components/AllUsersAdmin";
-import ClientSettingsDialog from "@/components/ClientSettingsDialog";
+import UserSettingsDialog from "@/components/UserSettingsDialog";
 
 interface AppSidebarProps {
   isOpen: boolean;
@@ -173,8 +173,12 @@ const AppSidebar = ({ isOpen, onClose, showManager, onToggleManager, onGoHome }:
                     {user.email}
                   </p>
                 </div>
-                {currentClient && (
-                  <ClientSettingsDialog client={currentClient} userEmail={currentClient.email} />
+                {user && (
+                  <UserSettingsDialog 
+                    userId={user.id} 
+                    userEmail={user.email || ""} 
+                    userName={currentClient?.name}
+                  />
                 )}
               </div>
               <button
