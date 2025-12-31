@@ -50,6 +50,14 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [editingVideo, setEditingVideo] = useState<Video | null>(null);
   
+  // Edit states
+  const [editingChannel, setEditingChannel] = useState<Channel | null>(null);
+  const [editingSeries, setEditingSeries] = useState<Series | null>(null);
+  const [editingSeason, setEditingSeason] = useState<Season | null>(null);
+  const [isEditChannelOpen, setIsEditChannelOpen] = useState(false);
+  const [isEditSeriesOpen, setIsEditSeriesOpen] = useState(false);
+  const [isEditSeasonOpen, setIsEditSeasonOpen] = useState(false);
+  
   const [formData, setFormData] = useState({
     title: "",
     driveUrl: "",
@@ -427,6 +435,130 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
     }
   };
 
+  // Edit handlers
+  const handleEditChannel = (channel: Channel) => {
+    setEditingChannel(channel);
+    setNewChannelName(channel.name);
+    setNewChannelAvatar(channel.avatar_url || "");
+    setNewChannelVisibility(channel.visibility as "public" | "private" | "both");
+    setNewChannelClientId(channel.client_id || "");
+    setIsEditChannelOpen(true);
+  };
+
+  const handleUpdateChannel = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingChannel || !newChannelName.trim()) return;
+
+    setIsSubmitting(true);
+    const result = await updateChannel(editingChannel.id, {
+      name: newChannelName.trim(),
+      avatar_url: newChannelAvatar.trim() || undefined,
+      visibility: newChannelVisibility,
+      client_id: newChannelClientId || null,
+    });
+
+    if (result.success) {
+      toast({ title: "Canal atualizado!" });
+      setIsEditChannelOpen(false);
+      setEditingChannel(null);
+      setNewChannelName("");
+      setNewChannelAvatar("");
+      setNewChannelVisibility("public");
+      setNewChannelClientId("");
+    } else {
+      toast({
+        title: "Erro ao atualizar canal",
+        description: result.error,
+        variant: "destructive",
+      });
+    }
+    setIsSubmitting(false);
+  };
+
+  const handleEditSeries = (series: Series) => {
+    setEditingSeries(series);
+    setNewSeriesName(series.name);
+    setNewSeriesChannelId(series.channel_id);
+    setNewSeriesThumbnail(series.thumbnail_url || "");
+    setIsEditSeriesOpen(true);
+  };
+
+  const handleUpdateSeries = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingSeries || !newSeriesName.trim() || !newSeriesChannelId) return;
+
+    setIsSubmitting(true);
+    try {
+      const { error } = await (await import("@/integrations/supabase/client")).supabase
+        .from("series")
+        .update({
+          name: newSeriesName.trim(),
+          channel_id: newSeriesChannelId,
+          thumbnail_url: newSeriesThumbnail.trim() || null,
+        })
+        .eq("id", editingSeries.id);
+
+      if (error) throw error;
+
+      toast({ title: "Série atualizada!" });
+      setIsEditSeriesOpen(false);
+      setEditingSeries(null);
+      setNewSeriesName("");
+      setNewSeriesChannelId("");
+      setNewSeriesThumbnail("");
+      refetchAllSeries();
+    } catch (error: any) {
+      toast({
+        title: "Erro ao atualizar série",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
+    setIsSubmitting(false);
+  };
+
+  const handleEditSeason = (season: Season) => {
+    setEditingSeason(season);
+    setNewSeasonSeriesId(season.series_id);
+    setNewSeasonNumber(season.season_number.toString());
+    setNewSeasonName(season.name || "");
+    setIsEditSeasonOpen(true);
+  };
+
+  const handleUpdateSeason = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingSeason || !newSeasonSeriesId || !newSeasonNumber) return;
+
+    setIsSubmitting(true);
+    try {
+      const { error } = await (await import("@/integrations/supabase/client")).supabase
+        .from("seasons")
+        .update({
+          series_id: newSeasonSeriesId,
+          season_number: parseInt(newSeasonNumber),
+          name: newSeasonName.trim() || null,
+        })
+        .eq("id", editingSeason.id);
+
+      if (error) throw error;
+
+      toast({ title: "Temporada atualizada!" });
+      setIsEditSeasonOpen(false);
+      setEditingSeason(null);
+      setNewSeasonSeriesId("");
+      setNewSeasonNumber("");
+      setNewSeasonName("");
+      refetchAllSeries();
+    } catch (error: any) {
+      toast({
+        title: "Erro ao atualizar temporada",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
+    setIsSubmitting(false);
+  };
+
   const getSeriesName = (seriesId: string) => {
     return allSeries.find(s => s.id === seriesId)?.name || "Série";
   };
@@ -726,6 +858,15 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
                         variant="ghost" 
                         size="icon" 
                         className="h-5 w-5" 
+                        onClick={(e) => { e.stopPropagation(); handleEditChannel(channel!); }}
+                        title="Editar canal"
+                      >
+                        <Edit2 className="w-3 h-3 text-muted-foreground" />
+                      </Button>
+                      <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        className="h-5 w-5" 
                         onClick={(e) => { e.stopPropagation(); handleToggleChannelVisibility(channel!); }}
                         title="Alternar visibilidade (Pública → Privada → Ambas)"
                       >
@@ -896,7 +1037,10 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
                       <span className="text-xs text-muted-foreground">
                         ({channels.find(c => c.id === series!.channel_id)?.name})
                       </span>
-                      <Button variant="ghost" size="icon" className="h-5 w-5" onClick={(e) => { e.stopPropagation(); handleDeleteSeries(series!.id); }}>
+                      <Button variant="ghost" size="icon" className="h-5 w-5" onClick={(e) => { e.stopPropagation(); handleEditSeries(series!); }} title="Editar série">
+                        <Edit2 className="w-3 h-3 text-muted-foreground" />
+                      </Button>
+                      <Button variant="ghost" size="icon" className="h-5 w-5" onClick={(e) => { e.stopPropagation(); handleDeleteSeries(series!.id); }} title="Remover série">
                         <Trash2 className="w-3 h-3 text-destructive" />
                       </Button>
                     </div>
@@ -1063,6 +1207,9 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
                         {getSeriesName(season!.series_id)} - T{season!.season_number}
                         {season!.name && ` (${season!.name})`}
                       </span>
+                      <Button variant="ghost" size="icon" className="h-5 w-5" onClick={(e) => { e.stopPropagation(); handleEditSeason(season!); }} title="Editar temporada">
+                        <Edit2 className="w-3 h-3 text-muted-foreground" />
+                      </Button>
                     </div>
                   ))}
               </div>
@@ -1360,6 +1507,188 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
           Nenhum capítulo selecionado. Use a busca acima para selecionar vídeos.
         </p>
       )}
+
+      {/* Edit Channel Dialog */}
+      <Dialog open={isEditChannelOpen} onOpenChange={(open) => { setIsEditChannelOpen(open); if (!open) { setEditingChannel(null); setNewChannelName(""); setNewChannelAvatar(""); setNewChannelVisibility("public"); setNewChannelClientId(""); } }}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Editar Canal</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleUpdateChannel} className="space-y-4">
+            <div>
+              <Label htmlFor="editChannelName">Nome do Canal *</Label>
+              <Input
+                id="editChannelName"
+                value={newChannelName}
+                onChange={(e) => setNewChannelName(e.target.value)}
+                placeholder="Ex: Novelas, Filmes, Séries..."
+                required
+                disabled={isSubmitting}
+              />
+            </div>
+            <div>
+              <Label>Imagem do Canal</Label>
+              <Input
+                value={newChannelAvatar}
+                onChange={(e) => setNewChannelAvatar(e.target.value)}
+                placeholder="URL da imagem"
+                disabled={isSubmitting}
+              />
+            </div>
+            <div>
+              <Label>Visibilidade</Label>
+              <RadioGroup
+                value={newChannelVisibility}
+                onValueChange={(v) => setNewChannelVisibility(v as "public" | "private" | "both")}
+                className="flex gap-4 mt-2"
+              >
+                <div className="flex items-center gap-2">
+                  <RadioGroupItem value="public" id="edit-public" />
+                  <Label htmlFor="edit-public" className="flex items-center gap-1">
+                    <Globe className="w-3 h-3" /> Pública
+                  </Label>
+                </div>
+                <div className="flex items-center gap-2">
+                  <RadioGroupItem value="private" id="edit-private" />
+                  <Label htmlFor="edit-private" className="flex items-center gap-1">
+                    <Lock className="w-3 h-3" /> Privada
+                  </Label>
+                </div>
+                <div className="flex items-center gap-2">
+                  <RadioGroupItem value="both" id="edit-both" />
+                  <Label htmlFor="edit-both">Ambas</Label>
+                </div>
+              </RadioGroup>
+            </div>
+            {clients.length > 0 && (
+              <div>
+                <Label>Vincular a Cliente</Label>
+                <Select value={newChannelClientId} onValueChange={setNewChannelClientId}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Nenhum cliente" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="">Nenhum</SelectItem>
+                    {clients.map((client) => (
+                      <SelectItem key={client.id} value={client.id}>
+                        {client.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+            <Button type="submit" className="w-full" disabled={isSubmitting}>
+              {isSubmitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+              Salvar Alterações
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Series Dialog */}
+      <Dialog open={isEditSeriesOpen} onOpenChange={(open) => { setIsEditSeriesOpen(open); if (!open) { setEditingSeries(null); setNewSeriesName(""); setNewSeriesChannelId(""); setNewSeriesThumbnail(""); } }}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Editar Novela/Série</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleUpdateSeries} className="space-y-4">
+            <div>
+              <Label>Canal *</Label>
+              <Select value={newSeriesChannelId} onValueChange={setNewSeriesChannelId}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Selecione um canal" />
+                </SelectTrigger>
+                <SelectContent>
+                  {channels.map((channel) => (
+                    <SelectItem key={channel.id} value={channel.id}>
+                      {channel.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="editSeriesName">Nome da Novela/Série *</Label>
+              <Input
+                id="editSeriesName"
+                value={newSeriesName}
+                onChange={(e) => setNewSeriesName(e.target.value)}
+                placeholder="Ex: Maria do Bairro, A Usurpadora..."
+                required
+                disabled={isSubmitting}
+              />
+            </div>
+            <div>
+              <Label htmlFor="editSeriesThumbnail">URL da Capa</Label>
+              <Input
+                id="editSeriesThumbnail"
+                value={newSeriesThumbnail}
+                onChange={(e) => setNewSeriesThumbnail(e.target.value)}
+                placeholder="URL da imagem de capa"
+                disabled={isSubmitting}
+              />
+            </div>
+            <Button type="submit" className="w-full" disabled={isSubmitting || !newSeriesChannelId}>
+              {isSubmitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+              Salvar Alterações
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Season Dialog */}
+      <Dialog open={isEditSeasonOpen} onOpenChange={(open) => { setIsEditSeasonOpen(open); if (!open) { setEditingSeason(null); setNewSeasonSeriesId(""); setNewSeasonNumber(""); setNewSeasonName(""); } }}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Editar Temporada</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleUpdateSeason} className="space-y-4">
+            <div>
+              <Label>Série *</Label>
+              <Select value={newSeasonSeriesId} onValueChange={setNewSeasonSeriesId}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Selecione uma série" />
+                </SelectTrigger>
+                <SelectContent>
+                  {allSeries.map((series) => (
+                    <SelectItem key={series.id} value={series.id}>
+                      {series.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="editSeasonNumber">Número da Temporada *</Label>
+              <Input
+                id="editSeasonNumber"
+                type="number"
+                min="1"
+                value={newSeasonNumber}
+                onChange={(e) => setNewSeasonNumber(e.target.value)}
+                placeholder="Ex: 1, 2, 3..."
+                required
+                disabled={isSubmitting}
+              />
+            </div>
+            <div>
+              <Label htmlFor="editSeasonName">Nome da Temporada (opcional)</Label>
+              <Input
+                id="editSeasonName"
+                value={newSeasonName}
+                onChange={(e) => setNewSeasonName(e.target.value)}
+                placeholder="Ex: Primeira Fase, Início..."
+                disabled={isSubmitting}
+              />
+            </div>
+            <Button type="submit" className="w-full" disabled={isSubmitting || !newSeasonSeriesId || !newSeasonNumber}>
+              {isSubmitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+              Salvar Alterações
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
