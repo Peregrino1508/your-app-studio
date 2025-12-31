@@ -13,6 +13,7 @@ import { useVideosDB } from "@/hooks/useVideosDB";
 import { useAuth } from "@/hooks/useAuth";
 import { useChannels } from "@/hooks/useChannels";
 import { useUserSubscriptions } from "@/hooks/useUserSubscriptions";
+import { useMostWatchedChannels } from "@/hooks/useMostWatchedChannels";
 import { useAllSeries } from "@/hooks/useSeries";
 import { useCurrentClient } from "@/hooks/useClients";
 import { useCurrentUserAccess } from "@/hooks/useCurrentUserAccess";
@@ -54,12 +55,14 @@ const Index = () => {
   const { user, isAdmin, isApproved, isLoading: isAuthLoading } = useAuth();
   const { channels } = useChannels();
   const { subscribedChannelIds } = useUserSubscriptions(user?.id);
+  const { topChannelIds } = useMostWatchedChannels(user?.id, subscribedChannelIds);
   const { allSeries, allSeasons } = useAllSeries();
   const { currentClient, isLoading: isLoadingClient } = useCurrentClient();
   const { accessMode: userAccessMode, assignedChannelIds: userAssignedChannelIds, isLoading: isLoadingUserAccess } = useCurrentUserAccess();
 
-  // Derive subscribed channels
-  const subscribedChannels = channels.filter(c => subscribedChannelIds.includes(c.id));
+  // Derive top 5 most watched subscribed channels
+  const topSubscribedChannels = channels.filter(c => topChannelIds.includes(c.id))
+    .sort((a, b) => topChannelIds.indexOf(a.id) - topChannelIds.indexOf(b.id));
 
   // Get series for selected channel
   const channelSeries = selectedChannelFilter 
@@ -496,15 +499,15 @@ const Index = () => {
         </div>
       </div>
 
-      {/* Subscribed Channels Navigation */}
-      {user && subscribedChannels.length > 0 && !selectedChannelFilter && (
+      {/* Subscribed Channels Navigation - Top 5 most watched */}
+      {user && topSubscribedChannels.length > 0 && !selectedChannelFilter && (
         <div className="px-4 py-3 border-b border-border">
           <div className="flex items-center gap-2 mb-2">
             <Tv className="w-4 h-4 text-muted-foreground" />
             <span className="text-sm font-medium text-foreground">Suas Inscrições</span>
           </div>
           <div className="flex gap-2 overflow-x-auto hide-scrollbar">
-            {subscribedChannels.map((channel) => (
+            {topSubscribedChannels.map((channel) => (
               <button
                 key={channel.id}
                 onClick={() => navigate(`/channel/${channel.id}`)}
