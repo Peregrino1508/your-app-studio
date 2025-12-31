@@ -120,12 +120,12 @@ const ChannelPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-secondary/30">
       {/* Header with Sidebar */}
       <Header onGoHome={() => navigate("/")} />
       
       {/* Back Button + Channel Title */}
-      <div className="sticky top-14 z-30 bg-background border-b border-border">
+      <div className="sticky top-14 z-30 bg-secondary/50 backdrop-blur-sm border-b border-border">
         <div className="flex items-center gap-3 px-4 py-3">
           <button
             onClick={() => navigate(-1)}
@@ -138,7 +138,7 @@ const ChannelPage = () => {
       </div>
 
       {/* Channel Banner/Info */}
-      <div className="bg-gradient-to-b from-secondary to-background">
+      <div className="bg-gradient-to-b from-secondary/80 to-secondary/30">
         <div className="px-4 py-6">
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4">
             {/* Channel Avatar */}
@@ -190,7 +190,7 @@ const ChannelPage = () => {
       </div>
 
       {/* Tabs */}
-      <div className="border-b border-border">
+      <div className="border-b border-border bg-secondary/20">
         <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as "inicio" | "videos")} className="w-full">
           <TabsList className="w-full justify-start rounded-none bg-transparent border-none h-auto p-0 px-4">
             <TabsTrigger 
