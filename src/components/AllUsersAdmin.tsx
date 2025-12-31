@@ -685,11 +685,17 @@ const AllUsersAdmin = () => {
             {/* User Channels Section */}
             <div className="space-y-3">
               <h4 className="font-medium text-sm">Canais Atribuídos</h4>
-              <p className="text-xs text-muted-foreground">
-                Atribua canais específicos para que somente este usuário possa vê-los na área privada.
-              </p>
               
-              {userChannelsLoading ? (
+              {localAccessMode === 'public_only' ? (
+                <div className="border border-muted rounded-lg p-3 bg-muted/20">
+                  <p className="text-xs text-muted-foreground italic">
+                    Canais específicos só podem ser atribuídos para usuários com acesso à área privada.
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Altere o modo de acesso para "Somente Área Privada" ou "Ambas as Áreas" para habilitar esta opção.
+                  </p>
+                </div>
+              ) : userChannelsLoading ? (
                 <div className="flex items-center justify-center py-4">
                   <Loader2 className="w-5 h-5 animate-spin" />
                 </div>
