@@ -6,7 +6,7 @@ import CategoryChips from "@/components/CategoryChips";
 import VideoCard from "@/components/VideoCard";
 import VideoPlayer from "@/components/VideoPlayer";
 import VideoManagerAdmin from "@/components/VideoManagerAdmin";
-
+import ClientSettingsDialog from "@/components/ClientSettingsDialog";
 
 import { categories } from "@/data/mockVideos";
 import { useVideosDB } from "@/hooks/useVideosDB";
@@ -363,6 +363,7 @@ const Index = () => {
               {currentClient.access_mode === 'public_only' && (
                 <span className="text-xs text-muted-foreground">(Área Pública)</span>
               )}
+              <ClientSettingsDialog client={currentClient} userEmail={currentClient.email} />
             </div>
             {canToggleViews && (
               <div className="flex gap-2">

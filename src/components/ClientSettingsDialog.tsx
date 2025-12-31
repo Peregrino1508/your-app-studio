@@ -1,0 +1,499 @@
+import { useState, useEffect } from "react";
+import { Settings, User, Lock, Eye, EyeOff, Loader2, Check, X, Mail, Phone, MapPin, Building } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { toast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
+import { Client } from "@/hooks/useClients";
+
+interface ClientSettingsDialogProps {
+  client: Client;
+  userEmail: string;
+}
+
+interface ProfileData {
+  first_name: string;
+  last_name: string;
+  phone: string;
+  address: string;
+  cep: string;
+  neighborhood: string;
+  state: string;
+}
+
+const ClientSettingsDialog = ({ client, userEmail }: ClientSettingsDialogProps) => {
+  const [open, setOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  
+  // Profile state
+  const [profile, setProfile] = useState<ProfileData>({
+    first_name: "",
+    last_name: "",
+    phone: "",
+    address: "",
+    cep: "",
+    neighborhood: "",
+    state: "",
+  });
+  const [clientName, setClientName] = useState(client.name);
+  
+  // Password state
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
+
+  useEffect(() => {
+    if (open) {
+      fetchProfile();
+      setClientName(client.name);
+    }
+  }, [open, client]);
+
+  const fetchProfile = async () => {
+    setIsLoading(true);
+    try {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("user_id", client.user_id)
+        .maybeSingle();
+
+      if (error) throw error;
+
+      if (data) {
+        setProfile({
+          first_name: data.first_name || "",
+          last_name: data.last_name || "",
+          phone: data.phone || "",
+          address: data.address || "",
+          cep: data.cep || "",
+          neighborhood: data.neighborhood || "",
+          state: data.state || "",
+        });
+      }
+    } catch (error) {
+      console.error("Error fetching profile:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleSaveProfile = async () => {
+    setIsSaving(true);
+    try {
+      // Update client name
+      const { error: clientError } = await supabase
+        .from("clients")
+        .update({ name: clientName })
+        .eq("id", client.id);
+
+      if (clientError) throw clientError;
+
+      // Check if profile exists
+      const { data: existingProfile } = await supabase
+        .from("profiles")
+        .select("id")
+        .eq("user_id", client.user_id)
+        .maybeSingle();
+
+      if (existingProfile) {
+        // Update existing profile
+        const { error: profileError } = await supabase
+          .from("profiles")
+          .update({
+            first_name: profile.first_name,
+            last_name: profile.last_name,
+            phone: profile.phone,
+            address: profile.address,
+            cep: profile.cep,
+            neighborhood: profile.neighborhood,
+            state: profile.state,
+          })
+          .eq("user_id", client.user_id);
+
+        if (profileError) throw profileError;
+      } else {
+        // Create new profile
+        const { error: profileError } = await supabase
+          .from("profiles")
+          .insert({
+            user_id: client.user_id,
+            first_name: profile.first_name || client.name.split(" ")[0] || "Cliente",
+            last_name: profile.last_name || client.name.split(" ").slice(1).join(" ") || "",
+            phone: profile.phone,
+            address: profile.address,
+            cep: profile.cep,
+            neighborhood: profile.neighborhood,
+            state: profile.state,
+          });
+
+        if (profileError) throw profileError;
+      }
+
+      toast({
+        title: "Perfil atualizado!",
+        description: "Suas informações foram salvas com sucesso.",
+      });
+    } catch (error: any) {
+      console.error("Error saving profile:", error);
+      toast({
+        title: "Erro ao salvar",
+        description: error.message,
+        variant: "destructive",
+      });
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleChangePassword = async () => {
+    // Validate inputs
+    if (!currentPassword) {
+      toast({
+        title: "Senha atual obrigatória",
+        description: "Por favor, digite sua senha atual para confirmar sua identidade.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (newPassword.length < 6) {
+      toast({
+        title: "Senha muito curta",
+        description: "A nova senha deve ter pelo menos 6 caracteres.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      toast({
+        title: "Senhas não conferem",
+        description: "A nova senha e a confirmação devem ser iguais.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsChangingPassword(true);
+    try {
+      // First, verify current password by trying to sign in
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email: userEmail,
+        password: currentPassword,
+      });
+
+      if (signInError) {
+        toast({
+          title: "Senha atual incorreta",
+          description: "A senha atual informada está incorreta. Por favor, verifique e tente novamente.",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      // Now update the password
+      const { error: updateError } = await supabase.auth.updateUser({
+        password: newPassword,
+      });
+
+      if (updateError) throw updateError;
+
+      toast({
+        title: "Senha alterada com sucesso!",
+        description: "Sua senha foi atualizada. Use a nova senha no próximo login.",
+      });
+
+      // Clear password fields
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+    } catch (error: any) {
+      console.error("Error changing password:", error);
+      toast({
+        title: "Erro ao alterar senha",
+        description: error.message,
+        variant: "destructive",
+      });
+    } finally {
+      setIsChangingPassword(false);
+    }
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+          <Settings className="w-4 h-4" />
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-md max-h-[85vh] overflow-hidden flex flex-col">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Settings className="w-5 h-5" />
+            Configurações da Conta
+          </DialogTitle>
+          <DialogDescription>
+            Gerencie suas informações pessoais e senha.
+          </DialogDescription>
+        </DialogHeader>
+
+        <Tabs defaultValue="profile" className="flex-1 overflow-hidden flex flex-col">
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="profile" className="flex items-center gap-2">
+              <User className="w-4 h-4" />
+              Perfil
+            </TabsTrigger>
+            <TabsTrigger value="password" className="flex items-center gap-2">
+              <Lock className="w-4 h-4" />
+              Senha
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="profile" className="flex-1 overflow-y-auto mt-4 pr-2">
+            {isLoading ? (
+              <div className="flex items-center justify-center py-8">
+                <Loader2 className="w-6 h-6 animate-spin" />
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {/* Email (read-only) */}
+                <div className="space-y-2">
+                  <Label className="flex items-center gap-2">
+                    <Mail className="w-4 h-4" />
+                    Email
+                  </Label>
+                  <Input value={userEmail} disabled className="bg-muted" />
+                </div>
+
+                {/* Name */}
+                <div className="space-y-2">
+                  <Label>Nome Completo</Label>
+                  <Input
+                    value={clientName}
+                    onChange={(e) => setClientName(e.target.value)}
+                    placeholder="Seu nome"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-2">
+                    <Label>Nome</Label>
+                    <Input
+                      value={profile.first_name}
+                      onChange={(e) => setProfile(prev => ({ ...prev, first_name: e.target.value }))}
+                      placeholder="Nome"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Sobrenome</Label>
+                    <Input
+                      value={profile.last_name}
+                      onChange={(e) => setProfile(prev => ({ ...prev, last_name: e.target.value }))}
+                      placeholder="Sobrenome"
+                    />
+                  </div>
+                </div>
+
+                {/* Phone */}
+                <div className="space-y-2">
+                  <Label className="flex items-center gap-2">
+                    <Phone className="w-4 h-4" />
+                    Telefone
+                  </Label>
+                  <Input
+                    value={profile.phone}
+                    onChange={(e) => setProfile(prev => ({ ...prev, phone: e.target.value }))}
+                    placeholder="(00) 00000-0000"
+                  />
+                </div>
+
+                {/* Address */}
+                <div className="space-y-2">
+                  <Label className="flex items-center gap-2">
+                    <MapPin className="w-4 h-4" />
+                    Endereço
+                  </Label>
+                  <Input
+                    value={profile.address}
+                    onChange={(e) => setProfile(prev => ({ ...prev, address: e.target.value }))}
+                    placeholder="Rua, número, complemento"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-2">
+                    <Label>CEP</Label>
+                    <Input
+                      value={profile.cep}
+                      onChange={(e) => setProfile(prev => ({ ...prev, cep: e.target.value }))}
+                      placeholder="00000-000"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Bairro</Label>
+                    <Input
+                      value={profile.neighborhood}
+                      onChange={(e) => setProfile(prev => ({ ...prev, neighborhood: e.target.value }))}
+                      placeholder="Bairro"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="flex items-center gap-2">
+                    <Building className="w-4 h-4" />
+                    Estado
+                  </Label>
+                  <Input
+                    value={profile.state}
+                    onChange={(e) => setProfile(prev => ({ ...prev, state: e.target.value }))}
+                    placeholder="Estado"
+                  />
+                </div>
+
+                <Button
+                  onClick={handleSaveProfile}
+                  className="w-full"
+                  disabled={isSaving}
+                >
+                  {isSaving ? (
+                    <>
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      Salvando...
+                    </>
+                  ) : (
+                    <>
+                      <Check className="w-4 h-4 mr-2" />
+                      Salvar Alterações
+                    </>
+                  )}
+                </Button>
+              </div>
+            )}
+          </TabsContent>
+
+          <TabsContent value="password" className="flex-1 overflow-y-auto mt-4 pr-2">
+            <div className="space-y-4">
+              <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg">
+                <p className="text-sm text-amber-600 dark:text-amber-400">
+                  Para sua segurança, confirme sua senha atual antes de definir uma nova.
+                </p>
+              </div>
+
+              {/* Current Password */}
+              <div className="space-y-2">
+                <Label>Senha Atual</Label>
+                <div className="relative">
+                  <Input
+                    type={showCurrentPassword ? "text" : "password"}
+                    value={currentPassword}
+                    onChange={(e) => setCurrentPassword(e.target.value)}
+                    placeholder="Digite sua senha atual"
+                    className="pr-10"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowCurrentPassword(!showCurrentPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  >
+                    {showCurrentPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+
+              {/* New Password */}
+              <div className="space-y-2">
+                <Label>Nova Senha</Label>
+                <div className="relative">
+                  <Input
+                    type={showNewPassword ? "text" : "password"}
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    placeholder="Digite a nova senha (mín. 6 caracteres)"
+                    className="pr-10"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowNewPassword(!showNewPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  >
+                    {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+
+              {/* Confirm Password */}
+              <div className="space-y-2">
+                <Label>Confirmar Nova Senha</Label>
+                <div className="relative">
+                  <Input
+                    type={showConfirmPassword ? "text" : "password"}
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    placeholder="Confirme a nova senha"
+                    className="pr-10"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  >
+                    {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+                {confirmPassword && newPassword !== confirmPassword && (
+                  <p className="text-xs text-destructive flex items-center gap-1">
+                    <X className="w-3 h-3" />
+                    As senhas não conferem
+                  </p>
+                )}
+                {confirmPassword && newPassword === confirmPassword && newPassword.length >= 6 && (
+                  <p className="text-xs text-green-600 flex items-center gap-1">
+                    <Check className="w-3 h-3" />
+                    As senhas conferem
+                  </p>
+                )}
+              </div>
+
+              <Button
+                onClick={handleChangePassword}
+                className="w-full"
+                disabled={isChangingPassword || !currentPassword || newPassword.length < 6 || newPassword !== confirmPassword}
+              >
+                {isChangingPassword ? (
+                  <>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    Alterando Senha...
+                  </>
+                ) : (
+                  <>
+                    <Lock className="w-4 h-4 mr-2" />
+                    Alterar Senha
+                  </>
+                )}
+              </Button>
+            </div>
+          </TabsContent>
+        </Tabs>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+export default ClientSettingsDialog;
