@@ -1,17 +1,20 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Video } from "@/types/video";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Trash2, Edit2, Loader2, Tv, Film, Layers, Upload, ImageIcon, Tag, Globe, Lock, ArrowRightLeft, Search } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { Plus, Trash2, Edit2, Loader2, Tv, Film, Layers, Upload, ImageIcon, Tag, Globe, Lock, ArrowRightLeft, Search, ChevronsUpDown, Check } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useChannels, Channel } from "@/hooks/useChannels";
 import { useSeries, useSeasons, useAllSeries, Series, Season } from "@/hooks/useSeries";
 import { useClients } from "@/hooks/useClients";
 import { categories } from "@/data/mockVideos";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { cn } from "@/lib/utils";
 
 interface VideoManagerProps {
   videos: Video[];
@@ -71,6 +74,8 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
   const [newSeasonNumber, setNewSeasonNumber] = useState("");
   const [newSeasonName, setNewSeasonName] = useState("");
   const [videoSearchQuery, setVideoSearchQuery] = useState("");
+  const [channelComboOpen, setChannelComboOpen] = useState(false);
+  const [selectedChannelId, setSelectedChannelId] = useState<string>("");
 
   // Get filtered series and seasons based on selection
   const filteredSeries = formData.channelId 
@@ -584,47 +589,91 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
         
         {channels.length > 0 ? (
           <div className="space-y-3">
-            {/* Dropdown para selecionar e gerenciar canal */}
-            <Select
-              onValueChange={(channelId) => {
-                const channel = channels.find(c => c.id === channelId);
-                if (channel) {
-                  // Scroll to the channel or highlight it
-                  const element = document.getElementById(`channel-${channelId}`);
-                  element?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                  element?.classList.add('ring-2', 'ring-primary');
-                  setTimeout(() => element?.classList.remove('ring-2', 'ring-primary'), 2000);
-                }
-              }}
-            >
-              <SelectTrigger className="w-full bg-background">
-                <SelectValue placeholder={`Selecione um canal (${channels.length} disponíveis)`} />
-              </SelectTrigger>
-              <SelectContent className="bg-background border border-border z-50">
-                {channels.map((channel) => (
-                  <SelectItem key={channel.id} value={channel.id} className="cursor-pointer">
+            {/* Combobox com busca para selecionar canal */}
+            <Popover open={channelComboOpen} onOpenChange={setChannelComboOpen}>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  role="combobox"
+                  aria-expanded={channelComboOpen}
+                  className="w-full justify-between bg-background"
+                >
+                  {selectedChannelId ? (
                     <div className="flex items-center gap-2">
-                      {channel.avatar_url ? (
-                        <img src={channel.avatar_url} alt={channel.name} className="w-5 h-5 rounded-full object-cover" />
-                      ) : (
-                        <div className="w-5 h-5 rounded-full bg-muted flex items-center justify-center text-xs font-medium">
-                          {channel.name.charAt(0).toUpperCase()}
-                        </div>
-                      )}
-                      <span>{channel.name}</span>
-                      {channel.visibility === 'private' && <Lock className="w-3 h-3 text-orange-500" />}
-                      {channel.visibility === 'public' && <Globe className="w-3 h-3 text-blue-500" />}
-                      {channel.visibility === 'both' && (
-                        <>
-                          <Globe className="w-3 h-3 text-blue-500" />
-                          <Lock className="w-3 h-3 text-orange-500 -ml-1" />
-                        </>
-                      )}
+                      {(() => {
+                        const channel = channels.find(c => c.id === selectedChannelId);
+                        if (!channel) return "Selecione um canal...";
+                        return (
+                          <>
+                            {channel.avatar_url ? (
+                              <img src={channel.avatar_url} alt={channel.name} className="w-5 h-5 rounded-full object-cover" />
+                            ) : (
+                              <div className="w-5 h-5 rounded-full bg-muted flex items-center justify-center text-xs font-medium">
+                                {channel.name.charAt(0).toUpperCase()}
+                              </div>
+                            )}
+                            <span>{channel.name}</span>
+                          </>
+                        );
+                      })()}
                     </div>
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+                  ) : (
+                    <span className="text-muted-foreground">Buscar canal... ({channels.length} disponíveis)</span>
+                  )}
+                  <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-full p-0 bg-background border border-border z-50" align="start">
+                <Command>
+                  <CommandInput placeholder="Digite para filtrar canais..." />
+                  <CommandList>
+                    <CommandEmpty>Nenhum canal encontrado.</CommandEmpty>
+                    <CommandGroup>
+                      {channels.map((channel) => (
+                        <CommandItem
+                          key={channel.id}
+                          value={channel.name}
+                          onSelect={() => {
+                            setSelectedChannelId(channel.id);
+                            setChannelComboOpen(false);
+                            // Scroll to the channel or highlight it
+                            const element = document.getElementById(`channel-${channel.id}`);
+                            element?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            element?.classList.add('ring-2', 'ring-primary');
+                            setTimeout(() => element?.classList.remove('ring-2', 'ring-primary'), 2000);
+                          }}
+                        >
+                          <div className="flex items-center gap-2 flex-1">
+                            {channel.avatar_url ? (
+                              <img src={channel.avatar_url} alt={channel.name} className="w-5 h-5 rounded-full object-cover" />
+                            ) : (
+                              <div className="w-5 h-5 rounded-full bg-muted flex items-center justify-center text-xs font-medium">
+                                {channel.name.charAt(0).toUpperCase()}
+                              </div>
+                            )}
+                            <span>{channel.name}</span>
+                            {channel.visibility === 'private' && <Lock className="w-3 h-3 text-orange-500" />}
+                            {channel.visibility === 'public' && <Globe className="w-3 h-3 text-blue-500" />}
+                            {channel.visibility === 'both' && (
+                              <>
+                                <Globe className="w-3 h-3 text-blue-500" />
+                                <Lock className="w-3 h-3 text-orange-500 -ml-1" />
+                              </>
+                            )}
+                          </div>
+                          <Check
+                            className={cn(
+                              "ml-auto h-4 w-4",
+                              selectedChannelId === channel.id ? "opacity-100" : "opacity-0"
+                            )}
+                          />
+                        </CommandItem>
+                      ))}
+                    </CommandGroup>
+                  </CommandList>
+                </Command>
+              </PopoverContent>
+            </Popover>
 
             {/* Lista compacta de canais com ações */}
             <div className="flex flex-wrap gap-2">
@@ -632,7 +681,10 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
                 <div 
                   id={`channel-${channel.id}`}
                   key={channel.id} 
-                  className="flex items-center gap-2 bg-secondary/50 px-3 py-1.5 rounded-full transition-all"
+                  className={cn(
+                    "flex items-center gap-2 bg-secondary/50 px-3 py-1.5 rounded-full transition-all",
+                    selectedChannelId === channel.id && "ring-2 ring-primary"
+                  )}
                 >
                   {channel.avatar_url && (
                     <img src={channel.avatar_url} alt={channel.name} className="w-5 h-5 rounded-full object-cover" />
