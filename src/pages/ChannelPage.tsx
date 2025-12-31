@@ -1,11 +1,11 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { ArrowLeft, Loader2, Tv, Play, User, Settings, LogOut } from "lucide-react";
+import { ArrowLeft, Loader2, Tv, Play } from "lucide-react";
 import Header from "@/components/Header";
 import VideoCard from "@/components/VideoCard";
 import VideoPlayer from "@/components/VideoPlayer";
-import UserSettingsDialog from "@/components/UserSettingsDialog";
+
 import { useAuth } from "@/hooks/useAuth";
 import { useChannels, Channel } from "@/hooks/useChannels";
 import { useVideosDB } from "@/hooks/useVideosDB";
@@ -19,7 +19,7 @@ const ChannelPage = () => {
   const navigate = useNavigate();
   const { channelId } = useParams<{ channelId: string }>();
   const [selectedVideo, setSelectedVideo] = useState<Video | null>(null);
-  const [activeTab, setActiveTab] = useState<"inicio" | "videos" | "voce">("inicio");
+  const [activeTab, setActiveTab] = useState<"inicio" | "videos">("inicio");
   const { user, isLoading: isLoadingAuth } = useAuth();
   const { channels, isLoading: isLoadingChannels } = useChannels();
   const { videos, isLoading: isLoadingVideos } = useVideosDB();
@@ -192,7 +192,7 @@ const ChannelPage = () => {
 
       {/* Tabs */}
       <div className="border-b border-border bg-secondary/20">
-        <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as "inicio" | "videos" | "voce")} className="w-full">
+        <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as "inicio" | "videos")} className="w-full">
           <TabsList className="w-full justify-start rounded-none bg-transparent border-none h-auto p-0 px-4">
             <TabsTrigger 
               value="inicio" 
@@ -206,14 +206,6 @@ const ChannelPage = () => {
             >
               Vídeos
             </TabsTrigger>
-            {user && (
-              <TabsTrigger 
-                value="voce" 
-                className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-transparent px-4 py-3 text-sm font-medium"
-              >
-                Você
-              </TabsTrigger>
-            )}
           </TabsList>
         </Tabs>
       </div>
@@ -266,53 +258,6 @@ const ChannelPage = () => {
           </div>
         )}
 
-        {activeTab === "voce" && user && (
-          <div className="space-y-6">
-            {/* User Settings Section */}
-            <div className="bg-card border border-border rounded-lg p-4">
-              <h3 className="font-semibold mb-4 flex items-center gap-2">
-                <Settings className="w-5 h-5 text-muted-foreground" />
-                Configurações
-              </h3>
-              
-              <div className="space-y-3">
-                {/* Profile Info */}
-                <div className="flex items-center gap-3 p-3 bg-secondary/30 rounded-lg">
-                  <div className="w-12 h-12 bg-primary rounded-full flex items-center justify-center">
-                    <span className="text-lg font-bold text-primary-foreground">
-                      {user.email?.charAt(0).toUpperCase() || "U"}
-                    </span>
-                  </div>
-                  <div className="flex-1">
-                    <p className="font-medium text-foreground">{user.email}</p>
-                    <p className="text-sm text-muted-foreground">Sua conta</p>
-                  </div>
-                  <UserSettingsDialog 
-                    userId={user.id} 
-                    userEmail={user.email || ""} 
-                  />
-                </div>
-
-                {/* Logout Button */}
-                <Button
-                  variant="outline"
-                  className="w-full justify-start gap-2"
-                  onClick={async () => {
-                    await supabase.auth.signOut();
-                    navigate("/");
-                    toast({
-                      title: "Desconectado",
-                      description: "Você saiu da sua conta.",
-                    });
-                  }}
-                >
-                  <LogOut className="w-4 h-4" />
-                  Sair da conta
-                </Button>
-              </div>
-            </div>
-          </div>
-        )}
       </main>
     </div>
   );
