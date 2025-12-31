@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { Video } from "@/types/video";
 import { ArrowLeft, ThumbsUp, ThumbsDown, Share2, MoreHorizontal, Bell, BellOff } from "lucide-react";
 import { useVideoInteractions } from "@/hooks/useVideoInteractions";
@@ -40,12 +41,19 @@ const formatSubscriberCount = (count: number): string => {
 };
 
 const VideoPlayer = ({ video, onBack }: VideoPlayerProps) => {
+  const navigate = useNavigate();
   const { user } = useAuth();
   const { stats, userReaction, handleReaction } = useVideoInteractions(video.id);
   const { isSubscribed, subscriberCount, toggleSubscription, isLoading: isSubLoading } = useChannelSubscription(
     video.channelId,
     user?.id
   );
+
+  const handleChannelClick = () => {
+    if (video.channelId) {
+      navigate(`/channel/${video.channelId}`);
+    }
+  };
 
   const handleShare = async () => {
     const shareUrl = window.location.href;
@@ -190,7 +198,10 @@ const VideoPlayer = ({ video, onBack }: VideoPlayerProps) => {
 
         {/* Channel Info */}
         <div className="flex items-center justify-between py-3 border-t border-b border-border">
-          <div className="flex items-center gap-3">
+          <div 
+            className={`flex items-center gap-3 ${video.channelId ? 'cursor-pointer hover:opacity-80 transition-opacity' : ''}`}
+            onClick={handleChannelClick}
+          >
             <img
               src={video.channelAvatar}
               alt={video.channelName}
