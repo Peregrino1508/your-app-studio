@@ -347,39 +347,31 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
   };
 
   const handleToggleVideoVisibility = async (video: Video) => {
-    // Toggle between public (client_id = null) and private (client_id = selectedClientId or first client)
-    const isCurrentlyPrivate = video.clientId !== null && video.clientId !== undefined;
+    // Find the channel for this video
+    const videoChannel = channels.find(c => c.id === video.channelId);
     
-    let newClientId: string | null | undefined;
-    
-    if (isCurrentlyPrivate) {
-      // Move to public
-      newClientId = null;
-    } else {
-      // Move to private - use selectedClientId if available, otherwise prompt to select
-      if (selectedClientId) {
-        newClientId = selectedClientId;
-      } else if (clients.length > 0) {
-        newClientId = clients[0].id;
-      } else {
-        toast({
-          title: "Nenhum cliente cadastrado",
-          description: "Crie um cliente primeiro para mover o vídeo para a área privada.",
-          variant: "destructive",
-        });
-        return;
-      }
+    if (!videoChannel) {
+      toast({
+        title: "Canal não encontrado",
+        description: "Este vídeo precisa estar associado a um canal primeiro.",
+        variant: "destructive",
+      });
+      return;
     }
 
-    const result = await onUpdateVideo({ ...video, clientId: newClientId === null ? undefined : newClientId });
+    // Toggle channel visibility between public and private
+    const isCurrentlyPrivate = videoChannel.visibility === 'private';
+    const newVisibility = isCurrentlyPrivate ? 'public' : 'private';
+    
+    const result = await updateChannel(videoChannel.id, { visibility: newVisibility });
     if (result.success) {
       toast({ 
         title: "Visibilidade atualizada!", 
-        description: isCurrentlyPrivate ? "Vídeo movido para a área pública." : "Vídeo movido para a área privada." 
+        description: isCurrentlyPrivate ? "Canal movido para a área pública." : "Canal movido para a área privada." 
       });
     } else {
       toast({
-        title: "Erro ao atualizar vídeo",
+        title: "Erro ao atualizar visibilidade",
         description: result.error,
         variant: "destructive",
       });
