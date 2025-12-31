@@ -583,44 +583,93 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
         </div>
         
         {channels.length > 0 ? (
-          <div className="flex flex-wrap gap-2">
-            {channels.map((channel) => (
-              <div key={channel.id} className="flex items-center gap-2 bg-secondary/50 px-3 py-1.5 rounded-full">
-                {channel.avatar_url && (
-                  <img src={channel.avatar_url} alt={channel.name} className="w-5 h-5 rounded-full object-cover" />
-                )}
-                <span className="text-sm text-foreground">{channel.name}</span>
-                {/* Visibility indicator */}
-                {channel.visibility === 'private' && (
-                  <span title="Área Privada">
-                    <Lock className="w-3 h-3 text-orange-500" />
-                  </span>
-                )}
-                {channel.visibility === 'public' && (
-                  <span title="Área Pública">
-                    <Globe className="w-3 h-3 text-blue-500" />
-                  </span>
-                )}
-                {channel.visibility === 'both' && (
-                  <span className="flex items-center" title="Ambas as Áreas">
-                    <Globe className="w-3 h-3 text-blue-500" />
-                    <Lock className="w-3 h-3 text-orange-500 -ml-1" />
-                  </span>
-                )}
-                <Button 
-                  variant="ghost" 
-                  size="icon" 
-                  className="h-5 w-5" 
-                  onClick={() => handleToggleChannelVisibility(channel)}
-                  title="Alternar visibilidade (Pública → Privada → Ambas)"
+          <div className="space-y-3">
+            {/* Dropdown para selecionar e gerenciar canal */}
+            <Select
+              onValueChange={(channelId) => {
+                const channel = channels.find(c => c.id === channelId);
+                if (channel) {
+                  // Scroll to the channel or highlight it
+                  const element = document.getElementById(`channel-${channelId}`);
+                  element?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  element?.classList.add('ring-2', 'ring-primary');
+                  setTimeout(() => element?.classList.remove('ring-2', 'ring-primary'), 2000);
+                }
+              }}
+            >
+              <SelectTrigger className="w-full bg-background">
+                <SelectValue placeholder={`Selecione um canal (${channels.length} disponíveis)`} />
+              </SelectTrigger>
+              <SelectContent className="bg-background border border-border z-50">
+                {channels.map((channel) => (
+                  <SelectItem key={channel.id} value={channel.id} className="cursor-pointer">
+                    <div className="flex items-center gap-2">
+                      {channel.avatar_url ? (
+                        <img src={channel.avatar_url} alt={channel.name} className="w-5 h-5 rounded-full object-cover" />
+                      ) : (
+                        <div className="w-5 h-5 rounded-full bg-muted flex items-center justify-center text-xs font-medium">
+                          {channel.name.charAt(0).toUpperCase()}
+                        </div>
+                      )}
+                      <span>{channel.name}</span>
+                      {channel.visibility === 'private' && <Lock className="w-3 h-3 text-orange-500" />}
+                      {channel.visibility === 'public' && <Globe className="w-3 h-3 text-blue-500" />}
+                      {channel.visibility === 'both' && (
+                        <>
+                          <Globe className="w-3 h-3 text-blue-500" />
+                          <Lock className="w-3 h-3 text-orange-500 -ml-1" />
+                        </>
+                      )}
+                    </div>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            {/* Lista compacta de canais com ações */}
+            <div className="flex flex-wrap gap-2">
+              {channels.map((channel) => (
+                <div 
+                  id={`channel-${channel.id}`}
+                  key={channel.id} 
+                  className="flex items-center gap-2 bg-secondary/50 px-3 py-1.5 rounded-full transition-all"
                 >
-                  <ArrowRightLeft className="w-3 h-3 text-primary" />
-                </Button>
-                <Button variant="ghost" size="icon" className="h-5 w-5" onClick={() => handleDeleteChannel(channel.id)}>
-                  <Trash2 className="w-3 h-3 text-destructive" />
-                </Button>
-              </div>
-            ))}
+                  {channel.avatar_url && (
+                    <img src={channel.avatar_url} alt={channel.name} className="w-5 h-5 rounded-full object-cover" />
+                  )}
+                  <span className="text-sm text-foreground">{channel.name}</span>
+                  {/* Visibility indicator */}
+                  {channel.visibility === 'private' && (
+                    <span title="Área Privada">
+                      <Lock className="w-3 h-3 text-orange-500" />
+                    </span>
+                  )}
+                  {channel.visibility === 'public' && (
+                    <span title="Área Pública">
+                      <Globe className="w-3 h-3 text-blue-500" />
+                    </span>
+                  )}
+                  {channel.visibility === 'both' && (
+                    <span className="flex items-center" title="Ambas as Áreas">
+                      <Globe className="w-3 h-3 text-blue-500" />
+                      <Lock className="w-3 h-3 text-orange-500 -ml-1" />
+                    </span>
+                  )}
+                  <Button 
+                    variant="ghost" 
+                    size="icon" 
+                    className="h-5 w-5" 
+                    onClick={() => handleToggleChannelVisibility(channel)}
+                    title="Alternar visibilidade (Pública → Privada → Ambas)"
+                  >
+                    <ArrowRightLeft className="w-3 h-3 text-primary" />
+                  </Button>
+                  <Button variant="ghost" size="icon" className="h-5 w-5" onClick={() => handleDeleteChannel(channel.id)}>
+                    <Trash2 className="w-3 h-3 text-destructive" />
+                  </Button>
+                </div>
+              ))}
+            </div>
           </div>
         ) : (
           <p className="text-sm text-muted-foreground">Nenhum canal criado.</p>
