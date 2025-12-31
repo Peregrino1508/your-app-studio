@@ -15,6 +15,7 @@ import { useChannels } from "@/hooks/useChannels";
 import { useUserSubscriptions } from "@/hooks/useUserSubscriptions";
 import { useAllSeries } from "@/hooks/useSeries";
 import { useCurrentClient } from "@/hooks/useClients";
+import { useCurrentUserAccess } from "@/hooks/useCurrentUserAccess";
 import { Video } from "@/types/video";
 import { toast } from "@/hooks/use-toast";
 import { Loader2, Tv, Film, ChevronLeft, ChevronRight, Lock, Globe } from "lucide-react";
@@ -55,6 +56,7 @@ const Index = () => {
   const { subscribedChannelIds } = useUserSubscriptions(user?.id);
   const { allSeries, allSeasons } = useAllSeries();
   const { currentClient, isLoading: isLoadingClient } = useCurrentClient();
+  const { accessMode: userAccessMode, assignedChannelIds: userAssignedChannelIds, isLoading: isLoadingUserAccess } = useCurrentUserAccess();
 
   // Derive subscribed channels
   const subscribedChannels = channels.filter(c => subscribedChannelIds.includes(c.id));
@@ -82,7 +84,7 @@ const Index = () => {
     ? adminPublicVideos 
     : adminPrivateVideos;
 
-  // Filter videos for user view based on client access_mode or admin status
+  // Filter videos for user view based on client access_mode, regular user access, or admin status
   const userFilteredVideos = (() => {
     // If user is admin (not viewing manager panel), allow toggle between public/private
     if (isAdmin && !showManager) {
@@ -94,7 +96,7 @@ const Index = () => {
       }
     }
     
-    // If user is a client
+    // If user is a special client (from clients table)
     if (currentClient) {
       const accessMode = currentClient.access_mode;
       
@@ -116,12 +118,42 @@ const Index = () => {
       }
     }
     
-    // Regular user - show only public videos
+    // Regular user with access settings
+    if (user && !currentClient && userAccessMode) {
+      // If user can only see private area (videos from assigned channels)
+      if (userAccessMode === 'private_only') {
+        // Show videos from channels assigned to this user
+        return videos.filter(v => {
+          if (!v.channelId) return false;
+          return userAssignedChannelIds.includes(v.channelId);
+        });
+      }
+      
+      // If user can only see public area
+      if (userAccessMode === 'public_only') {
+        return videos.filter(v => !v.clientId);
+      }
+      
+      // If user can see both (access_mode === 'both')
+      if (userAccessMode === 'both') {
+        if (clientViewMode === 'private') {
+          // Show videos from assigned channels
+          return videos.filter(v => {
+            if (!v.channelId) return false;
+            return userAssignedChannelIds.includes(v.channelId);
+          });
+        } else {
+          return videos.filter(v => !v.clientId);
+        }
+      }
+    }
+    
+    // Default: Regular user - show only public videos
     return videos.filter(v => !v.clientId);
   })();
 
-  // Determine if user can toggle between views (clients with 'both' OR admins)
-  const canToggleViews = currentClient?.access_mode === 'both' || (isAdmin && !showManager);
+  // Determine if user can toggle between views (clients with 'both', regular users with 'both', OR admins)
+  const canToggleViews = currentClient?.access_mode === 'both' || userAccessMode === 'both' || (isAdmin && !showManager);
 
   const filteredVideos = userFilteredVideos.filter((video) => {
     // Filter by search query
@@ -361,11 +393,52 @@ const Index = () => {
           </div>
         </div>
       )}
+
+      {/* Regular User View Mode Toggle - For users with access settings */}
+      {user && !currentClient && !isAdmin && userAccessMode !== 'public_only' && !isLoadingUserAccess && (
+        <div className="px-4 py-2 border-b border-border bg-muted/30">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2 text-sm">
+              <Lock className="w-4 h-4 text-primary" />
+              <span className="font-medium text-foreground">Olá, {getUserDisplayName()}!</span>
+              {userAccessMode === 'private_only' && (
+                <span className="text-xs text-muted-foreground">(Área Privada)</span>
+              )}
+            </div>
+            {userAccessMode === 'both' && (
+              <div className="flex gap-2">
+                <button
+                  onClick={() => setClientViewMode('private')}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                    clientViewMode === 'private'
+                      ? 'bg-primary text-primary-foreground'
+                      : 'bg-secondary text-foreground hover:bg-accent'
+                  }`}
+                >
+                  <Lock className="w-3 h-3" />
+                  Minha Área
+                </button>
+                <button
+                  onClick={() => setClientViewMode('public')}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                    clientViewMode === 'public'
+                      ? 'bg-primary text-primary-foreground'
+                      : 'bg-secondary text-foreground hover:bg-accent'
+                  }`}
+                >
+                  <Globe className="w-3 h-3" />
+                  Área Pública
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
       
       {/* Auth bar */}
       <div className="px-4 py-2 flex items-center justify-between border-b border-border">
         <div className="flex items-center gap-2">
-          {user && !currentClient && (
+          {user && !currentClient && userAccessMode === 'public_only' && (
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
                 <span className="text-sm font-bold text-primary-foreground">
