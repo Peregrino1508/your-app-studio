@@ -482,22 +482,20 @@ const Index = () => {
         </div>
       )}
       
-      {/* Auth bar */}
-      <div className="px-4 py-2 flex items-center justify-between border-b border-border">
-        <div className="flex items-center gap-2">
-          {user && !currentClient && userAccessMode === 'public_only' && (
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
-                <span className="text-sm font-bold text-primary-foreground">
-                  {getUserDisplayName().charAt(0).toUpperCase()}
-                </span>
-              </div>
-              <span className="font-medium text-foreground">{getUserDisplayName()}</span>
-              <span className="text-xs">(Seu Canal)</span>
+      {/* Auth bar - only show if user has public_only access mode */}
+      {user && !currentClient && userAccessMode === 'public_only' && (
+        <div className="px-4 py-2 flex items-center justify-between">
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+              <span className="text-sm font-bold text-primary-foreground">
+                {getUserDisplayName().charAt(0).toUpperCase()}
+              </span>
             </div>
-          )}
+            <span className="font-medium text-foreground">{getUserDisplayName()}</span>
+            <span className="text-xs">(Seu Canal)</span>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Subscribed Channels Navigation - Top 5 most watched */}
       {user && topSubscribedChannels.length > 0 && !selectedChannelFilter && (
