@@ -970,15 +970,31 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
                   <span className="text-sm text-foreground truncate">{video.title}</span>
-                  {video.clientId ? (
-                    <span title="Área Privada" className="flex-shrink-0">
-                      <Lock className="w-3 h-3 text-orange-500" />
-                    </span>
-                  ) : (
-                    <span title="Área Pública" className="flex-shrink-0">
-                      <Globe className="w-3 h-3 text-blue-500" />
-                    </span>
-                  )}
+                  {(() => {
+                    const videoChannel = channels.find(c => c.id === video.channelId);
+                    const visibility = videoChannel?.visibility || 'public';
+                    
+                    if (visibility === 'private') {
+                      return (
+                        <span title="Área Privada" className="flex-shrink-0">
+                          <Lock className="w-3 h-3 text-orange-500" />
+                        </span>
+                      );
+                    } else if (visibility === 'both') {
+                      return (
+                        <span title="Área Pública e Privada" className="flex-shrink-0 flex items-center gap-0.5">
+                          <Globe className="w-3 h-3 text-blue-500" />
+                          <Lock className="w-3 h-3 text-orange-500" />
+                        </span>
+                      );
+                    } else {
+                      return (
+                        <span title="Área Pública" className="flex-shrink-0">
+                          <Globe className="w-3 h-3 text-blue-500" />
+                        </span>
+                      );
+                    }
+                  })()}
                 </div>
                 <span className="text-xs text-muted-foreground">
                   {video.channelName}
@@ -991,7 +1007,10 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
                   variant="ghost" 
                   size="icon" 
                   onClick={() => handleToggleVideoVisibility(video)}
-                  title={video.clientId ? "Mover para área pública" : "Mover para área privada"}
+                  title={(() => {
+                    const videoChannel = channels.find(c => c.id === video.channelId);
+                    return videoChannel?.visibility === 'private' ? "Mover para área pública" : "Mover para área privada";
+                  })()}
                 >
                   <ArrowRightLeft className="w-4 h-4 text-primary" />
                 </Button>
