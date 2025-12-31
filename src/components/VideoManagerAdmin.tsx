@@ -347,27 +347,22 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
   };
 
   const handleToggleVideoVisibility = async (video: Video) => {
-    // Find the channel for this video
+    // Get current effective visibility
     const videoChannel = channels.find(c => c.id === video.channelId);
+    const channelVisibility = videoChannel?.visibility || 'public';
     
-    if (!videoChannel) {
-      toast({
-        title: "Canal não encontrado",
-        description: "Este vídeo precisa estar associado a um canal primeiro.",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    // Toggle channel visibility between public and private
-    const isCurrentlyPrivate = videoChannel.visibility === 'private';
+    // Determine current visibility (video's own or inherited from channel)
+    const currentVisibility = video.visibility === 'channel' ? channelVisibility : video.visibility;
+    const isCurrentlyPrivate = currentVisibility === 'private';
+    
+    // Toggle video's own visibility
     const newVisibility = isCurrentlyPrivate ? 'public' : 'private';
     
-    const result = await updateChannel(videoChannel.id, { visibility: newVisibility });
+    const result = await onUpdateVideo({ ...video, visibility: newVisibility });
     if (result.success) {
       toast({ 
-        title: "Visibilidade atualizada!", 
-        description: isCurrentlyPrivate ? "Canal movido para a área pública." : "Canal movido para a área privada." 
+        title: "Visibilidade do vídeo atualizada!", 
+        description: isCurrentlyPrivate ? "Vídeo movido para a área pública." : "Vídeo movido para a área privada." 
       });
     } else {
       toast({
@@ -972,15 +967,18 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
                   <span className="text-sm text-foreground truncate">{video.title}</span>
                   {(() => {
                     const videoChannel = channels.find(c => c.id === video.channelId);
-                    const visibility = videoChannel?.visibility || 'public';
+                    const channelVisibility = videoChannel?.visibility || 'public';
                     
-                    if (visibility === 'private') {
+                    // Determine effective visibility (video's own or inherited from channel)
+                    const effectiveVisibility = video.visibility === 'channel' ? channelVisibility : video.visibility;
+                    
+                    if (effectiveVisibility === 'private') {
                       return (
                         <span title="Área Privada" className="flex-shrink-0">
                           <Lock className="w-3 h-3 text-orange-500" />
                         </span>
                       );
-                    } else if (visibility === 'both') {
+                    } else if (effectiveVisibility === 'both' || channelVisibility === 'both') {
                       return (
                         <span title="Área Pública e Privada" className="flex-shrink-0 flex items-center gap-0.5">
                           <Globe className="w-3 h-3 text-blue-500" />
@@ -1009,7 +1007,9 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
                   onClick={() => handleToggleVideoVisibility(video)}
                   title={(() => {
                     const videoChannel = channels.find(c => c.id === video.channelId);
-                    return videoChannel?.visibility === 'private' ? "Mover para área pública" : "Mover para área privada";
+                    const channelVisibility = videoChannel?.visibility || 'public';
+                    const effectiveVisibility = video.visibility === 'channel' ? channelVisibility : video.visibility;
+                    return effectiveVisibility === 'private' ? "Mover para área pública" : "Mover para área privada";
                   })()}
                 >
                   <ArrowRightLeft className="w-4 h-4 text-primary" />

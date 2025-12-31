@@ -1,3 +1,5 @@
+export type VideoVisibility = 'channel' | 'public' | 'private';
+
 export interface Video {
   id: string;
   title: string;
@@ -17,6 +19,7 @@ export interface Video {
   seasonName?: string;
   category?: string;
   clientId?: string;
+  visibility?: VideoVisibility;
 }
 
 export interface Category {
