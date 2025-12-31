@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Loader2, Tv, ChevronRight } from "lucide-react";
+import Header from "@/components/Header";
 import { useAuth } from "@/hooks/useAuth";
 import { useChannels } from "@/hooks/useChannels";
 import { useUserSubscriptions } from "@/hooks/useUserSubscriptions";
@@ -21,8 +22,11 @@ const Subscriptions = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Header */}
-      <header className="sticky top-0 z-40 bg-background border-b border-border">
+      {/* Header with Sidebar */}
+      <Header onGoHome={() => navigate("/")} />
+      
+      {/* Sub-header with back button */}
+      <div className="sticky top-14 z-30 bg-background border-b border-border">
         <div className="flex items-center gap-3 px-4 py-3">
           <button
             onClick={() => navigate("/")}
@@ -32,7 +36,7 @@ const Subscriptions = () => {
           </button>
           <h1 className="text-lg font-semibold">Inscrições</h1>
         </div>
-      </header>
+      </div>
 
       <main className="px-4 py-4">
         {isLoading ? (

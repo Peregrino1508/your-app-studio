@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { ArrowLeft, Loader2, History as HistoryIcon, Trash2 } from "lucide-react";
+import Header from "@/components/Header";
 import VideoPlayer from "@/components/VideoPlayer";
 import { useAuth } from "@/hooks/useAuth";
 import { useVideoHistory } from "@/hooks/useVideoHistory";
@@ -101,8 +102,11 @@ const History = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Header */}
-      <header className="sticky top-0 z-40 bg-background border-b border-border">
+      {/* Header with Sidebar */}
+      <Header onGoHome={() => navigate("/")} />
+      
+      {/* Sub-header with back button */}
+      <div className="sticky top-14 z-30 bg-background border-b border-border">
         <div className="flex items-center gap-3 px-4 py-3">
           <button
             onClick={() => navigate("/")}
@@ -112,7 +116,7 @@ const History = () => {
           </button>
           <h1 className="text-lg font-semibold">Histórico</h1>
         </div>
-      </header>
+      </div>
 
       <main className="px-4 py-4">
         {isLoading ? (
