@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Trash2, Edit2, Loader2, Tv, Film, Layers, Upload, ImageIcon, Tag, Globe, Lock, ArrowRightLeft } from "lucide-react";
+import { Plus, Trash2, Edit2, Loader2, Tv, Film, Layers, Upload, ImageIcon, Tag, Globe, Lock, ArrowRightLeft, Search } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useChannels, Channel } from "@/hooks/useChannels";
 import { useSeries, useSeasons, useAllSeries, Series, Season } from "@/hooks/useSeries";
@@ -70,6 +70,7 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
   const [newSeasonSeriesId, setNewSeasonSeriesId] = useState("");
   const [newSeasonNumber, setNewSeasonNumber] = useState("");
   const [newSeasonName, setNewSeasonName] = useState("");
+  const [videoSearchQuery, setVideoSearchQuery] = useState("");
 
   // Get filtered series and seasons based on selection
   const filteredSeries = formData.channelId 
@@ -958,9 +959,47 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
         </Dialog>
       </div>
 
-      {videos.length > 0 && (
-        <div className="space-y-2 max-h-48 overflow-y-auto">
-          {videos.map((video) => (
+      {/* Video Search Bar */}
+      <div className="relative mb-3">
+        <Search className="absolute left-2.5 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+        <Input
+          type="text"
+          placeholder="Buscar vídeo em todos os canais..."
+          value={videoSearchQuery}
+          onChange={(e) => setVideoSearchQuery(e.target.value)}
+          className="pl-8 h-9 text-sm"
+        />
+      </div>
+
+      {(() => {
+        // Filter videos based on search query
+        const filteredVideos = videoSearchQuery.trim()
+          ? videos.filter(v => 
+              v.title.toLowerCase().includes(videoSearchQuery.toLowerCase()) ||
+              v.channelName.toLowerCase().includes(videoSearchQuery.toLowerCase()) ||
+              (v.description && v.description.toLowerCase().includes(videoSearchQuery.toLowerCase()))
+            )
+          : videos;
+
+        if (filteredVideos.length === 0 && videoSearchQuery.trim()) {
+          return (
+            <p className="text-sm text-muted-foreground text-center py-4">
+              Nenhum vídeo encontrado para "{videoSearchQuery}"
+            </p>
+          );
+        }
+
+        if (filteredVideos.length === 0) {
+          return (
+            <p className="text-sm text-muted-foreground text-center py-4">
+              Nenhum capítulo cadastrado. Crie um canal, série e temporada primeiro.
+            </p>
+          );
+        }
+
+        return (
+          <div className="space-y-2 max-h-64 overflow-y-auto">
+            {filteredVideos.map((video) => (
             <div key={video.id} className="flex items-center justify-between p-2 bg-secondary/50 rounded-lg">
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
@@ -1023,14 +1062,9 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
               </div>
             </div>
           ))}
-        </div>
-      )}
-
-      {videos.length === 0 && (
-        <p className="text-sm text-muted-foreground text-center py-4">
-          Nenhum capítulo cadastrado. Crie um canal, série e temporada primeiro.
-        </p>
-      )}
+          </div>
+        );
+      })()}
     </div>
   );
 };
