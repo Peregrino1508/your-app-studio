@@ -51,6 +51,7 @@ const VideoPlayer = ({ video, onBack }: VideoPlayerProps) => {
 
   const handleChannelClick = () => {
     if (video.channelId) {
+      onBack(); // Close the video player first
       navigate(`/channel/${video.channelId}`);
     }
   };
