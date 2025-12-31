@@ -1,5 +1,6 @@
-import { useState } from "react";
-import { Users, Clock, Check, X, Loader2, RefreshCw, UserCheck, UserX, ChevronDown, Trash2 } from "lucide-react";
+import { useState, useMemo } from "react";
+import { Users, Clock, Check, X, Loader2, RefreshCw, UserCheck, UserX, ChevronDown, Trash2, Search } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -54,6 +55,7 @@ const AllUsersAdmin = () => {
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [userToDelete, setUserToDelete] = useState<UserWithDetails | null>(null);
   const [expandedUsers, setExpandedUsers] = useState<Set<string>>(new Set());
+  const [searchQuery, setSearchQuery] = useState("");
   const { user } = useAuth();
   const queryClient = useQueryClient();
 
@@ -212,6 +214,22 @@ const AllUsersAdmin = () => {
   const approvedCount = allUsers?.approved?.length || 0;
   const rejectedCount = allUsers?.rejected?.length || 0;
 
+  // Filter users by search query
+  const filterUsers = (users: UserWithDetails[] | undefined) => {
+    if (!users || !searchQuery.trim()) return users || [];
+    const query = searchQuery.toLowerCase().trim();
+    return users.filter(u => {
+      const fullName = u.profile 
+        ? `${u.profile.first_name} ${u.profile.last_name}`.toLowerCase()
+        : "usuário";
+      return fullName.includes(query);
+    });
+  };
+
+  const filteredPending = useMemo(() => filterUsers(allUsers?.pending), [allUsers?.pending, searchQuery]);
+  const filteredApproved = useMemo(() => filterUsers(allUsers?.approved), [allUsers?.approved, searchQuery]);
+  const filteredRejected = useMemo(() => filterUsers(allUsers?.rejected), [allUsers?.rejected, searchQuery]);
+
   const renderUserCard = (userItem: UserWithDetails, showActions: boolean = false) => (
     <Collapsible
       key={userItem.id}
@@ -369,6 +387,16 @@ const AllUsersAdmin = () => {
             </Button>
           </div>
 
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Input
+              placeholder="Buscar usuário por nome..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-9"
+            />
+          </div>
+
           <div className="flex-1 overflow-y-auto space-y-4 pr-2">
             {isLoading ? (
               <div className="flex items-center justify-center py-8">
@@ -377,43 +405,43 @@ const AllUsersAdmin = () => {
             ) : (
               <>
                 {/* Pending Users */}
-                {allUsers?.pending && allUsers.pending.length > 0 && (
+                {filteredPending.length > 0 && (
                   <div className="space-y-2">
                     <h4 className="text-sm font-medium flex items-center gap-2 text-amber-500">
                       <Clock className="w-4 h-4" />
-                      Aguardando Aprovação
+                      Aguardando Aprovação ({filteredPending.length})
                     </h4>
-                    {allUsers.pending.map(u => renderUserCard(u, true))}
+                    {filteredPending.map(u => renderUserCard(u, true))}
                   </div>
                 )}
 
                 {/* Approved Users */}
-                {allUsers?.approved && allUsers.approved.length > 0 && (
+                {filteredApproved.length > 0 && (
                   <div className="space-y-2">
                     <h4 className="text-sm font-medium flex items-center gap-2 text-green-500">
                       <UserCheck className="w-4 h-4" />
-                      Aprovados ({approvedCount})
+                      Aprovados ({filteredApproved.length})
                     </h4>
-                    {allUsers.approved.map(u => renderUserCard(u))}
+                    {filteredApproved.map(u => renderUserCard(u))}
                   </div>
                 )}
 
                 {/* Rejected Users */}
-                {allUsers?.rejected && allUsers.rejected.length > 0 && (
+                {filteredRejected.length > 0 && (
                   <div className="space-y-2">
                     <h4 className="text-sm font-medium flex items-center gap-2 text-red-500">
                       <UserX className="w-4 h-4" />
-                      Rejeitados ({rejectedCount})
+                      Rejeitados ({filteredRejected.length})
                     </h4>
-                    {allUsers.rejected.map(u => renderUserCard(u, true))}
+                    {filteredRejected.map(u => renderUserCard(u, true))}
                   </div>
                 )}
 
-                {/* No users */}
-                {!allUsers?.pending?.length && !allUsers?.approved?.length && !allUsers?.rejected?.length && (
+                {/* No users found */}
+                {!filteredPending.length && !filteredApproved.length && !filteredRejected.length && (
                   <div className="text-center py-8 text-muted-foreground">
                     <Users className="w-12 h-12 mx-auto mb-3 opacity-50" />
-                    <p>Nenhum usuário cadastrado</p>
+                    <p>{searchQuery ? "Nenhum usuário encontrado" : "Nenhum usuário cadastrado"}</p>
                   </div>
                 )}
               </>
