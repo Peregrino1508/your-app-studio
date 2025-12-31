@@ -43,6 +43,7 @@ interface UserWithDetails {
   status: string;
   created_at: string;
   approved_at: string | null;
+  accessMode?: AccessMode;
   profile?: {
     first_name: string;
     last_name: string;
@@ -122,6 +123,14 @@ const AllUsersAdmin = () => {
       const emailResults = await Promise.all(emailPromises);
       const emailMap = new Map(emailResults.map(r => [r.userId, r.email]));
 
+      // Get access settings for all users
+      const { data: accessSettings } = await supabase
+        .from("user_access_settings")
+        .select("user_id, access_mode")
+        .in("user_id", userIds);
+
+      const accessMap = new Map(accessSettings?.map(a => [a.user_id, a.access_mode]) || []);
+
       // Map profiles to statuses
       const usersWithProfiles: UserWithDetails[] = (statuses || []).map(status => {
         const profile = profiles?.find(p => p.user_id === status.user_id);
@@ -129,6 +138,7 @@ const AllUsersAdmin = () => {
           ...status,
           profile: profile || null,
           email: emailMap.get(status.user_id) || null,
+          accessMode: (accessMap.get(status.user_id) || 'public_only') as AccessMode,
         };
       });
 
@@ -338,7 +348,7 @@ const AllUsersAdmin = () => {
       <div className="p-3 bg-secondary rounded-lg">
         <div className="flex items-center justify-between">
           <CollapsibleTrigger asChild>
-            <button className="flex-1 text-left flex items-center gap-2">
+            <button className="flex-1 text-left flex items-center gap-2 flex-wrap">
               <ChevronDown className={`w-4 h-4 transition-transform ${expandedUsers.has(userItem.id) ? 'rotate-180' : ''}`} />
               <span className="font-medium">
                 {userItem.profile
@@ -348,6 +358,24 @@ const AllUsersAdmin = () => {
               <Badge variant={userItem.status === 'approved' ? 'default' : userItem.status === 'pending' ? 'secondary' : 'destructive'} className="text-xs">
                 {userItem.status === 'approved' ? 'Aprovado' : userItem.status === 'pending' ? 'Pendente' : 'Rejeitado'}
               </Badge>
+              {userItem.status === 'approved' && userItem.accessMode && (
+                <Badge 
+                  variant="outline" 
+                  className={`text-xs ${
+                    userItem.accessMode === 'both' 
+                      ? 'border-green-500 text-green-600' 
+                      : userItem.accessMode === 'private_only' 
+                        ? 'border-purple-500 text-purple-600' 
+                        : 'border-blue-500 text-blue-600'
+                  }`}
+                >
+                  {userItem.accessMode === 'both' 
+                    ? 'Ambas' 
+                    : userItem.accessMode === 'private_only' 
+                      ? 'Privada' 
+                      : 'Pública'}
+                </Badge>
+              )}
             </button>
           </CollapsibleTrigger>
           
