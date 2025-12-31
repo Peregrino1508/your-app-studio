@@ -80,12 +80,21 @@ const AllUsersAdmin = () => {
         .select("user_id, first_name, last_name, phone, address, cep, neighborhood, state")
         .in("user_id", userIds);
 
+      // Get emails for each user using the admin function
+      const emailPromises = userIds.map(async (userId) => {
+        const { data: email } = await supabase.rpc('get_user_email_for_admin', { p_user_id: userId });
+        return { userId, email };
+      });
+      const emailResults = await Promise.all(emailPromises);
+      const emailMap = new Map(emailResults.map(r => [r.userId, r.email]));
+
       // Map profiles to statuses
       const usersWithProfiles: UserWithDetails[] = (statuses || []).map(status => {
         const profile = profiles?.find(p => p.user_id === status.user_id);
         return {
           ...status,
           profile: profile || null,
+          email: emailMap.get(status.user_id) || null,
         };
       });
 
@@ -301,6 +310,11 @@ const AllUsersAdmin = () => {
         </div>
 
         <CollapsibleContent className="mt-3 space-y-1 text-sm">
+          {userItem.email && (
+            <p className="text-muted-foreground">
+              <span className="font-medium text-foreground">Email:</span> {userItem.email}
+            </p>
+          )}
           {userItem.profile?.phone && (
             <p className="text-muted-foreground">
               <span className="font-medium text-foreground">Telefone:</span> {userItem.profile.phone}
