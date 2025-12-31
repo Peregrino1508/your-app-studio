@@ -695,15 +695,17 @@ const AllUsersAdmin = () => {
                 </div>
               ) : (
                 <>
-                  {/* Assigned Channels */}
-                  {userChannels.length > 0 && (
-                    <div className="space-y-2">
-                      <p className="text-xs font-medium text-muted-foreground">Canais do usuário:</p>
+                  {/* Assigned Private Channels Box */}
+                  <div className="border border-purple-500/30 rounded-lg p-3 bg-purple-500/5">
+                    <h5 className="text-sm font-medium text-purple-400 mb-2 flex items-center gap-2">
+                      🔒 Vídeos Área Privada
+                    </h5>
+                    {userChannels.length > 0 ? (
                       <div className="flex flex-wrap gap-2">
                         {userChannels.map(uc => {
                           const channel = channels?.find(c => c.id === uc.channel_id);
                           return (
-                            <Badge key={uc.id} variant="secondary" className="flex items-center gap-1">
+                            <Badge key={uc.id} variant="secondary" className="flex items-center gap-1 bg-purple-500/20 border-purple-500/30">
                               {channel?.name || "Canal desconhecido"}
                               <Button
                                 variant="ghost"
@@ -717,11 +719,16 @@ const AllUsersAdmin = () => {
                           );
                         })}
                       </div>
-                    </div>
-                  )}
+                    ) : (
+                      <p className="text-xs text-muted-foreground italic">
+                        Nenhum canal atribuído à área privada
+                      </p>
+                    )}
+                  </div>
 
                   {/* Channel Search and Add */}
                   <div className="space-y-2">
+                    <p className="text-xs font-medium text-muted-foreground">Adicionar canal à área privada:</p>
                     <div className="relative">
                       <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                       <Input
@@ -754,6 +761,11 @@ const AllUsersAdmin = () => {
                                     </div>
                                   )}
                                   <span className="text-sm">{channel.name}</span>
+                                  {assigned && (
+                                    <Badge variant="outline" className="text-xs border-purple-500/50 text-purple-400">
+                                      Privado
+                                    </Badge>
+                                  )}
                                 </div>
                                 <Button
                                   size="sm"
