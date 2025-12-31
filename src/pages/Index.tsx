@@ -74,25 +74,46 @@ const Index = () => {
   // State for admin video view mode (public vs private)
   const [adminVideoViewMode, setAdminVideoViewMode] = useState<'public' | 'private'>('public');
 
-  // Filter videos for admin panel
-  const adminPublicVideos = videos.filter(v => !v.clientId);
-  const adminPrivateVideos = adminSelectedClientId
-    ? videos.filter(v => v.clientId === adminSelectedClientId)
-    : videos.filter(v => v.clientId); // Show all private videos if no client selected
+  // Filter videos for admin panel based on channel visibility
+  const adminPublicVideos = videos.filter(v => {
+    const videoChannel = channels.find(c => c.id === v.channelId);
+    return videoChannel?.visibility === 'public' || !videoChannel;
+  });
+  const adminPrivateVideos = videos.filter(v => {
+    const videoChannel = channels.find(c => c.id === v.channelId);
+    return videoChannel?.visibility === 'private';
+  });
+  const adminBothVideos = videos.filter(v => {
+    const videoChannel = channels.find(c => c.id === v.channelId);
+    return videoChannel?.visibility === 'both';
+  });
   
   const adminFilteredVideos = adminVideoViewMode === 'public' 
-    ? adminPublicVideos 
+    ? [...adminPublicVideos, ...adminBothVideos]
     : adminPrivateVideos;
 
   // Filter videos for user view based on client access_mode, regular user access, or admin status
   const userFilteredVideos = (() => {
+    // Helper to check channel visibility
+    const getChannelVisibility = (channelId: string | undefined) => {
+      if (!channelId) return 'public';
+      return channels.find(c => c.id === channelId)?.visibility || 'public';
+    };
+    
     // If user is admin (not viewing manager panel), allow toggle between public/private
     if (isAdmin && !showManager) {
       if (clientViewMode === 'private') {
-        // Show all private videos (from all clients)
-        return videos.filter(v => v.clientId);
+        // Show all private videos (channels with visibility = 'private' or 'both')
+        return videos.filter(v => {
+          const visibility = getChannelVisibility(v.channelId);
+          return visibility === 'private' || visibility === 'both';
+        });
       } else {
-        return videos.filter(v => !v.clientId);
+        // Show all public videos (channels with visibility = 'public' or 'both')
+        return videos.filter(v => {
+          const visibility = getChannelVisibility(v.channelId);
+          return visibility === 'public' || visibility === 'both';
+        });
       }
     }
     
@@ -107,14 +128,20 @@ const Index = () => {
       
       // If client can only see public area
       if (accessMode === 'public_only') {
-        return videos.filter(v => !v.clientId);
+        return videos.filter(v => {
+          const visibility = getChannelVisibility(v.channelId);
+          return visibility === 'public' || visibility === 'both';
+        });
       }
       
       // If client can see both (access_mode === 'both')
       if (clientViewMode === 'private') {
         return videos.filter(v => v.clientId === currentClient.id);
       } else {
-        return videos.filter(v => !v.clientId);
+        return videos.filter(v => {
+          const visibility = getChannelVisibility(v.channelId);
+          return visibility === 'public' || visibility === 'both';
+        });
       }
     }
     
@@ -131,7 +158,10 @@ const Index = () => {
       
       // If user can only see public area
       if (userAccessMode === 'public_only') {
-        return videos.filter(v => !v.clientId);
+        return videos.filter(v => {
+          const visibility = getChannelVisibility(v.channelId);
+          return visibility === 'public' || visibility === 'both';
+        });
       }
       
       // If user can see both (access_mode === 'both')
@@ -143,13 +173,19 @@ const Index = () => {
             return userAssignedChannelIds.includes(v.channelId);
           });
         } else {
-          return videos.filter(v => !v.clientId);
+          return videos.filter(v => {
+            const visibility = getChannelVisibility(v.channelId);
+            return visibility === 'public' || visibility === 'both';
+          });
         }
       }
     }
     
     // Default: Regular user - show only public videos
-    return videos.filter(v => !v.clientId);
+    return videos.filter(v => {
+      const visibility = getChannelVisibility(v.channelId);
+      return visibility === 'public' || visibility === 'both';
+    });
   })();
 
   // Determine if user can toggle between views (clients with 'both', regular users with 'both', OR admins)
