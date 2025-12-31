@@ -21,12 +21,12 @@ const Subscriptions = () => {
   const isLoading = isLoadingAuth || isLoadingChannels;
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-secondary/30">
       {/* Header with Sidebar */}
       <Header onGoHome={() => navigate("/")} />
       
       {/* Sub-header with back button */}
-      <div className="sticky top-14 z-30 bg-background border-b border-border">
+      <div className="sticky top-14 z-30 bg-secondary/50 backdrop-blur-sm border-b border-border">
         <div className="flex items-center gap-3 px-4 py-3">
           <button
             onClick={() => navigate("/")}
