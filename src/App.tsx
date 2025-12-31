@@ -13,6 +13,7 @@ import Install from "./pages/Install";
 import ClientDetails from "./pages/ClientDetails";
 import History from "./pages/History";
 import Subscriptions from "./pages/Subscriptions";
+import ChannelPage from "./pages/ChannelPage";
 import SystemReport from "./pages/SystemReport";
 import PendingApproval from "./pages/PendingApproval";
 import NotFound from "./pages/NotFound";
@@ -34,6 +35,7 @@ const App = () => (
           <Route path="/library" element={<Library />} />
           <Route path="/history" element={<History />} />
           <Route path="/subscriptions" element={<Subscriptions />} />
+          <Route path="/channel/:channelId" element={<ChannelPage />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/install" element={<Install />} />
           <Route path="/client/:clientId" element={<ClientDetails />} />
