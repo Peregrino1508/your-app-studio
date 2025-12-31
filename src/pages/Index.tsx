@@ -507,7 +507,7 @@ const Index = () => {
             {subscribedChannels.map((channel) => (
               <button
                 key={channel.id}
-                onClick={() => handleChannelFilterClick(channel.id)}
+                onClick={() => navigate(`/channel/${channel.id}`)}
                 className="flex items-center gap-2 px-3 py-1.5 rounded-full text-sm whitespace-nowrap transition-colors bg-secondary text-foreground hover:bg-accent"
               >
                 {channel.avatar_url && (
