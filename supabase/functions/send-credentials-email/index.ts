@@ -141,8 +141,8 @@ serve(async (req: Request): Promise<Response> => {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
-<body style="margin:0; padding:0; background-color:#a8d8ea; font-family:Arial,Helvetica,sans-serif;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#a8d8ea; padding:40px 20px;">
+<body style="margin:0; padding:0; background-color:#ffffff; font-family:Arial,Helvetica,sans-serif;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#ffffff; padding:40px 20px;">
 <tr>
 <td align="center">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="background-color:#ffffff; border-radius:16px;">
@@ -150,7 +150,7 @@ serve(async (req: Request): Promise<Response> => {
 <!-- Header -->
 <tr>
 <td align="center" style="background-color:#87ceeb; padding:40px 30px; border-radius:16px 16px 0 0;">
-<h1 style="margin:0; font-size:38px; color:#1a5276; font-weight:bold;">R6Tube</h1>
+<h1 style="margin:0; font-size:38px; color:#1a5276; font-weight:bold;">R6Tube Player</h1>
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:15px;">
 <tr>
 <td style="background-color:#ffd700; padding:12px 28px; border-radius:50px;">
