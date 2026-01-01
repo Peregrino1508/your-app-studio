@@ -14,3 +14,6 @@ verify_jwt = false
 
 [functions.send-credentials-email]
 verify_jwt = false
+
+[functions.kiwify-webhook]
+verify_jwt = false
