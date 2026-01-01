@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
+import { Resend } from "https://esm.sh/resend@2.0.0";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -21,6 +21,18 @@ serve(async (req: Request): Promise<Response> => {
   }
 
   try {
+    const resendApiKey = Deno.env.get("RESEND_API_KEY");
+    
+    if (!resendApiKey) {
+      console.error("RESEND_API_KEY not configured");
+      return new Response(
+        JSON.stringify({ success: false, error: "API Key do Resend não configurada" }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    const resend = new Resend(resendApiKey);
+
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     
@@ -31,36 +43,19 @@ serve(async (req: Request): Promise<Response> => {
 
     console.log(`Sending credentials email to: ${to}`);
 
-    // Get SMTP settings from database
-    const { data: smtpSettings, error: smtpError } = await supabase
+    // Get SMTP settings from database to get sender info
+    const { data: smtpSettings } = await supabase
       .from("smtp_settings")
-      .select("*")
+      .select("from_name, from_email")
       .eq("is_active", true)
       .limit(1)
       .single();
 
-    if (smtpError || !smtpSettings) {
-      console.error("SMTP settings not found:", smtpError);
-      return new Response(
-        JSON.stringify({ success: false, error: "Configurações SMTP não encontradas" }),
-        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
+    // Use SMTP settings for sender info, or defaults
+    const fromName = smtpSettings?.from_name || "R6Tube";
+    const fromEmail = smtpSettings?.from_email || "onboarding@resend.dev";
 
-    console.log(`Using SMTP server: ${smtpSettings.host}:${smtpSettings.port}`);
-
-    // Create SMTP client
-    const client = new SMTPClient({
-      connection: {
-        hostname: smtpSettings.host,
-        port: smtpSettings.port,
-        tls: smtpSettings.encryption === "ssl",
-        auth: {
-          username: smtpSettings.username,
-          password: smtpSettings.password,
-        },
-      },
-    });
+    console.log(`Sending from: ${fromName} <${fromEmail}>`);
 
     // Email content
     const subject = isTest 
@@ -92,8 +87,8 @@ serve(async (req: Request): Promise<Response> => {
             <div class="content">
               <div class="success">
                 <div class="check">✅</div>
-                <h2>Configurações SMTP Funcionando!</h2>
-                <p>Este é um email de teste para confirmar que suas configurações SMTP estão corretas.</p>
+                <h2>Configurações de Email Funcionando!</h2>
+                <p>Este é um email de teste para confirmar que o envio de emails está correto.</p>
               </div>
               <p>Se você recebeu este email, significa que o envio de emails está funcionando perfeitamente.</p>
             </div>
@@ -131,7 +126,7 @@ serve(async (req: Request): Promise<Response> => {
             </div>
             <div class="content">
               <h2>🎉 Bem-vindo ao R6Tube!</h2>
-              <p>Sua compra foi confirmada e suas credenciais de acesso estão prontas!</p>
+              <p>Sua conta foi criada e suas credenciais de acesso estão prontas!</p>
               
               <div class="credentials">
                 <h3>Suas Credenciais de Acesso:</h3>
@@ -166,20 +161,26 @@ serve(async (req: Request): Promise<Response> => {
         </html>
       `;
 
-    // Send email
-    await client.send({
-      from: `${smtpSettings.from_name} <${smtpSettings.from_email}>`,
-      to: to,
+    // Send email using Resend
+    const { data, error } = await resend.emails.send({
+      from: `${fromName} <${fromEmail}>`,
+      to: [to],
       subject: subject,
       html: htmlContent,
     });
 
-    await client.close();
+    if (error) {
+      console.error("Resend error:", error);
+      return new Response(
+        JSON.stringify({ success: false, error: error.message }),
+        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
 
-    console.log("Email sent successfully");
+    console.log("Email sent successfully:", data);
 
     return new Response(
-      JSON.stringify({ success: true, message: "Email enviado com sucesso" }),
+      JSON.stringify({ success: true, message: "Email enviado com sucesso", data }),
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (error: any) {
