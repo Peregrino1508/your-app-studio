@@ -2,3 +2,15 @@ project_id = "fmimvxycgyxyyfqjtekh"
 
 [functions.create-client]
 verify_jwt = false
+
+[functions.delete-client]
+verify_jwt = false
+
+[functions.delete-user-by-email]
+verify_jwt = false
+
+[functions.update-user-password]
+verify_jwt = false
+
+[functions.send-credentials-email]
+verify_jwt = false
