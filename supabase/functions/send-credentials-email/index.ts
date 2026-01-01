@@ -233,7 +233,7 @@ serve(async (req: Request): Promise<Response> => {
 <table role="presentation" cellpadding="0" cellspacing="0" border="0">
 <tr>
 <td style="background-color:#ffd700; border-radius:50px;">
-<a href="${Deno.env.get("SITE_URL") || "https://r6tube.lovable.app"}/auth" style="display:inline-block; padding:16px 40px; color:#5d4e1d; font-size:16px; font-weight:bold; text-decoration:none;">🚀 Acessar Minha Conta</a>
+<a href="https://r6tubeplayer.lovable.app/auth" style="display:inline-block; padding:16px 40px; color:#5d4e1d; font-size:16px; font-weight:bold; text-decoration:none;">🚀 Acessar Minha Conta</a>
 </td>
 </tr>
 </table>
