@@ -200,6 +200,9 @@ serve(async (req: Request): Promise<Response> => {
             }
             .body-content {
               padding: 40px;
+              background: linear-gradient(180deg, #a8d8ea 0%, #d4f0fa 25%, #fff9e6 50%, #ffefc2 75%, #ffd700 100%);
+              background-size: 100% 100%;
+              border-radius: 0 0 24px 24px;
             }
             .content { line-height: 1.8; color: #555; }
             .content h2 { 
