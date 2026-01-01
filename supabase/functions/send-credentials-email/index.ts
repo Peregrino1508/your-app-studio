@@ -141,259 +141,110 @@ serve(async (req: Request): Promise<Response> => {
         <head>
           <meta charset="utf-8">
           <meta name="viewport" content="width=device-width, initial-scale=1.0">
-          <style>
-            @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
-            
-            body { 
-              font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
-              background: linear-gradient(180deg, #a8d8ea 0%, #d4e8f2 50%, #ffffff 100%);
-              color: #333333; 
-              padding: 40px 20px; 
-              margin: 0;
-              min-height: 100vh;
-            }
-            .container { 
-              max-width: 600px; 
-              margin: 0 auto; 
-              background-color: #ffffff; 
-              border-radius: 24px; 
-              padding: 0;
-              box-shadow: 0 25px 80px rgba(168, 216, 234, 0.4), 0 10px 30px rgba(0,0,0,0.08);
-              overflow: hidden;
-            }
-            .header-banner {
-              background: linear-gradient(135deg, #a8d8ea 0%, #87ceeb 50%, #b8e0f0 100%);
-              padding: 40px;
-              text-align: center;
-              position: relative;
-            }
-            .header-banner::before {
-              content: '';
-              position: absolute;
-              top: 0;
-              left: 0;
-              right: 0;
-              bottom: 0;
-              background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.15'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") repeat;
-              opacity: 0.5;
-            }
-            .logo { 
-              font-size: 42px; 
-              font-weight: 700; 
-              color: #1a5276;
-              position: relative;
-              text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
-              letter-spacing: -1px;
-            }
-            .welcome-badge {
-              display: inline-block;
-              background: linear-gradient(135deg, #ffd700 0%, #ffb347 100%);
-              color: #5d4e1d;
-              padding: 12px 28px;
-              border-radius: 50px;
-              font-size: 15px;
-              font-weight: 600;
-              margin-top: 15px;
-              position: relative;
-              box-shadow: 0 6px 20px rgba(255, 215, 0, 0.4);
-              letter-spacing: 0.5px;
-            }
-            .body-content {
-              padding: 40px;
-              background: linear-gradient(180deg, #a8d8ea 0%, #d4f0fa 25%, #fff9e6 50%, #ffefc2 75%, #ffd700 100%);
-              background-size: 100% 100%;
-              border-radius: 0 0 24px 24px;
-            }
-            .content { line-height: 1.8; color: #555; }
-            .content h2 { 
-              color: #1a5276; 
-              text-align: center; 
-              margin-bottom: 8px;
-              font-size: 26px;
-              font-weight: 700;
-            }
-            .content > p { 
-              text-align: center; 
-              color: #5d6d7e; 
-              font-size: 15px;
-            }
-            .credentials { 
-              background: linear-gradient(135deg, #f8fbfd 0%, #e8f4f8 100%);
-              padding: 30px; 
-              border-radius: 20px; 
-              margin: 30px 0;
-              border: 2px solid #a8d8ea;
-              position: relative;
-            }
-            .credentials::before {
-              content: '🔐';
-              position: absolute;
-              top: -18px;
-              left: 50%;
-              transform: translateX(-50%);
-              background: #ffffff;
-              padding: 8px 16px;
-              border-radius: 50px;
-              font-size: 20px;
-              box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-            }
-            .credentials h3 { 
-              color: #1a5276; 
-              margin: 10px 0 25px 0; 
-              font-size: 17px;
-              text-align: center;
-              font-weight: 600;
-            }
-            .credential-item { 
-              margin: 15px 0; 
-              padding: 20px 24px; 
-              background-color: #ffffff; 
-              border-radius: 16px; 
-              border-left: 5px solid #ffd700;
-              box-shadow: 0 4px 15px rgba(0,0,0,0.06);
-            }
-            .credential-label { 
-              color: #7f8c8d; 
-              font-size: 12px; 
-              text-transform: uppercase; 
-              letter-spacing: 1.5px;
-              margin-bottom: 8px; 
-              font-weight: 600;
-            }
-            .credential-value { 
-              font-size: 18px; 
-              font-weight: 700; 
-              color: #1a5276; 
-              word-break: break-all; 
-            }
-            .button-container {
-              text-align: center;
-              margin: 35px 0;
-            }
-            .button { 
-              display: inline-block; 
-              background: linear-gradient(135deg, #ffd700 0%, #ffc107 50%, #ffb347 100%);
-              color: #5d4e1d !important; 
-              padding: 18px 50px; 
-              text-decoration: none; 
-              border-radius: 50px; 
-              font-weight: 700; 
-              font-size: 17px;
-              box-shadow: 0 10px 35px rgba(255, 215, 0, 0.4), 0 4px 15px rgba(0,0,0,0.1);
-              transition: all 0.3s ease;
-              letter-spacing: 0.5px;
-            }
-            .button:hover { 
-              transform: translateY(-3px); 
-              box-shadow: 0 15px 45px rgba(255, 215, 0, 0.5);
-            }
-            .warning { 
-              background: linear-gradient(135deg, #e8f8f5 0%, #d5f4e6 100%);
-              color: #1e8449; 
-              padding: 20px 24px; 
-              border-radius: 16px; 
-              margin: 30px 0;
-              border-left: 5px solid #2ecc71;
-              font-size: 14px;
-              line-height: 1.7;
-            }
-            .warning strong { color: #145a32; }
-            .divider {
-              height: 4px;
-              background: linear-gradient(90deg, #a8d8ea, #ffd700, #a8d8ea);
-              margin: 0;
-              border: none;
-            }
-            .footer { 
-              text-align: center; 
-              padding: 25px 40px;
-              background: linear-gradient(135deg, #f8fbfd 0%, #e8f4f8 100%);
-              color: #7f8c8d; 
-              font-size: 13px; 
-            }
-            .footer p { margin: 5px 0; }
-            .social-icons {
-              margin: 15px 0;
-            }
-            .social-icons span {
-              display: inline-block;
-              width: 36px;
-              height: 36px;
-              background: linear-gradient(135deg, #a8d8ea 0%, #87ceeb 100%);
-              border-radius: 50%;
-              margin: 0 5px;
-              line-height: 36px;
-              font-size: 16px;
-            }
-            .highlight-box {
-              background: linear-gradient(135deg, #fff9e6 0%, #fff3cd 100%);
-              border: 2px dashed #ffd700;
-              border-radius: 16px;
-              padding: 20px;
-              text-align: center;
-              margin-bottom: 25px;
-            }
-            .highlight-box p {
-              margin: 0;
-              color: #5d4e1d;
-              font-weight: 500;
-            }
-          </style>
         </head>
-        <body>
-          <div class="container">
-            <div class="header-banner">
-              <div class="logo">R6Tube</div>
-              <div class="welcome-badge">🎉 Bem-vindo à nossa plataforma!</div>
-            </div>
-            
-            <div class="divider"></div>
-            
-            <div class="body-content">
-              <div class="content">
-                <h2>Sua conta foi criada com sucesso!</h2>
-                <p>Estamos muito felizes em tê-lo conosco. Abaixo estão suas credenciais de acesso.</p>
-                
-                <div class="credentials">
-                  <h3>Suas Credenciais de Acesso</h3>
-                  <div class="credential-item">
-                    <div class="credential-label">📧 Seu Email</div>
-                    <div class="credential-value">${email}</div>
-                  </div>
-                  <div class="credential-item">
-                    <div class="credential-label">🔑 Sua Senha</div>
-                    <div class="credential-value">${password}</div>
-                  </div>
-                </div>
-                
-                <div class="highlight-box">
-                  <p>✨ Guarde suas credenciais em um lugar seguro!</p>
-                </div>
-                
-                <div class="warning">
-                  <strong>💡 Dica de Segurança:</strong> Recomendamos que você altere sua senha após o primeiro login para garantir maior proteção à sua conta.
-                </div>
-                
-                <div class="button-container">
-                  <a href="${Deno.env.get("SITE_URL") || "https://r6tube.lovable.app"}/auth" class="button">
-                    🚀 Acessar Minha Conta
-                  </a>
-                </div>
-                
-                <p style="text-align: center; color: #7f8c8d; font-size: 14px;">Precisa de ajuda? Entre em contato com nosso suporte.</p>
-              </div>
-            </div>
-            
-            <div class="footer">
-              <div class="social-icons">
-                <span>📺</span>
-                <span>💬</span>
-                <span>📱</span>
-              </div>
-              <p><strong>R6Tube</strong> - Sua plataforma de conteúdo exclusivo</p>
-              <p style="font-size: 11px; color: #a0aec0;">Este email foi enviado automaticamente. Por favor, não responda.</p>
-            </div>
-          </div>
+        <body style="font-family: Arial, Helvetica, sans-serif; background-color: #a8d8ea; color: #333333; padding: 40px 20px; margin: 0;">
+          <table width="100%" cellpadding="0" cellspacing="0" style="max-width: 600px; margin: 0 auto;">
+            <tr>
+              <td>
+                <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #ffffff; border-radius: 24px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
+                  <!-- Header -->
+                  <tr>
+                    <td style="background: linear-gradient(135deg, #a8d8ea, #87ceeb); padding: 40px; text-align: center;">
+                      <h1 style="font-size: 42px; font-weight: bold; color: #1a5276; margin: 0; text-shadow: 1px 1px 2px rgba(0,0,0,0.1);">R6Tube</h1>
+                      <div style="display: inline-block; background: linear-gradient(135deg, #ffd700, #ffb347); color: #5d4e1d; padding: 12px 28px; border-radius: 50px; font-size: 15px; font-weight: bold; margin-top: 15px;">🎉 Bem-vindo à nossa plataforma!</div>
+                    </td>
+                  </tr>
+                  
+                  <!-- Divider -->
+                  <tr>
+                    <td style="height: 4px; background: linear-gradient(90deg, #a8d8ea, #ffd700, #a8d8ea);"></td>
+                  </tr>
+                  
+                  <!-- Body Content -->
+                  <tr>
+                    <td style="padding: 40px; background: linear-gradient(180deg, #e8f4f8 0%, #fff9e6 50%, #ffefc2 100%);">
+                      <h2 style="color: #1a5276; text-align: center; margin-bottom: 8px; font-size: 26px; font-weight: bold;">Sua conta foi criada com sucesso!</h2>
+                      <p style="text-align: center; color: #5d6d7e; font-size: 15px; margin-bottom: 30px;">Estamos muito felizes em tê-lo conosco. Abaixo estão suas credenciais de acesso.</p>
+                      
+                      <!-- Credentials Box -->
+                      <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #f8fbfd; padding: 30px; border-radius: 20px; border: 2px solid #a8d8ea; margin-bottom: 25px;">
+                        <tr>
+                          <td style="text-align: center; padding-bottom: 20px;">
+                            <span style="font-size: 24px;">🔐</span>
+                            <h3 style="color: #1a5276; margin: 10px 0 0 0; font-size: 17px; font-weight: bold;">Suas Credenciais de Acesso</h3>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td>
+                            <!-- Email -->
+                            <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #ffffff; border-radius: 16px; border-left: 5px solid #ffd700; margin-bottom: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+                              <tr>
+                                <td style="padding: 20px 24px;">
+                                  <div style="color: #7f8c8d; font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 8px; font-weight: bold;">📧 Seu Email</div>
+                                  <div style="font-size: 18px; font-weight: bold; color: #1a5276; word-break: break-all;">${email}</div>
+                                </td>
+                              </tr>
+                            </table>
+                            <!-- Password -->
+                            <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #ffffff; border-radius: 16px; border-left: 5px solid #ffd700; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+                              <tr>
+                                <td style="padding: 20px 24px;">
+                                  <div style="color: #7f8c8d; font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 8px; font-weight: bold;">🔑 Sua Senha</div>
+                                  <div style="font-size: 18px; font-weight: bold; color: #1a5276; word-break: break-all;">${password}</div>
+                                </td>
+                              </tr>
+                            </table>
+                          </td>
+                        </tr>
+                      </table>
+                      
+                      <!-- Highlight Box -->
+                      <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #fff9e6; border: 2px dashed #ffd700; border-radius: 16px; margin-bottom: 25px;">
+                        <tr>
+                          <td style="padding: 20px; text-align: center;">
+                            <p style="margin: 0; color: #5d4e1d; font-weight: 500;">✨ Guarde suas credenciais em um lugar seguro!</p>
+                          </td>
+                        </tr>
+                      </table>
+                      
+                      <!-- Warning -->
+                      <table width="100%" cellpadding="0" cellspacing="0" style="background-color: #e8f8f5; border-radius: 16px; border-left: 5px solid #2ecc71; margin-bottom: 30px;">
+                        <tr>
+                          <td style="padding: 20px 24px;">
+                            <p style="margin: 0; color: #1e8449; font-size: 14px; line-height: 1.7;"><strong style="color: #145a32;">💡 Dica de Segurança:</strong> Recomendamos que você altere sua senha após o primeiro login para garantir maior proteção à sua conta.</p>
+                          </td>
+                        </tr>
+                      </table>
+                      
+                      <!-- Button -->
+                      <table width="100%" cellpadding="0" cellspacing="0">
+                        <tr>
+                          <td style="text-align: center; padding: 10px 0;">
+                            <a href="${Deno.env.get("SITE_URL") || "https://r6tube.lovable.app"}/auth" style="display: inline-block; background: linear-gradient(135deg, #ffd700, #ffb347); color: #5d4e1d; padding: 18px 50px; text-decoration: none; border-radius: 50px; font-weight: bold; font-size: 17px; box-shadow: 0 8px 25px rgba(255, 215, 0, 0.4);">🚀 Acessar Minha Conta</a>
+                          </td>
+                        </tr>
+                      </table>
+                      
+                      <p style="text-align: center; color: #7f8c8d; font-size: 14px; margin-top: 25px;">Precisa de ajuda? Entre em contato com nosso suporte.</p>
+                    </td>
+                  </tr>
+                  
+                  <!-- Footer -->
+                  <tr>
+                    <td style="text-align: center; padding: 25px 40px; background-color: #f8fbfd;">
+                      <div style="margin-bottom: 15px;">
+                        <span style="display: inline-block; width: 36px; height: 36px; background: linear-gradient(135deg, #a8d8ea, #87ceeb); border-radius: 50%; line-height: 36px; margin: 0 5px; font-size: 16px;">📺</span>
+                        <span style="display: inline-block; width: 36px; height: 36px; background: linear-gradient(135deg, #a8d8ea, #87ceeb); border-radius: 50%; line-height: 36px; margin: 0 5px; font-size: 16px;">💬</span>
+                        <span style="display: inline-block; width: 36px; height: 36px; background: linear-gradient(135deg, #a8d8ea, #87ceeb); border-radius: 50%; line-height: 36px; margin: 0 5px; font-size: 16px;">📱</span>
+                      </div>
+                      <p style="margin: 5px 0; color: #7f8c8d; font-size: 13px;"><strong>R6Tube</strong> - Sua plataforma de conteúdo exclusivo</p>
+                      <p style="margin: 5px 0; font-size: 11px; color: #a0aec0;">Este email foi enviado automaticamente. Por favor, não responda.</p>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+          </table>
         </body>
         </html>
       `;
