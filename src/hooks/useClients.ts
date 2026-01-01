@@ -49,7 +49,12 @@ export const useClients = () => {
         setClients((prev) => [data.client as Client, ...prev]);
       }
       
-      return { success: true, client: data.client };
+      return { 
+        success: true, 
+        client: data.client,
+        emailSent: data.emailSent || false,
+        emailError: data.emailError,
+      };
     } catch (error: any) {
       console.error("Error creating client:", error);
       return { success: false, error: error.message };
