@@ -86,8 +86,6 @@ Deno.serve(async (req) => {
 
     console.log('Creating user with admin API:', email);
 
-    console.log('Creating user with admin API:', email);
-
     // First, check if there's an existing auth user with this email
     const { data: existingUsers, error: listError } = await supabaseAdmin.auth.admin.listUsers();
     
