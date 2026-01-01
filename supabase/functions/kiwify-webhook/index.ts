@@ -41,8 +41,10 @@ Deno.serve(async (req) => {
 
     // Kiwify webhook structure
     // order_status: "paid", "refunded", "waiting_payment", "expired", "chargeback"
+    // webhook_event_type: "order_approved", "billet_created", etc.
     // Customer data is in payload.Customer
     const orderStatus = payload.order_status;
+    const webhookEventType = payload.webhook_event_type;
     const customer = payload.Customer;
 
     if (!customer) {
@@ -56,16 +58,21 @@ Deno.serve(async (req) => {
     const customerEmail = customer.email;
     const customerName = customer.full_name || customer.first_name || 'Cliente';
 
-    console.log(`Processing order for: ${customerName} (${customerEmail}), status: ${orderStatus}`);
+    console.log(`Processing order for: ${customerName} (${customerEmail}), status: ${orderStatus}, event: ${webhookEventType}`);
 
-    // Only process paid orders
-    if (orderStatus !== 'paid') {
-      console.log(`Order status is "${orderStatus}", skipping user creation`);
+    // Check if this is an approved order
+    // Kiwify sends order_status="paid" OR webhook_event_type="order_approved"
+    const isApproved = orderStatus === 'paid' || webhookEventType === 'order_approved';
+    
+    if (!isApproved) {
+      console.log(`Order not approved (status: "${orderStatus}", event: "${webhookEventType}"), skipping user creation`);
       return new Response(
-        JSON.stringify({ success: true, message: `Order status "${orderStatus}" does not require user creation` }),
+        JSON.stringify({ success: true, message: `Order not approved, skipping user creation` }),
         { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
+    
+    console.log('Order is approved! Creating user...');
 
     // Check if user already exists
     const { data: existingUsers } = await supabaseAdmin.auth.admin.listUsers();
