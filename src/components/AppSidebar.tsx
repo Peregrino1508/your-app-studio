@@ -8,6 +8,7 @@ import PlatformSettings from "@/components/PlatformSettings";
 import UserRegistrationAdmin from "@/components/UserRegistrationAdmin";
 import AllUsersAdmin from "@/components/AllUsersAdmin";
 import UserSettingsDialog from "@/components/UserSettingsDialog";
+import SmtpSettings from "@/components/SmtpSettings";
 
 interface AppSidebarProps {
   isOpen: boolean;
@@ -133,6 +134,11 @@ const AppSidebar = ({ isOpen, onClose, showManager, onToggleManager, onGoHome }:
             {/* All Users */}
             <div className="px-2">
               <AllUsersAdmin />
+            </div>
+
+            {/* SMTP Settings */}
+            <div className="px-2">
+              <SmtpSettings />
             </div>
 
             {/* Admin Panel Toggle */}
