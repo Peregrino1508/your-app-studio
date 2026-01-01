@@ -68,15 +68,51 @@ serve(async (req: Request): Promise<Response> => {
         <html>
         <head>
           <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1.0">
           <style>
-            body { font-family: Arial, sans-serif; background-color: #1a1a2e; color: #ffffff; padding: 20px; }
-            .container { max-width: 600px; margin: 0 auto; background-color: #16213e; border-radius: 10px; padding: 30px; }
+            body { 
+              font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+              background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+              color: #333333; 
+              padding: 40px 20px; 
+              margin: 0;
+            }
+            .container { 
+              max-width: 600px; 
+              margin: 0 auto; 
+              background-color: #ffffff; 
+              border-radius: 20px; 
+              padding: 40px; 
+              box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            }
             .header { text-align: center; margin-bottom: 30px; }
-            .logo { font-size: 32px; font-weight: bold; color: #e94560; }
-            .content { line-height: 1.6; }
-            .success { background-color: #0f3460; padding: 20px; border-radius: 8px; text-align: center; margin: 20px 0; }
-            .check { font-size: 48px; margin-bottom: 10px; }
-            .footer { text-align: center; margin-top: 30px; color: #888; font-size: 12px; }
+            .logo { 
+              font-size: 36px; 
+              font-weight: bold; 
+              background: linear-gradient(135deg, #e94560 0%, #ff6b8a 100%);
+              -webkit-background-clip: text;
+              -webkit-text-fill-color: transparent;
+              background-clip: text;
+            }
+            .content { line-height: 1.8; color: #555; }
+            .success { 
+              background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+              padding: 30px; 
+              border-radius: 16px; 
+              text-align: center; 
+              margin: 25px 0; 
+            }
+            .success h2 { color: #2d3748; margin: 10px 0; }
+            .success p { color: #4a5568; }
+            .check { font-size: 60px; margin-bottom: 15px; }
+            .footer { 
+              text-align: center; 
+              margin-top: 30px; 
+              color: #a0aec0; 
+              font-size: 13px; 
+              border-top: 1px solid #e2e8f0;
+              padding-top: 20px;
+            }
           </style>
         </head>
         <body>
@@ -90,7 +126,7 @@ serve(async (req: Request): Promise<Response> => {
                 <h2>Configurações de Email Funcionando!</h2>
                 <p>Este é um email de teste para confirmar que o envio de emails está correto.</p>
               </div>
-              <p>Se você recebeu este email, significa que o envio de emails está funcionando perfeitamente.</p>
+              <p style="text-align: center; color: #4a5568;">Se você recebeu este email, significa que o envio de emails está funcionando perfeitamente.</p>
             </div>
             <div class="footer">
               <p>Este é um email de teste automático do R6Tube.</p>
@@ -104,32 +140,127 @@ serve(async (req: Request): Promise<Response> => {
         <html>
         <head>
           <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1.0">
           <style>
-            body { font-family: Arial, sans-serif; background-color: #1a1a2e; color: #ffffff; padding: 20px; }
-            .container { max-width: 600px; margin: 0 auto; background-color: #16213e; border-radius: 10px; padding: 30px; }
+            body { 
+              font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+              background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+              color: #333333; 
+              padding: 40px 20px; 
+              margin: 0;
+            }
+            .container { 
+              max-width: 600px; 
+              margin: 0 auto; 
+              background-color: #ffffff; 
+              border-radius: 20px; 
+              padding: 40px; 
+              box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            }
             .header { text-align: center; margin-bottom: 30px; }
-            .logo { font-size: 32px; font-weight: bold; color: #e94560; }
-            .content { line-height: 1.6; }
-            .credentials { background-color: #0f3460; padding: 20px; border-radius: 8px; margin: 20px 0; }
-            .credential-item { margin: 10px 0; padding: 10px; background-color: #1a1a2e; border-radius: 5px; }
-            .credential-label { color: #888; font-size: 12px; text-transform: uppercase; margin-bottom: 5px; }
-            .credential-value { font-size: 16px; font-weight: bold; color: #e94560; word-break: break-all; }
-            .button { display: inline-block; background-color: #e94560; color: #ffffff; padding: 15px 30px; text-decoration: none; border-radius: 5px; font-weight: bold; margin: 20px 0; }
-            .warning { background-color: #f39c12; color: #000; padding: 15px; border-radius: 5px; margin: 20px 0; }
-            .footer { text-align: center; margin-top: 30px; color: #888; font-size: 12px; }
+            .logo { 
+              font-size: 36px; 
+              font-weight: bold; 
+              background: linear-gradient(135deg, #e94560 0%, #ff6b8a 100%);
+              -webkit-background-clip: text;
+              -webkit-text-fill-color: transparent;
+              background-clip: text;
+            }
+            .welcome-badge {
+              display: inline-block;
+              background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+              color: #c44536;
+              padding: 8px 20px;
+              border-radius: 50px;
+              font-size: 14px;
+              font-weight: 600;
+              margin-bottom: 15px;
+            }
+            .content { line-height: 1.8; color: #555; }
+            .content h2 { color: #2d3748; text-align: center; margin-bottom: 10px; }
+            .content > p { text-align: center; color: #718096; }
+            .credentials { 
+              background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
+              padding: 25px; 
+              border-radius: 16px; 
+              margin: 25px 0;
+              border: 1px solid #e2e8f0;
+            }
+            .credentials h3 { 
+              color: #2d3748; 
+              margin: 0 0 20px 0; 
+              font-size: 16px;
+              text-align: center;
+            }
+            .credential-item { 
+              margin: 12px 0; 
+              padding: 15px 20px; 
+              background-color: #ffffff; 
+              border-radius: 12px; 
+              border-left: 4px solid #e94560;
+              box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            }
+            .credential-label { 
+              color: #a0aec0; 
+              font-size: 11px; 
+              text-transform: uppercase; 
+              letter-spacing: 1px;
+              margin-bottom: 5px; 
+              font-weight: 600;
+            }
+            .credential-value { 
+              font-size: 18px; 
+              font-weight: bold; 
+              color: #e94560; 
+              word-break: break-all; 
+            }
+            .button { 
+              display: inline-block; 
+              background: linear-gradient(135deg, #e94560 0%, #ff6b8a 100%);
+              color: #ffffff !important; 
+              padding: 16px 40px; 
+              text-decoration: none; 
+              border-radius: 50px; 
+              font-weight: bold; 
+              font-size: 16px;
+              margin: 25px 0; 
+              box-shadow: 0 10px 30px rgba(233, 69, 96, 0.3);
+              transition: transform 0.2s;
+            }
+            .button:hover { transform: translateY(-2px); }
+            .warning { 
+              background: linear-gradient(135deg, #fff9db 0%, #ffeaa7 100%);
+              color: #744210; 
+              padding: 18px 20px; 
+              border-radius: 12px; 
+              margin: 25px 0;
+              border-left: 4px solid #f6ad55;
+              font-size: 14px;
+            }
+            .warning strong { color: #c05621; }
+            .footer { 
+              text-align: center; 
+              margin-top: 30px; 
+              color: #a0aec0; 
+              font-size: 13px; 
+              border-top: 1px solid #e2e8f0;
+              padding-top: 20px;
+            }
+            .emoji { font-size: 24px; margin-right: 8px; }
           </style>
         </head>
         <body>
           <div class="container">
             <div class="header">
               <div class="logo">R6Tube</div>
+              <div class="welcome-badge">🎉 Bem-vindo!</div>
             </div>
             <div class="content">
-              <h2>🎉 Bem-vindo ao R6Tube!</h2>
-              <p>Sua conta foi criada e suas credenciais de acesso estão prontas!</p>
+              <h2>Sua conta foi criada com sucesso!</h2>
+              <p>Suas credenciais de acesso estão prontas para uso.</p>
               
               <div class="credentials">
-                <h3>Suas Credenciais de Acesso:</h3>
+                <h3>📧 Suas Credenciais de Acesso</h3>
                 <div class="credential-item">
                   <div class="credential-label">Email</div>
                   <div class="credential-value">${email}</div>
@@ -141,16 +272,17 @@ serve(async (req: Request): Promise<Response> => {
               </div>
               
               <div class="warning">
-                ⚠️ <strong>Importante:</strong> Recomendamos que você altere sua senha após o primeiro login.
+                <span class="emoji">⚠️</span>
+                <strong>Importante:</strong> Recomendamos que você altere sua senha após o primeiro login para maior segurança.
               </div>
               
               <p style="text-align: center;">
                 <a href="${Deno.env.get("SITE_URL") || "https://r6tube.lovable.app"}/auth" class="button">
-                  Acessar Agora
+                  🚀 Acessar Agora
                 </a>
               </p>
               
-              <p>Se você tiver alguma dúvida, entre em contato conosco.</p>
+              <p style="text-align: center; color: #718096; font-size: 14px;">Se você tiver alguma dúvida, entre em contato conosco.</p>
             </div>
             <div class="footer">
               <p>Este email foi enviado automaticamente pelo R6Tube.</p>
