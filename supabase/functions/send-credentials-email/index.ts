@@ -51,11 +51,9 @@ serve(async (req: Request): Promise<Response> => {
       .limit(1)
       .single();
 
-    // Use SMTP settings for sender name, but always use Resend's default domain for sending
+    // Use SMTP settings for sender info, or defaults with verified domain
     const fromName = smtpSettings?.from_name || "R6Tube";
-    // IMPORTANT: Resend requires a verified domain. Use onboarding@resend.dev for testing
-    // or verify your own domain at https://resend.com/domains
-    const fromEmail = "onboarding@resend.dev";
+    const fromEmail = smtpSettings?.from_email || "noreply@r6produtosdigital.com";
 
     console.log(`Sending from: ${fromName} <${fromEmail}>`);
 
