@@ -163,8 +163,59 @@ Deno.serve(async (req) => {
 
     console.log('Client created successfully:', clientData.id);
 
+    // Try to send credentials email
+    let emailSent = false;
+    let emailError = null;
+    
+    try {
+      // Check if SMTP is configured and active
+      const { data: smtpSettings } = await supabaseAdmin
+        .from('smtp_settings')
+        .select('*')
+        .eq('is_active', true)
+        .limit(1)
+        .maybeSingle();
+
+      if (smtpSettings) {
+        console.log('SMTP configured, sending credentials email to:', email);
+        
+        // Call the send-credentials-email function
+        const emailResponse = await fetch(`${supabaseUrl}/functions/v1/send-credentials-email`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${supabaseServiceKey}`,
+          },
+          body: JSON.stringify({
+            to: email,
+            email: email,
+            password: password,
+          }),
+        });
+
+        if (emailResponse.ok) {
+          emailSent = true;
+          console.log('Credentials email sent successfully');
+        } else {
+          const errorData = await emailResponse.json();
+          emailError = errorData.error || 'Failed to send email';
+          console.error('Failed to send credentials email:', emailError);
+        }
+      } else {
+        console.log('SMTP not configured or not active, skipping email');
+      }
+    } catch (emailErr: unknown) {
+      console.error('Error sending credentials email:', emailErr);
+      emailError = emailErr instanceof Error ? emailErr.message : 'Unknown error';
+    }
+
     return new Response(
-      JSON.stringify({ success: true, client: clientData }),
+      JSON.stringify({ 
+        success: true, 
+        client: clientData,
+        emailSent,
+        emailError: emailError || undefined,
+      }),
       { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
 
