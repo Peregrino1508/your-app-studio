@@ -135,57 +135,57 @@ serve(async (req: Request): Promise<Response> => {
         </body>
         </html>
       `
-      : `<!DOCTYPE html>
-<html>
+      : `<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Bem-vindo ao R6Tube</title>
 </head>
 <body style="margin:0; padding:0; background-color:#a8d8ea; font-family:Arial,Helvetica,sans-serif;">
-<table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#a8d8ea; padding:40px 20px;">
+<table width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#a8d8ea" style="padding:40px 20px;">
 <tr>
 <td align="center">
-<table width="600" cellpadding="0" cellspacing="0" border="0" style="background-color:#ffffff; border-radius:16px;">
+<table width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="border-radius:16px;">
 <tr>
-<td align="center" style="background-color:#87ceeb; padding:40px 30px; border-radius:16px 16px 0 0;">
+<td align="center" bgcolor="#87ceeb" style="padding:40px 30px; border-radius:16px 16px 0 0;">
 <h1 style="margin:0; font-size:38px; color:#1a5276; font-weight:bold;">R6Tube Player</h1>
 <table cellpadding="0" cellspacing="0" border="0" style="margin-top:15px;">
 <tr>
-<td style="background-color:#ffd700; padding:12px 28px; border-radius:50px;">
-<span style="color:#5d4e1d; font-size:15px; font-weight:bold;">🎉 Bem-vindo à nossa plataforma!</span>
+<td bgcolor="#ffd700" style="padding:12px 28px; border-radius:50px;">
+<span style="color:#5d4e1d; font-size:15px; font-weight:bold;">Bem-vindo a nossa plataforma!</span>
 </td>
 </tr>
 </table>
 </td>
 </tr>
 <tr>
-<td style="height:4px; background-color:#ffd700;"></td>
+<td height="4" bgcolor="#ffd700"></td>
 </tr>
 <tr>
-<td style="padding:40px 30px; background-color:#e8f4f8;">
+<td bgcolor="#e8f4f8" style="padding:40px 30px;">
 <h2 style="margin:0 0 8px 0; text-align:center; color:#1a5276; font-size:24px;">Sua conta foi criada com sucesso!</h2>
-<p style="margin:0 0 30px 0; text-align:center; color:#5d6d7e; font-size:15px;">Estamos muito felizes em tê-lo conosco. Abaixo estão suas credenciais de acesso.</p>
-<table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#ffffff; border:2px solid #a8d8ea; border-radius:12px; margin-bottom:25px;">
+<p style="margin:0 0 30px 0; text-align:center; color:#5d6d7e; font-size:15px;">Estamos muito felizes em te-lo conosco. Abaixo estao suas credenciais de acesso.</p>
+<table width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="border:2px solid #a8d8ea; border-radius:12px; margin-bottom:25px;">
 <tr>
 <td align="center" style="padding:20px 20px 10px 20px;">
-<span style="font-size:24px;">🔐</span>
 <h3 style="margin:10px 0 0 0; color:#1a5276; font-size:17px; font-weight:bold;">Suas Credenciais de Acesso</h3>
 </td>
 </tr>
 <tr>
 <td style="padding:10px 20px 20px 20px;">
-<table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f8f9fa; border-left:5px solid #ffd700; border-radius:8px; margin-bottom:15px;">
+<table width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f8f9fa" style="border-left:5px solid #ffd700; border-radius:8px; margin-bottom:15px;">
 <tr>
 <td style="padding:15px 20px;">
-<p style="margin:0 0 5px 0; color:#7f8c8d; font-size:11px; text-transform:uppercase; letter-spacing:1px; font-weight:bold;">📧 SEU EMAIL</p>
+<p style="margin:0 0 5px 0; color:#7f8c8d; font-size:11px; text-transform:uppercase; letter-spacing:1px; font-weight:bold;">SEU EMAIL</p>
 <p style="margin:0; color:#1a5276; font-size:16px; font-weight:bold;">${email}</p>
 </td>
 </tr>
 </table>
-<table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f8f9fa; border-left:5px solid #ffd700; border-radius:8px;">
+<table width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f8f9fa" style="border-left:5px solid #ffd700; border-radius:8px;">
 <tr>
 <td style="padding:15px 20px;">
-<p style="margin:0 0 5px 0; color:#7f8c8d; font-size:11px; text-transform:uppercase; letter-spacing:1px; font-weight:bold;">🔑 SUA SENHA</p>
+<p style="margin:0 0 5px 0; color:#7f8c8d; font-size:11px; text-transform:uppercase; letter-spacing:1px; font-weight:bold;">SUA SENHA</p>
 <p style="margin:0; color:#1a5276; font-size:16px; font-weight:bold;">${password}</p>
 </td>
 </tr>
@@ -193,17 +193,17 @@ serve(async (req: Request): Promise<Response> => {
 </td>
 </tr>
 </table>
-<table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#fff9e6; border:2px dashed #ffd700; border-radius:12px; margin-bottom:25px;">
+<table width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#fff9e6" style="border:2px dashed #ffd700; border-radius:12px; margin-bottom:25px;">
 <tr>
 <td align="center" style="padding:15px 20px;">
-<p style="margin:0; color:#5d4e1d; font-size:14px;">✨ Guarde suas credenciais em um lugar seguro!</p>
+<p style="margin:0; color:#5d4e1d; font-size:14px;">Guarde suas credenciais em um lugar seguro!</p>
 </td>
 </tr>
 </table>
-<table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#d4edda; border-left:5px solid #28a745; border-radius:8px; margin-bottom:30px;">
+<table width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#d4edda" style="border-left:5px solid #28a745; border-radius:8px; margin-bottom:30px;">
 <tr>
 <td style="padding:15px 20px;">
-<p style="margin:0; color:#155724; font-size:14px; line-height:1.6;"><strong>💡 Dica de Segurança:</strong> Recomendamos que você altere sua senha após o primeiro login.</p>
+<p style="margin:0; color:#155724; font-size:14px; line-height:1.6;"><strong>Dica de Seguranca:</strong> Recomendamos que voce altere sua senha apos o primeiro login.</p>
 </td>
 </tr>
 </table>
@@ -212,8 +212,8 @@ serve(async (req: Request): Promise<Response> => {
 <td align="center" style="padding:10px 0;">
 <table cellpadding="0" cellspacing="0" border="0">
 <tr>
-<td style="background-color:#ffd700; border-radius:50px;">
-<a href="https://r6tubeplayer.lovable.app/auth" style="display:inline-block; padding:16px 40px; color:#5d4e1d; font-size:16px; font-weight:bold; text-decoration:none;">🚀 Acessar Minha Conta</a>
+<td bgcolor="#ffd700" style="border-radius:50px;">
+<a href="https://r6tubeplayer.lovable.app/auth" style="display:inline-block; padding:16px 40px; color:#5d4e1d; font-size:16px; font-weight:bold; text-decoration:none;">Acessar Minha Conta</a>
 </td>
 </tr>
 </table>
@@ -224,9 +224,9 @@ serve(async (req: Request): Promise<Response> => {
 </td>
 </tr>
 <tr>
-<td align="center" style="padding:25px 30px; background-color:#f8f9fa; border-radius:0 0 16px 16px;">
-<p style="margin:0 0 5px 0; color:#7f8c8d; font-size:13px;"><strong>R6Tube</strong> - Sua plataforma de conteúdo exclusivo</p>
-<p style="margin:0; font-size:11px; color:#adb5bd;">Este email foi enviado automaticamente. Por favor, não responda.</p>
+<td align="center" bgcolor="#f8f9fa" style="padding:25px 30px; border-radius:0 0 16px 16px;">
+<p style="margin:0 0 5px 0; color:#7f8c8d; font-size:13px;"><strong>R6Tube</strong> - Sua plataforma de conteudo exclusivo</p>
+<p style="margin:0; font-size:11px; color:#adb5bd;">Este email foi enviado automaticamente. Por favor, nao responda.</p>
 </td>
 </tr>
 </table>
