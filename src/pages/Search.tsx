@@ -85,7 +85,7 @@ const Search = () => {
   return (
     <div className="min-h-screen bg-secondary/30">
       {/* Header with Sidebar */}
-      <Header onGoHome={() => navigate("/")} />
+      <Header onGoHome={() => navigate("/")} hideSearch />
       
       {/* Search Sub-Header */}
       <div className="sticky top-14 z-30 bg-secondary/50 backdrop-blur-sm border-b border-border">
