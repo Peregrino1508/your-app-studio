@@ -709,12 +709,12 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
                 {(newChannelVisibility === 'private' || newChannelVisibility === 'both') && clients.length > 0 && (
                   <div>
                     <Label htmlFor="channelClient">Atribuir a um Cliente Específico (opcional)</Label>
-                    <Select value={newChannelClientId} onValueChange={setNewChannelClientId}>
+                    <Select value={newChannelClientId || "none"} onValueChange={(v) => setNewChannelClientId(v === "none" ? "" : v)}>
                       <SelectTrigger>
                         <SelectValue placeholder="Selecione um cliente (opcional)" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="">Nenhum (disponível para todos os clientes)</SelectItem>
+                        <SelectItem value="none">Nenhum (disponível para todos os clientes)</SelectItem>
                         {clients.map((client) => (
                           <SelectItem key={client.id} value={client.id}>
                             {client.name} ({client.email})
@@ -1566,12 +1566,12 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
             {clients.length > 0 && (
               <div>
                 <Label>Vincular a Cliente</Label>
-                <Select value={newChannelClientId} onValueChange={setNewChannelClientId}>
+                <Select value={newChannelClientId || "none"} onValueChange={(v) => setNewChannelClientId(v === "none" ? "" : v)}>
                   <SelectTrigger>
                     <SelectValue placeholder="Nenhum cliente" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">Nenhum</SelectItem>
+                    <SelectItem value="none">Nenhum</SelectItem>
                     {clients.map((client) => (
                       <SelectItem key={client.id} value={client.id}>
                         {client.name}
