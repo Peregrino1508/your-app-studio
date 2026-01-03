@@ -180,6 +180,50 @@ export type Database = {
         }
         Relationships: []
       }
+      live_streams: {
+        Row: {
+          client_id: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          is_live: boolean
+          title: string
+          updated_at: string
+          visibility: string
+          youtube_video_id: string
+        }
+        Insert: {
+          client_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_live?: boolean
+          title: string
+          updated_at?: string
+          visibility?: string
+          youtube_video_id: string
+        }
+        Update: {
+          client_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          is_live?: boolean
+          title?: string
+          updated_at?: string
+          visibility?: string
+          youtube_video_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "live_streams_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           address: string | null
