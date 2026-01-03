@@ -36,7 +36,7 @@ const CategoryChips = ({
   const [showLive, setShowLive] = useState(false);
   const [selectedStream, setSelectedStream] = useState<LiveStream | null>(null);
   const [user, setUser] = useState<any>(null);
-  const { accessMode } = useCurrentUserAccess();
+  const { accessMode, isLoading: isAccessLoading } = useCurrentUserAccess();
   const visibleCount = 6;
   
   const visibleCategories = isExpanded ? categories : categories.slice(0, visibleCount);
@@ -99,21 +99,28 @@ const CategoryChips = ({
     // Admins can see all lives
     if (isAdmin) return true;
     
-    // Determine user's actual access areas
+    // While loading access mode, don't show any lives to non-admins
+    // This prevents showing lives before we know the user's real permissions
+    if (isAccessLoading) return false;
+    
+    // If user is not logged in, don't show any lives
+    if (!user) return false;
+    
+    // Determine user's actual access areas based on their access_mode setting
     const userCanAccessPublic = accessMode === 'public_only' || accessMode === 'both';
     const userCanAccessPrivate = accessMode === 'private_only' || accessMode === 'both';
     
-    // 'both' visibility - user must have access to at least one area
+    // 'both' visibility - user can see if they have access to at least one area
     if (stream.visibility === 'both') {
       return userCanAccessPublic || userCanAccessPrivate;
     }
     
-    // 'public' visibility - only users with public access can see
+    // 'public' visibility - ONLY users with public access can see
     if (stream.visibility === 'public') {
       return userCanAccessPublic;
     }
     
-    // 'private' visibility - only users with private access can see
+    // 'private' visibility - ONLY users with private access can see
     if (stream.visibility === 'private') {
       return userCanAccessPrivate;
     }
