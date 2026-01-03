@@ -14,6 +14,7 @@ export const categories: Category[] = [
   { id: "ai", name: "Inteligência Artificial" },
   { id: "movies", name: "Filmes" },
   { id: "series", name: "Séries" },
+  { id: "novelas", name: "Novelas" },
   { id: "doramas", name: "Doramas" },
   { id: "documentaries", name: "Documentários" },
   { id: "comedy", name: "Comédia" },
