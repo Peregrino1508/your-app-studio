@@ -133,9 +133,9 @@ const AppSidebar = ({ isOpen, onClose, showManager, onToggleManager, onGoHome }:
                     onToggleManager();
                     onClose();
                   }}
-                  className={`w-full flex items-center gap-4 px-4 py-3 rounded-lg transition-colors text-left ${
+                  className={`w-full flex items-center gap-4 px-4 py-3 rounded-lg border border-border transition-colors text-left ${
                     showManager 
-                      ? "bg-primary text-primary-foreground" 
+                      ? "bg-primary text-primary-foreground border-primary" 
                       : "hover:bg-accent text-foreground"
                   }`}
                 >
