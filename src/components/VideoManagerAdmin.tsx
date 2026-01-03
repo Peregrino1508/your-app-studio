@@ -142,9 +142,12 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
 
     setIsSubmitting(true);
 
+    // Usa a thumbnail da série se disponível, senão gera a partir do Google Drive
+    const thumbnail = selectedSeries?.thumbnail_url || `https://drive.google.com/thumbnail?id=${driveId}&sz=w640`;
+
     const videoData = {
       title: formData.title,
-      thumbnail: `https://drive.google.com/thumbnail?id=${driveId}&sz=w640`,
+      thumbnail,
       channelName: selectedChannel?.name || "Meu Canal",
       channelAvatar: selectedChannel?.avatar_url || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&h=100&fit=crop",
       views: editingVideo?.views || "0 visualizações",
