@@ -14,10 +14,12 @@ import SmtpSettings from "@/components/SmtpSettings";
 interface AppSidebarProps {
   isOpen: boolean;
   onClose: () => void;
+  showManager?: boolean;
+  onToggleManager?: () => void;
   onGoHome?: () => void;
 }
 
-const AppSidebar = ({ isOpen, onClose, onGoHome }: AppSidebarProps) => {
+const AppSidebar = ({ isOpen, onClose, showManager, onToggleManager, onGoHome }: AppSidebarProps) => {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, isAdmin } = useAuth();
@@ -127,13 +129,21 @@ const AppSidebar = ({ isOpen, onClose, onGoHome }: AppSidebarProps) => {
             <div className="px-2">
               <button
                 onClick={() => {
-                  navigate("/create");
+                  if (onToggleManager) {
+                    onToggleManager();
+                  } else {
+                    navigate("/");
+                  }
                   onClose();
                 }}
-                className="w-full flex items-center gap-4 px-4 py-3 rounded-lg border border-border transition-colors text-left hover:bg-accent text-foreground"
+                className={`w-full flex items-center gap-4 px-4 py-3 rounded-lg border border-border transition-colors text-left ${
+                  showManager 
+                    ? "bg-primary text-primary-foreground border-primary" 
+                    : "hover:bg-accent text-foreground"
+                }`}
               >
                 <Settings className="w-5 h-5" />
-                <span className="font-medium">Painel Admin</span>
+                <span className="font-medium">{showManager ? "Ocultar Admin" : "Painel Admin"}</span>
               </button>
             </div>
 

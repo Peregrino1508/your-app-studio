@@ -369,7 +369,7 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-secondary/30">
-      <Header onSearch={handleSearch} onGoHome={handleGoHome} />
+      <Header onSearch={handleSearch} showManager={showManager} onToggleManager={() => setShowManager(!showManager)} onGoHome={handleGoHome} />
       
       {/* Admin View Mode Toggle - For admins outside manager panel */}
       {isAdmin && !showManager && !currentClient && (
