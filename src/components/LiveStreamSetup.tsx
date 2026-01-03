@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Radio, Copy, ExternalLink, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,9 +13,20 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { toast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
 
 interface LiveStreamSetupProps {
   onClose?: () => void;
+}
+
+interface LiveStream {
+  id: string;
+  title: string;
+  youtube_video_id: string;
+  visibility: string;
+  is_live: boolean;
+  created_by: string | null;
 }
 
 const LiveStreamSetup = ({ onClose }: LiveStreamSetupProps) => {
@@ -25,6 +36,37 @@ const LiveStreamSetup = ({ onClose }: LiveStreamSetupProps) => {
   const [youtubeInput, setYoutubeInput] = useState("");
   const [streamTitle, setStreamTitle] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
+  const [currentStreamId, setCurrentStreamId] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const { user } = useAuth();
+
+  // Check for existing active stream on mount
+  useEffect(() => {
+    const checkActiveStream = async () => {
+      if (!user) return;
+
+      const { data, error } = await supabase
+        .from("live_streams" as any)
+        .select("*")
+        .eq("is_live", true)
+        .eq("created_by", user.id)
+        .maybeSingle();
+
+      if (!error && data) {
+        const stream = data as unknown as LiveStream;
+        setCurrentStreamId(stream.id);
+        setStreamTitle(stream.title);
+        setYoutubeVideoId(stream.youtube_video_id);
+        setYoutubeInput(stream.youtube_video_id);
+        setVisibility(stream.visibility as "public" | "private");
+        setIsStreaming(true);
+      }
+    };
+
+    if (isOpen) {
+      checkActiveStream();
+    }
+  }, [isOpen, user]);
 
   // Extrai o ID do vídeo de diferentes formatos de URL do YouTube
   const extractYoutubeVideoId = (input: string): string => {
@@ -71,7 +113,7 @@ const LiveStreamSetup = ({ onClose }: LiveStreamSetupProps) => {
     setYoutubeVideoId(extractedId);
   };
 
-  const handleStartStream = () => {
+  const handleStartStream = async () => {
     if (!youtubeVideoId.trim()) {
       toast({
         title: "ID do vídeo necessário",
@@ -90,21 +132,77 @@ const LiveStreamSetup = ({ onClose }: LiveStreamSetupProps) => {
       return;
     }
 
-    setIsStreaming(true);
-    toast({
-      title: "Transmissão iniciada!",
-      description: `Sua live "${streamTitle}" está ${visibility === "public" ? "pública" : "privada"}.`,
-    });
+    setIsLoading(true);
+
+    try {
+      const { data, error } = await supabase
+        .from("live_streams" as any)
+        .insert({
+          title: streamTitle.trim(),
+          youtube_video_id: youtubeVideoId.trim(),
+          visibility,
+          is_live: true,
+          created_by: user?.id,
+        })
+        .select()
+        .single();
+
+      if (error) throw error;
+
+      const stream = data as unknown as LiveStream;
+      setCurrentStreamId(stream.id);
+      setIsStreaming(true);
+      toast({
+        title: "Transmissão iniciada!",
+        description: `Sua live "${streamTitle}" está ${visibility === "public" ? "pública" : "privada"}.`,
+      });
+    } catch (error: any) {
+      console.error("Error starting stream:", error);
+      toast({
+        title: "Erro ao iniciar transmissão",
+        description: error.message || "Tente novamente.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  const handleStopStream = () => {
-    setIsStreaming(false);
-    toast({
-      title: "Transmissão encerrada",
-      description: "Sua live foi finalizada com sucesso.",
-    });
-    setIsOpen(false);
-    onClose?.();
+  const handleStopStream = async () => {
+    if (!currentStreamId) return;
+
+    setIsLoading(true);
+
+    try {
+      const { error } = await supabase
+        .from("live_streams" as any)
+        .update({ is_live: false })
+        .eq("id", currentStreamId);
+
+      if (error) throw error;
+
+      setIsStreaming(false);
+      setCurrentStreamId(null);
+      setStreamTitle("");
+      setYoutubeVideoId("");
+      setYoutubeInput("");
+      
+      toast({
+        title: "Transmissão encerrada",
+        description: "Sua live foi finalizada com sucesso.",
+      });
+      setIsOpen(false);
+      onClose?.();
+    } catch (error: any) {
+      console.error("Error stopping stream:", error);
+      toast({
+        title: "Erro ao encerrar transmissão",
+        description: error.message || "Tente novamente.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const copyToClipboard = (text: string, label: string) => {
@@ -181,7 +279,7 @@ const LiveStreamSetup = ({ onClose }: LiveStreamSetupProps) => {
               placeholder="Ex: Live de Jogos - Episódio 1"
               value={streamTitle}
               onChange={(e) => setStreamTitle(e.target.value)}
-              disabled={isStreaming}
+              disabled={isStreaming || isLoading}
             />
           </div>
 
@@ -194,7 +292,7 @@ const LiveStreamSetup = ({ onClose }: LiveStreamSetupProps) => {
                 placeholder="Cole a URL ou ID do YouTube (ex: https://youtube.com/live/xxx ou dQw4w9WgXcQ)"
                 value={youtubeInput}
                 onChange={(e) => handleYoutubeInputChange(e.target.value)}
-                disabled={isStreaming}
+                disabled={isStreaming || isLoading}
               />
               {youtubeVideoId && (
                 <Button
@@ -222,7 +320,7 @@ const LiveStreamSetup = ({ onClose }: LiveStreamSetupProps) => {
             <RadioGroup
               value={visibility}
               onValueChange={(v) => setVisibility(v as "public" | "private")}
-              disabled={isStreaming}
+              disabled={isStreaming || isLoading}
               className="flex gap-4"
             >
               <div className="flex items-center space-x-2">
@@ -269,15 +367,17 @@ const LiveStreamSetup = ({ onClose }: LiveStreamSetupProps) => {
                   variant="outline"
                   className="flex-1"
                   onClick={() => setIsOpen(false)}
+                  disabled={isLoading}
                 >
                   Cancelar
                 </Button>
                 <Button
                   className="flex-1 bg-destructive hover:bg-destructive/90"
                   onClick={handleStartStream}
+                  disabled={isLoading}
                 >
                   <Radio className="w-4 h-4 mr-2" />
-                  Iniciar Transmissão
+                  {isLoading ? "Iniciando..." : "Iniciar Transmissão"}
                 </Button>
               </>
             ) : (
@@ -285,8 +385,9 @@ const LiveStreamSetup = ({ onClose }: LiveStreamSetupProps) => {
                 variant="destructive"
                 className="w-full"
                 onClick={handleStopStream}
+                disabled={isLoading}
               >
-                Encerrar Transmissão
+                {isLoading ? "Encerrando..." : "Encerrar Transmissão"}
               </Button>
             )}
           </div>
