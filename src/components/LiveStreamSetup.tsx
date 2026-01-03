@@ -174,9 +174,10 @@ const LiveStreamSetup = ({ onClose }: LiveStreamSetupProps) => {
     setIsLoading(true);
 
     try {
+      // Delete the stream completely instead of just marking as not live
       const { error } = await supabase
         .from("live_streams" as any)
-        .update({ is_live: false })
+        .delete()
         .eq("id", currentStreamId);
 
       if (error) throw error;
@@ -189,7 +190,7 @@ const LiveStreamSetup = ({ onClose }: LiveStreamSetupProps) => {
       
       toast({
         title: "Transmissão encerrada",
-        description: "Sua live foi finalizada com sucesso.",
+        description: "Sua live foi finalizada e removida.",
       });
       setIsOpen(false);
       onClose?.();
