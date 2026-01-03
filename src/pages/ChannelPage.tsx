@@ -73,7 +73,17 @@ const ChannelPage = () => {
   };
 
   if (selectedVideo) {
-    return <VideoPlayer video={selectedVideo} onBack={handleBackFromPlayer} />;
+    return (
+      <VideoPlayer 
+        video={selectedVideo} 
+        onBack={handleBackFromPlayer}
+        allVideos={channelVideos}
+        onVideoChange={async (video) => {
+          await registerViewOnClick(video.id);
+          setSelectedVideo(video);
+        }}
+      />
+    );
   }
 
   const isLoading = isLoadingAuth || isLoadingChannels || isLoadingVideos;

@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Video } from "@/types/video";
 import { ArrowLeft, ThumbsUp, ThumbsDown, Share2, MoreHorizontal, Bell, BellOff } from "lucide-react";
@@ -6,11 +5,14 @@ import { useVideoInteractions } from "@/hooks/useVideoInteractions";
 import { useChannelSubscription } from "@/hooks/useChannelSubscription";
 import { useAuth } from "@/hooks/useAuth";
 import VideoComments from "./VideoComments";
+import RecommendedVideos from "./RecommendedVideos";
 import { toast } from "@/hooks/use-toast";
 
 interface VideoPlayerProps {
   video: Video;
   onBack: () => void;
+  allVideos?: Video[];
+  onVideoChange?: (video: Video) => void;
 }
 
 const formatViewCount = (count: number): string => {
@@ -40,7 +42,7 @@ const formatSubscriberCount = (count: number): string => {
   return `${count} inscritos`;
 };
 
-const VideoPlayer = ({ video, onBack }: VideoPlayerProps) => {
+const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlayerProps) => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { stats, userReaction, handleReaction } = useVideoInteractions(video.id);
@@ -51,7 +53,7 @@ const VideoPlayer = ({ video, onBack }: VideoPlayerProps) => {
 
   const handleChannelClick = () => {
     if (video.channelId) {
-      onBack(); // Close the video player first
+      onBack();
       navigate(`/channel/${video.channelId}`);
     }
   };
@@ -97,176 +99,210 @@ const VideoPlayer = ({ video, onBack }: VideoPlayerProps) => {
     toggleSubscription();
   };
 
+  const handleRecommendedVideoClick = (recommendedVideo: Video) => {
+    if (onVideoChange) {
+      onVideoChange(recommendedVideo);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background animate-fade-in">
-      {/* Video Player */}
-      <div className="relative bg-background">
-        <button 
-          onClick={onBack}
-          className="absolute top-4 left-4 z-10 p-2 bg-background/80 backdrop-blur rounded-full hover:bg-background transition-colors"
-        >
-          <ArrowLeft className="w-5 h-5 text-foreground" />
-        </button>
-        <div className="aspect-video bg-secondary relative overflow-hidden">
-          {video.videoUrl.includes("drive.google.com") ? (
-            <>
-              <iframe
-                src={video.videoUrl}
-                className="w-full h-full"
-                allow="autoplay; encrypted-media"
-                allowFullScreen
-              />
-              {/* Overlay para bloquear o botão de pop-out do Google Drive */}
+      {/* Back Button - Fixed */}
+      <button 
+        onClick={onBack}
+        className="fixed top-4 left-4 z-50 p-2 bg-background/80 backdrop-blur rounded-full hover:bg-background transition-colors"
+      >
+        <ArrowLeft className="w-5 h-5 text-foreground" />
+      </button>
+
+      {/* Main Layout - Video + Sidebar */}
+      <div className="flex flex-col lg:flex-row gap-6 p-4 pt-16 lg:pt-4 max-w-[1800px] mx-auto">
+        {/* Left Side - Main Video */}
+        <div className="flex-1 min-w-0">
+          {/* Video Player */}
+          <div className="relative bg-background rounded-xl overflow-hidden">
+            <div className="aspect-video bg-secondary relative overflow-hidden rounded-xl">
+              {video.videoUrl.includes("drive.google.com") ? (
+                <>
+                  <iframe
+                    src={video.videoUrl}
+                    className="w-full h-full"
+                    allow="autoplay; encrypted-media"
+                    allowFullScreen
+                  />
+                  {/* Overlay para bloquear o botão de pop-out do Google Drive */}
+                  <div 
+                    className="absolute top-0 right-0 w-20 h-14 z-20"
+                    style={{ 
+                      pointerEvents: 'all',
+                      background: 'transparent'
+                    }}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      return false;
+                    }}
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      return false;
+                    }}
+                    onTouchStart={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                    }}
+                  />
+                </>
+              ) : (
+                <video
+                  src={video.videoUrl}
+                  poster={video.thumbnail}
+                  controls
+                  autoPlay
+                  className="w-full h-full object-contain"
+                />
+              )}
+            </div>
+          </div>
+
+          {/* Video Info */}
+          <div className="mt-4 space-y-4">
+            <h1 className="text-xl font-semibold text-foreground leading-snug">
+              {video.title}
+            </h1>
+            
+            <p className="text-sm text-muted-foreground">
+              {formatViewCount(stats.viewCount)} • {video.uploadedAt}
+            </p>
+
+            {/* Actions */}
+            <div className="flex gap-2 overflow-x-auto hide-scrollbar py-2">
+              <button 
+                onClick={() => handleReaction('like')}
+                className={`flex items-center gap-2 px-4 py-2 rounded-full transition-colors ${
+                  userReaction.type === 'like' 
+                    ? 'bg-primary text-primary-foreground' 
+                    : 'bg-secondary hover:bg-accent'
+                }`}
+              >
+                <ThumbsUp className={`w-5 h-5 ${userReaction.type === 'like' ? 'fill-current' : ''}`} />
+                <span className="text-sm font-medium">{formatCount(stats.likeCount)}</span>
+              </button>
+              <button 
+                onClick={() => handleReaction('dislike')}
+                className={`flex items-center gap-2 px-4 py-2 rounded-full transition-colors ${
+                  userReaction.type === 'dislike' 
+                    ? 'bg-destructive text-destructive-foreground' 
+                    : 'bg-secondary hover:bg-accent'
+                }`}
+              >
+                <ThumbsDown className={`w-5 h-5 ${userReaction.type === 'dislike' ? 'fill-current' : ''}`} />
+                <span className="text-sm font-medium">{formatCount(stats.dislikeCount)}</span>
+              </button>
+              <button 
+                onClick={handleShare}
+                className="flex items-center gap-2 bg-secondary hover:bg-accent px-4 py-2 rounded-full transition-colors"
+              >
+                <Share2 className="w-5 h-5" />
+                <span className="text-sm font-medium">Compartilhar</span>
+              </button>
+              <button className="flex items-center gap-2 bg-secondary hover:bg-accent px-4 py-2 rounded-full transition-colors">
+                <MoreHorizontal className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Channel Info */}
+            <div className="flex items-center justify-between py-3 border-t border-b border-border">
               <div 
-                className="absolute top-0 right-0 w-20 h-14 z-20"
-                style={{ 
-                  pointerEvents: 'all',
-                  background: 'transparent'
-                }}
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  return false;
-                }}
-                onMouseDown={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  return false;
-                }}
-                onTouchStart={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                }}
-              />
-            </>
-          ) : (
-            <video
-              src={video.videoUrl}
-              poster={video.thumbnail}
-              controls
-              autoPlay
-              className="w-full h-full object-contain"
+                className={`flex items-center gap-3 ${video.channelId ? 'cursor-pointer hover:opacity-80 transition-opacity' : ''}`}
+                onClick={handleChannelClick}
+              >
+                <img
+                  src={video.channelAvatar}
+                  alt={video.channelName}
+                  className="w-10 h-10 rounded-full object-cover"
+                />
+                <div>
+                  <p className="text-sm font-medium text-foreground">{video.channelName}</p>
+                  <p className="text-xs text-muted-foreground">{formatSubscriberCount(subscriberCount)}</p>
+                </div>
+              </div>
+              <button 
+                onClick={handleSubscribeClick}
+                disabled={isSubLoading || !video.channelId}
+                className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-colors disabled:opacity-50 ${
+                  isSubscribed
+                    ? 'bg-secondary text-foreground hover:bg-accent'
+                    : 'bg-primary text-primary-foreground hover:bg-primary/90'
+                }`}
+              >
+                {isSubscribed ? (
+                  <>
+                    <BellOff className="w-4 h-4" />
+                    Inscrito
+                  </>
+                ) : (
+                  <>
+                    <Bell className="w-4 h-4" />
+                    Inscrever-se
+                  </>
+                )}
+              </button>
+            </div>
+
+            {/* Description */}
+            <div className="bg-secondary rounded-xl p-3 space-y-2">
+              {/* Series/Season/Episode Info */}
+              {(video.seriesName || video.seasonName || video.episodeNumber) && (
+                <div className="flex flex-wrap gap-2 text-xs">
+                  {video.seriesName && (
+                    <span className="bg-primary/10 text-primary px-2 py-1 rounded-full">
+                      📺 {video.seriesName}
+                    </span>
+                  )}
+                  {video.seasonName && (
+                    <span className="bg-accent/50 text-foreground px-2 py-1 rounded-full">
+                      {video.seasonName}
+                    </span>
+                  )}
+                  {video.episodeNumber && (
+                    <span className="bg-muted text-muted-foreground px-2 py-1 rounded-full">
+                      Capítulo {video.episodeNumber}
+                    </span>
+                  )}
+                </div>
+              )}
+              
+              {/* Custom Description */}
+              <p className="text-sm text-foreground">
+                {video.description || `Assista ${video.title}. Não se esqueça de curtir e se inscrever no canal para mais conteúdo!`}
+              </p>
+            </div>
+
+            {/* Comments */}
+            <VideoComments videoId={video.id} />
+          </div>
+        </div>
+
+        {/* Right Side - Recommended Videos (Hidden on Mobile, Visible on Desktop) */}
+        <div className="hidden lg:block w-[400px] flex-shrink-0">
+          <div className="sticky top-4">
+            <RecommendedVideos 
+              videos={allVideos} 
+              currentVideoId={video.id}
+              onVideoClick={handleRecommendedVideoClick}
             />
-          )}
+          </div>
         </div>
       </div>
 
-      {/* Video Info */}
-      <div className="p-4 space-y-4">
-        <h1 className="text-lg font-semibold text-foreground leading-snug">
-          {video.title}
-        </h1>
-        
-        <p className="text-sm text-muted-foreground">
-          {formatViewCount(stats.viewCount)} • {video.uploadedAt}
-        </p>
-
-        {/* Actions */}
-        <div className="flex gap-2 overflow-x-auto hide-scrollbar py-2">
-          <button 
-            onClick={() => handleReaction('like')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-full transition-colors ${
-              userReaction.type === 'like' 
-                ? 'bg-primary text-primary-foreground' 
-                : 'bg-secondary hover:bg-accent'
-            }`}
-          >
-            <ThumbsUp className={`w-5 h-5 ${userReaction.type === 'like' ? 'fill-current' : ''}`} />
-            <span className="text-sm font-medium">{formatCount(stats.likeCount)}</span>
-          </button>
-          <button 
-            onClick={() => handleReaction('dislike')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-full transition-colors ${
-              userReaction.type === 'dislike' 
-                ? 'bg-destructive text-destructive-foreground' 
-                : 'bg-secondary hover:bg-accent'
-            }`}
-          >
-            <ThumbsDown className={`w-5 h-5 ${userReaction.type === 'dislike' ? 'fill-current' : ''}`} />
-            <span className="text-sm font-medium">{formatCount(stats.dislikeCount)}</span>
-          </button>
-          <button 
-            onClick={handleShare}
-            className="flex items-center gap-2 bg-secondary hover:bg-accent px-4 py-2 rounded-full transition-colors"
-          >
-            <Share2 className="w-5 h-5" />
-            <span className="text-sm font-medium">Compartilhar</span>
-          </button>
-          <button className="flex items-center gap-2 bg-secondary hover:bg-accent px-4 py-2 rounded-full transition-colors">
-            <MoreHorizontal className="w-5 h-5" />
-          </button>
-        </div>
-
-        {/* Channel Info */}
-        <div className="flex items-center justify-between py-3 border-t border-b border-border">
-          <div 
-            className={`flex items-center gap-3 ${video.channelId ? 'cursor-pointer hover:opacity-80 transition-opacity' : ''}`}
-            onClick={handleChannelClick}
-          >
-            <img
-              src={video.channelAvatar}
-              alt={video.channelName}
-              className="w-10 h-10 rounded-full object-cover"
-            />
-            <div>
-              <p className="text-sm font-medium text-foreground">{video.channelName}</p>
-              <p className="text-xs text-muted-foreground">{formatSubscriberCount(subscriberCount)}</p>
-            </div>
-          </div>
-          <button 
-            onClick={handleSubscribeClick}
-            disabled={isSubLoading || !video.channelId}
-            className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-colors disabled:opacity-50 ${
-              isSubscribed
-                ? 'bg-secondary text-foreground hover:bg-accent'
-                : 'bg-primary text-primary-foreground hover:bg-primary/90'
-            }`}
-          >
-            {isSubscribed ? (
-              <>
-                <BellOff className="w-4 h-4" />
-                Inscrito
-              </>
-            ) : (
-              <>
-                <Bell className="w-4 h-4" />
-                Inscrever-se
-              </>
-            )}
-          </button>
-        </div>
-
-        {/* Description */}
-        <div className="bg-secondary rounded-xl p-3 space-y-2">
-          {/* Series/Season/Episode Info */}
-          {(video.seriesName || video.seasonName || video.episodeNumber) && (
-            <div className="flex flex-wrap gap-2 text-xs">
-              {video.seriesName && (
-                <span className="bg-primary/10 text-primary px-2 py-1 rounded-full">
-                  📺 {video.seriesName}
-                </span>
-              )}
-              {video.seasonName && (
-                <span className="bg-accent/50 text-foreground px-2 py-1 rounded-full">
-                  {video.seasonName}
-                </span>
-              )}
-              {video.episodeNumber && (
-                <span className="bg-muted text-muted-foreground px-2 py-1 rounded-full">
-                  Capítulo {video.episodeNumber}
-                </span>
-              )}
-            </div>
-          )}
-          
-          {/* Custom Description */}
-          <p className="text-sm text-foreground">
-            {video.description || `Assista ${video.title}. Não se esqueça de curtir e se inscrever no canal para mais conteúdo!`}
-          </p>
-        </div>
-
-        {/* Comments */}
-        <VideoComments videoId={video.id} />
+      {/* Mobile Recommended Videos */}
+      <div className="lg:hidden p-4 border-t border-border">
+        <RecommendedVideos 
+          videos={allVideos} 
+          currentVideoId={video.id}
+          onVideoClick={handleRecommendedVideoClick}
+        />
       </div>
     </div>
   );
