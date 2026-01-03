@@ -22,8 +22,54 @@ const LiveStreamSetup = ({ onClose }: LiveStreamSetupProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [visibility, setVisibility] = useState<"public" | "private">("private");
   const [youtubeVideoId, setYoutubeVideoId] = useState("");
+  const [youtubeInput, setYoutubeInput] = useState("");
   const [streamTitle, setStreamTitle] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
+
+  // Extrai o ID do vídeo de diferentes formatos de URL do YouTube
+  const extractYoutubeVideoId = (input: string): string => {
+    if (!input) return "";
+    
+    // Se já for apenas o ID (11 caracteres alfanuméricos)
+    if (/^[a-zA-Z0-9_-]{11}$/.test(input.trim())) {
+      return input.trim();
+    }
+
+    try {
+      const url = new URL(input);
+      
+      // Formato: youtube.com/watch?v=VIDEO_ID
+      if (url.searchParams.has("v")) {
+        return url.searchParams.get("v") || "";
+      }
+      
+      // Formato: youtube.com/live/VIDEO_ID
+      if (url.pathname.startsWith("/live/")) {
+        return url.pathname.split("/live/")[1]?.split("?")[0] || "";
+      }
+      
+      // Formato: youtu.be/VIDEO_ID
+      if (url.hostname === "youtu.be") {
+        return url.pathname.slice(1).split("?")[0] || "";
+      }
+      
+      // Formato: youtube.com/embed/VIDEO_ID
+      if (url.pathname.startsWith("/embed/")) {
+        return url.pathname.split("/embed/")[1]?.split("?")[0] || "";
+      }
+    } catch {
+      // Se não for uma URL válida, retorna o input como está
+      return input.trim();
+    }
+
+    return input.trim();
+  };
+
+  const handleYoutubeInputChange = (value: string) => {
+    setYoutubeInput(value);
+    const extractedId = extractYoutubeVideoId(value);
+    setYoutubeVideoId(extractedId);
+  };
 
   const handleStartStream = () => {
     if (!youtubeVideoId.trim()) {
@@ -145,9 +191,9 @@ const LiveStreamSetup = ({ onClose }: LiveStreamSetupProps) => {
             <div className="flex gap-2">
               <Input
                 id="youtubeVideoId"
-                placeholder="Ex: dQw4w9WgXcQ"
-                value={youtubeVideoId}
-                onChange={(e) => setYoutubeVideoId(e.target.value)}
+                placeholder="Cole a URL ou ID do YouTube (ex: https://youtube.com/live/xxx ou dQw4w9WgXcQ)"
+                value={youtubeInput}
+                onChange={(e) => handleYoutubeInputChange(e.target.value)}
                 disabled={isStreaming}
               />
               {youtubeVideoId && (
@@ -160,8 +206,13 @@ const LiveStreamSetup = ({ onClose }: LiveStreamSetupProps) => {
                 </Button>
               )}
             </div>
+            {youtubeVideoId && youtubeInput !== youtubeVideoId && (
+              <p className="text-xs text-green-500">
+                ID extraído: <strong>{youtubeVideoId}</strong>
+              </p>
+            )}
             <p className="text-xs text-muted-foreground">
-              O ID é a parte após "v=" na URL do YouTube (ex: youtube.com/watch?v=<strong>dQw4w9WgXcQ</strong>)
+              Você pode colar a URL completa do YouTube Live (ex: youtube.com/live/xxx) ou apenas o ID do vídeo
             </p>
           </div>
 
