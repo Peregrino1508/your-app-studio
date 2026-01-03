@@ -1,8 +1,10 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { Category } from "@/types/video";
 import { Plus, X, Radio, ArrowLeft } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { toast } from "@/hooks/use-toast";
 
 interface CategoryChipsProps {
   categories: Category[];
@@ -19,14 +21,32 @@ interface LiveStream {
 }
 
 const CategoryChips = ({ categories, selectedCategory, onSelectCategory }: CategoryChipsProps) => {
+  const navigate = useNavigate();
   const [isExpanded, setIsExpanded] = useState(false);
   const [activeLiveStreams, setActiveLiveStreams] = useState<LiveStream[]>([]);
   const [showLive, setShowLive] = useState(false);
   const [selectedStream, setSelectedStream] = useState<LiveStream | null>(null);
+  const [user, setUser] = useState<any>(null);
   const visibleCount = 6;
   
   const visibleCategories = isExpanded ? categories : categories.slice(0, visibleCount);
   const hasMore = categories.length > visibleCount;
+
+  // Check auth status
+  useEffect(() => {
+    const checkAuth = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      setUser(user);
+    };
+    
+    checkAuth();
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_, session) => {
+      setUser(session?.user ?? null);
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
 
   // Fetch active live streams
   useEffect(() => {
@@ -67,6 +87,14 @@ const CategoryChips = ({ categories, selectedCategory, onSelectCategory }: Categ
   const hasActiveLive = activeLiveStreams.length > 0;
 
   const handleStreamClick = (stream: LiveStream) => {
+    if (!user) {
+      toast({
+        title: "Login necessário",
+        description: "Você precisa fazer login para assistir às lives.",
+      });
+      navigate("/auth");
+      return;
+    }
     setSelectedStream(stream);
   };
 
