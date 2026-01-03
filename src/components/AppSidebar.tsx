@@ -69,7 +69,7 @@ const AppSidebar = ({ isOpen, onClose, showManager, onToggleManager, onGoHome }:
 
       {/* Sidebar */}
       <aside
-        className={`fixed top-0 left-0 h-full w-64 bg-background border-r border-border z-50 transform transition-transform duration-300 ease-in-out ${
+        className={`fixed top-0 left-0 h-full w-64 bg-background border-r border-border z-50 transform transition-transform duration-300 ease-in-out flex flex-col ${
           isOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -108,7 +108,7 @@ const AppSidebar = ({ isOpen, onClose, showManager, onToggleManager, onGoHome }:
 
         {/* Admin Section */}
         {isAdmin && (
-          <div className="px-4 py-3 border-t border-border overflow-y-auto max-h-[calc(100vh-400px)]">
+          <div className="px-4 py-3 border-t border-border overflow-y-auto flex-1">
             <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
               Administração
             </span>
@@ -179,7 +179,7 @@ const AppSidebar = ({ isOpen, onClose, showManager, onToggleManager, onGoHome }:
         )}
 
         {/* User Info / Auth Button at Bottom */}
-        <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-border space-y-3">
+        <div className="mt-auto p-4 border-t border-border space-y-3 bg-background">
           {user ? (
             <>
               <div className="flex items-center gap-3">
