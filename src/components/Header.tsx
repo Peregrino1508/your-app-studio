@@ -7,10 +7,12 @@ import r6tubeLogo from "@/assets/r6tube-logo.png";
 
 interface HeaderProps {
   onSearch?: (query: string) => void;
+  showManager?: boolean;
+  onToggleManager?: () => void;
   onGoHome?: () => void;
 }
 
-const Header = ({ onSearch, onGoHome }: HeaderProps) => {
+const Header = ({ onSearch, showManager, onToggleManager, onGoHome }: HeaderProps) => {
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -32,6 +34,8 @@ const Header = ({ onSearch, onGoHome }: HeaderProps) => {
       <AppSidebar 
         isOpen={isSidebarOpen} 
         onClose={() => setIsSidebarOpen(false)} 
+        showManager={showManager}
+        onToggleManager={onToggleManager}
         onGoHome={onGoHome}
       />
       
