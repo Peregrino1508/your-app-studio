@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { Category } from "@/types/video";
-import { Plus, X, Radio } from "lucide-react";
+import { Plus, X, Radio, ArrowLeft } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
 
 interface CategoryChipsProps {
   categories: Category[];
@@ -21,6 +22,7 @@ const CategoryChips = ({ categories, selectedCategory, onSelectCategory }: Categ
   const [isExpanded, setIsExpanded] = useState(false);
   const [activeLiveStreams, setActiveLiveStreams] = useState<LiveStream[]>([]);
   const [showLive, setShowLive] = useState(false);
+  const [selectedStream, setSelectedStream] = useState<LiveStream | null>(null);
   const visibleCount = 6;
   
   const visibleCategories = isExpanded ? categories : categories.slice(0, visibleCount);
@@ -63,6 +65,54 @@ const CategoryChips = ({ categories, selectedCategory, onSelectCategory }: Categ
   }, []);
 
   const hasActiveLive = activeLiveStreams.length > 0;
+
+  const handleStreamClick = (stream: LiveStream) => {
+    setSelectedStream(stream);
+  };
+
+  const handleBackFromStream = () => {
+    setSelectedStream(null);
+  };
+
+  // If a stream is selected, show the embedded player
+  if (selectedStream) {
+    return (
+      <div className="fixed inset-0 z-50 bg-background flex flex-col">
+        {/* Header */}
+        <div className="flex items-center gap-4 p-4 border-b border-border bg-card">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={handleBackFromStream}
+            className="shrink-0"
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </Button>
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
+              </span>
+              <span className="text-xs font-medium text-red-500 uppercase">Ao Vivo</span>
+            </div>
+            <h1 className="font-semibold text-lg truncate">{selectedStream.title}</h1>
+          </div>
+        </div>
+
+        {/* Video Player */}
+        <div className="flex-1 bg-black">
+          <iframe
+            src={`https://www.youtube.com/embed/${selectedStream.youtube_video_id}?autoplay=1&rel=0`}
+            className="w-full h-full"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+            allowFullScreen
+            title={selectedStream.title}
+          />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="sticky top-14 z-40 bg-background py-3 border-b border-border">
@@ -124,12 +174,10 @@ const CategoryChips = ({ categories, selectedCategory, onSelectCategory }: Categ
         <div className="px-4 pt-3 border-t border-border mt-3">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {activeLiveStreams.map((stream) => (
-              <a
+              <button
                 key={stream.id}
-                href={`https://www.youtube.com/watch?v=${stream.youtube_video_id}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-3 p-3 rounded-lg bg-card border border-border hover:border-red-500/50 transition-colors group"
+                onClick={() => handleStreamClick(stream)}
+                className="flex items-center gap-3 p-3 rounded-lg bg-card border border-border hover:border-red-500/50 transition-colors group text-left"
               >
                 <div className="relative">
                   <img
@@ -153,7 +201,7 @@ const CategoryChips = ({ categories, selectedCategory, onSelectCategory }: Categ
                     {stream.visibility === 'public' ? 'Público' : 'Privado'}
                   </p>
                 </div>
-              </a>
+              </button>
             ))}
           </div>
         </div>
