@@ -354,7 +354,17 @@ const Index = () => {
   }
 
   if (selectedVideo) {
-    return <VideoPlayer video={selectedVideo} onBack={handleBackFromPlayer} />;
+    return (
+      <VideoPlayer 
+        video={selectedVideo} 
+        onBack={handleBackFromPlayer} 
+        allVideos={filteredVideos}
+        onVideoChange={async (video) => {
+          await registerViewOnClick(video.id);
+          setSelectedVideo(video);
+        }}
+      />
+    );
   }
 
   return (

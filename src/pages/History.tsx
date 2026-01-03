@@ -95,7 +95,18 @@ const History = () => {
   };
 
   if (selectedVideo) {
-    return <VideoPlayer video={selectedVideo} onBack={handleBackFromPlayer} />;
+    const historyVideos = history.filter(h => h.video).map(h => h.video!);
+    return (
+      <VideoPlayer 
+        video={selectedVideo} 
+        onBack={handleBackFromPlayer}
+        allVideos={historyVideos}
+        onVideoChange={async (video) => {
+          await registerViewOnClick(video.id);
+          setSelectedVideo(video);
+        }}
+      />
+    );
   }
 
   const isLoading = isLoadingAuth || isLoadingHistory;
