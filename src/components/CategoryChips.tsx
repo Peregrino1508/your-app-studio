@@ -5,6 +5,7 @@ import { Plus, X, Radio, ArrowLeft, Lock, Globe } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/hooks/use-toast";
+import { useCurrentUserAccess } from "@/hooks/useCurrentUserAccess";
 
 interface CategoryChipsProps {
   categories: Category[];
@@ -35,6 +36,7 @@ const CategoryChips = ({
   const [showLive, setShowLive] = useState(false);
   const [selectedStream, setSelectedStream] = useState<LiveStream | null>(null);
   const [user, setUser] = useState<any>(null);
+  const { accessMode } = useCurrentUserAccess();
   const visibleCount = 6;
   
   const visibleCategories = isExpanded ? categories : categories.slice(0, visibleCount);
@@ -92,16 +94,31 @@ const CategoryChips = ({
     };
   }, []);
 
-  // Filter live streams based on current view mode
+  // Filter live streams based on user's actual access permissions
   const filteredLiveStreams = activeLiveStreams.filter((stream) => {
     // Admins can see all lives
     if (isAdmin) return true;
     
-    // 'both' visibility is visible in both areas
-    if (stream.visibility === 'both') return true;
+    // Determine user's actual access areas
+    const userCanAccessPublic = accessMode === 'public_only' || accessMode === 'both';
+    const userCanAccessPrivate = accessMode === 'private_only' || accessMode === 'both';
     
-    // Match visibility with current view mode
-    return stream.visibility === currentViewMode;
+    // 'both' visibility - user must have access to at least one area
+    if (stream.visibility === 'both') {
+      return userCanAccessPublic || userCanAccessPrivate;
+    }
+    
+    // 'public' visibility - only users with public access can see
+    if (stream.visibility === 'public') {
+      return userCanAccessPublic;
+    }
+    
+    // 'private' visibility - only users with private access can see
+    if (stream.visibility === 'private') {
+      return userCanAccessPrivate;
+    }
+    
+    return false;
   });
 
   const hasActiveLive = filteredLiveStreams.length > 0;
