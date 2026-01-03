@@ -51,11 +51,9 @@ serve(async (req: Request): Promise<Response> => {
       .limit(1)
       .single();
 
-    // Use Resend's test email (onboarding@resend.dev) - always works without domain verification
-    // For production, verify your domain in Resend dashboard
+    // Use verified domain for sending emails
     const fromName = smtpSettings?.from_name || "R6Tube";
-    // IMPORTANT: Use onboarding@resend.dev for testing - it's the only email that works without domain verification
-    const fromEmail = "onboarding@resend.dev";
+    const fromEmail = smtpSettings?.from_email || "noreply@r6produtosdigital.com";
 
     console.log(`Sending from: ${fromName} <${fromEmail}>`);
 
