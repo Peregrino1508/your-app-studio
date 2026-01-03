@@ -3,6 +3,7 @@ import { ArrowLeft, Video, Film, Tv } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/hooks/use-toast";
+import LiveStreamSetup from "@/components/LiveStreamSetup";
 
 const Create = () => {
   const navigate = useNavigate();
@@ -54,6 +55,9 @@ const Create = () => {
           <p className="text-sm text-muted-foreground text-center mb-6">
             O que você deseja criar?
           </p>
+
+          {/* Transmissão ao Vivo - Nova opção */}
+          {isAdmin && <LiveStreamSetup />}
 
           <Button
             variant="outline"
