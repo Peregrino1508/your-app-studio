@@ -611,6 +611,8 @@ const Index = () => {
           categories={categories} 
           selectedCategory={selectedCategory}
           onSelectCategory={setSelectedCategory}
+          currentViewMode={clientViewMode}
+          isAdmin={isAdmin}
         />
       )}
       

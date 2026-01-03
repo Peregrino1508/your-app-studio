@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Category } from "@/types/video";
-import { Plus, X, Radio, ArrowLeft } from "lucide-react";
+import { Plus, X, Radio, ArrowLeft, Lock, Globe } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/hooks/use-toast";
@@ -10,6 +10,8 @@ interface CategoryChipsProps {
   categories: Category[];
   selectedCategory: string;
   onSelectCategory: (categoryId: string) => void;
+  currentViewMode?: 'public' | 'private';
+  isAdmin?: boolean;
 }
 
 interface LiveStream {
@@ -20,7 +22,13 @@ interface LiveStream {
   is_live: boolean;
 }
 
-const CategoryChips = ({ categories, selectedCategory, onSelectCategory }: CategoryChipsProps) => {
+const CategoryChips = ({ 
+  categories, 
+  selectedCategory, 
+  onSelectCategory,
+  currentViewMode = 'public',
+  isAdmin = false
+}: CategoryChipsProps) => {
   const navigate = useNavigate();
   const [isExpanded, setIsExpanded] = useState(false);
   const [activeLiveStreams, setActiveLiveStreams] = useState<LiveStream[]>([]);
@@ -84,7 +92,19 @@ const CategoryChips = ({ categories, selectedCategory, onSelectCategory }: Categ
     };
   }, []);
 
-  const hasActiveLive = activeLiveStreams.length > 0;
+  // Filter live streams based on current view mode
+  const filteredLiveStreams = activeLiveStreams.filter((stream) => {
+    // Admins can see all lives
+    if (isAdmin) return true;
+    
+    // 'both' visibility is visible in both areas
+    if (stream.visibility === 'both') return true;
+    
+    // Match visibility with current view mode
+    return stream.visibility === currentViewMode;
+  });
+
+  const hasActiveLive = filteredLiveStreams.length > 0;
 
   const handleStreamClick = (stream: LiveStream) => {
     if (!user) {
@@ -100,6 +120,37 @@ const CategoryChips = ({ categories, selectedCategory, onSelectCategory }: Categ
 
   const handleBackFromStream = () => {
     setSelectedStream(null);
+  };
+
+  const getVisibilityLabel = (visibility: string) => {
+    switch (visibility) {
+      case 'public':
+        return 'Área Pública';
+      case 'private':
+        return 'Área Privada';
+      case 'both':
+        return 'Todas as Áreas';
+      default:
+        return visibility;
+    }
+  };
+
+  const getVisibilityIcon = (visibility: string) => {
+    switch (visibility) {
+      case 'public':
+        return <Globe className="w-3 h-3" />;
+      case 'private':
+        return <Lock className="w-3 h-3" />;
+      case 'both':
+        return (
+          <span className="flex gap-0.5">
+            <Globe className="w-3 h-3" />
+            <Lock className="w-3 h-3" />
+          </span>
+        );
+      default:
+        return null;
+    }
   };
 
   // If a stream is selected, show the embedded player
@@ -123,6 +174,10 @@ const CategoryChips = ({ categories, selectedCategory, onSelectCategory }: Categ
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
               </span>
               <span className="text-xs font-medium text-red-500 uppercase">Ao Vivo</span>
+              <span className="text-xs text-muted-foreground flex items-center gap-1">
+                {getVisibilityIcon(selectedStream.visibility)}
+                {getVisibilityLabel(selectedStream.visibility)}
+              </span>
             </div>
             <h1 className="font-semibold text-lg truncate">{selectedStream.title}</h1>
           </div>
@@ -160,7 +215,7 @@ const CategoryChips = ({ categories, selectedCategory, onSelectCategory }: Categ
             <Radio className="w-4 h-4 text-red-500" />
             <span className="text-red-500 font-medium">Ao Vivo</span>
             <span className="bg-red-500 text-white text-xs px-1.5 py-0.5 rounded-full">
-              {activeLiveStreams.length}
+              {filteredLiveStreams.length}
             </span>
           </button>
         )}
@@ -201,7 +256,7 @@ const CategoryChips = ({ categories, selectedCategory, onSelectCategory }: Categ
       {showLive && hasActiveLive && (
         <div className="px-4 pt-3 border-t border-border mt-3">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {activeLiveStreams.map((stream) => (
+            {filteredLiveStreams.map((stream) => (
               <button
                 key={stream.id}
                 onClick={() => handleStreamClick(stream)}
@@ -225,8 +280,9 @@ const CategoryChips = ({ categories, selectedCategory, onSelectCategory }: Categ
                   <h4 className="font-medium text-sm truncate group-hover:text-red-500 transition-colors">
                     {stream.title}
                   </h4>
-                  <p className="text-xs text-muted-foreground">
-                    {stream.visibility === 'public' ? 'Público' : 'Privado'}
+                  <p className="text-xs text-muted-foreground flex items-center gap-1">
+                    {getVisibilityIcon(stream.visibility)}
+                    {getVisibilityLabel(stream.visibility)}
                   </p>
                 </div>
               </button>
