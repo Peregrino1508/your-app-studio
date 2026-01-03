@@ -12,27 +12,32 @@ const formatViewCount = (count: number): string => {
   return `${count} visualizações`;
 };
 
-const mapDbVideoToVideo = (dbVideo: any): Video => ({
-  id: dbVideo.id,
-  title: dbVideo.title,
-  thumbnail: dbVideo.thumbnail,
-  channelName: dbVideo.channel_name,
-  channelAvatar: dbVideo.channel_avatar || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&h=100&fit=crop",
-  views: formatViewCount(dbVideo.view_count || 0),
-  uploadedAt: dbVideo.uploaded_at || "Agora",
-  duration: dbVideo.duration || "0:00",
-  videoUrl: dbVideo.video_url,
-  channelId: dbVideo.channel_id || undefined,
-  seriesId: dbVideo.series_id || undefined,
-  seasonId: dbVideo.season_id || undefined,
-  episodeNumber: dbVideo.episode_number || undefined,
-  description: dbVideo.description || undefined,
-  seriesName: dbVideo.series?.name || undefined,
-  seasonName: dbVideo.season?.name || dbVideo.season?.season_number ? `Temporada ${dbVideo.season?.season_number}` : undefined,
-  category: dbVideo.category || "all",
-  clientId: dbVideo.client_id || undefined,
-  visibility: dbVideo.visibility || 'channel',
-});
+const mapDbVideoToVideo = (dbVideo: any): Video => {
+  // Usa a thumbnail da série se disponível, senão usa a thumbnail do vídeo
+  const thumbnail = dbVideo.series?.thumbnail_url || dbVideo.thumbnail;
+  
+  return {
+    id: dbVideo.id,
+    title: dbVideo.title,
+    thumbnail,
+    channelName: dbVideo.channel_name,
+    channelAvatar: dbVideo.channel_avatar || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&h=100&fit=crop",
+    views: formatViewCount(dbVideo.view_count || 0),
+    uploadedAt: dbVideo.uploaded_at || "Agora",
+    duration: dbVideo.duration || "0:00",
+    videoUrl: dbVideo.video_url,
+    channelId: dbVideo.channel_id || undefined,
+    seriesId: dbVideo.series_id || undefined,
+    seasonId: dbVideo.season_id || undefined,
+    episodeNumber: dbVideo.episode_number || undefined,
+    description: dbVideo.description || undefined,
+    seriesName: dbVideo.series?.name || undefined,
+    seasonName: dbVideo.season?.name || dbVideo.season?.season_number ? `Temporada ${dbVideo.season?.season_number}` : undefined,
+    category: dbVideo.category || "all",
+    clientId: dbVideo.client_id || undefined,
+    visibility: dbVideo.visibility || 'channel',
+  };
+};
 
 export const useVideosDB = () => {
   const [videos, setVideos] = useState<Video[]>([]);
@@ -44,7 +49,7 @@ export const useVideosDB = () => {
         .from("videos")
         .select(`
           *,
-          series:series_id(name),
+          series:series_id(name, thumbnail_url),
           season:season_id(name, season_number)
         `)
         .order("created_at", { ascending: false });
@@ -118,7 +123,7 @@ export const useVideosDB = () => {
         })
         .select(`
           *,
-          series:series_id(name),
+          series:series_id(name, thumbnail_url),
           season:season_id(name, season_number)
         `)
         .single();
