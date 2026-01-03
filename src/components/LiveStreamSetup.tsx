@@ -31,7 +31,7 @@ interface LiveStream {
 
 const LiveStreamSetup = ({ onClose }: LiveStreamSetupProps) => {
   const [isOpen, setIsOpen] = useState(false);
-  const [visibility, setVisibility] = useState<"public" | "private">("private");
+  const [visibility, setVisibility] = useState<"public" | "private" | "both">("private");
   const [youtubeVideoId, setYoutubeVideoId] = useState("");
   const [youtubeInput, setYoutubeInput] = useState("");
   const [streamTitle, setStreamTitle] = useState("");
@@ -320,22 +320,30 @@ const LiveStreamSetup = ({ onClose }: LiveStreamSetupProps) => {
             <Label>Visibilidade da Transmissão</Label>
             <RadioGroup
               value={visibility}
-              onValueChange={(v) => setVisibility(v as "public" | "private")}
+              onValueChange={(v) => setVisibility(v as "public" | "private" | "both")}
               disabled={isStreaming || isLoading}
-              className="flex gap-4"
+              className="flex flex-col gap-3"
             >
               <div className="flex items-center space-x-2">
                 <RadioGroupItem value="public" id="public" />
                 <Label htmlFor="public" className="flex items-center gap-2 cursor-pointer">
                   <Eye className="w-4 h-4" />
-                  Pública (todos podem ver)
+                  Área Pública (usuários da área pública)
                 </Label>
               </div>
               <div className="flex items-center space-x-2">
                 <RadioGroupItem value="private" id="private" />
                 <Label htmlFor="private" className="flex items-center gap-2 cursor-pointer">
                   <EyeOff className="w-4 h-4" />
-                  Privada (apenas usuários autorizados)
+                  Área Privada (usuários da área privada)
+                </Label>
+              </div>
+              <div className="flex items-center space-x-2">
+                <RadioGroupItem value="both" id="both" />
+                <Label htmlFor="both" className="flex items-center gap-2 cursor-pointer">
+                  <Eye className="w-4 h-4" />
+                  <EyeOff className="w-4 h-4" />
+                  Ambas Áreas (público e privado)
                 </Label>
               </div>
             </RadioGroup>
@@ -355,7 +363,7 @@ const LiveStreamSetup = ({ onClose }: LiveStreamSetupProps) => {
                 />
               </div>
               <p className="text-xs text-muted-foreground text-center">
-                Este player será exibido na área {visibility === "public" ? "pública" : "privada"} do app
+                Este player será exibido na área {visibility === "public" ? "pública" : visibility === "private" ? "privada" : "pública e privada"} do app
               </p>
             </div>
           )}
