@@ -108,13 +108,13 @@ const AppSidebar = ({ isOpen, onClose, showManager, onToggleManager, onGoHome }:
 
         {/* Admin Section */}
         {isAdmin && (
-          <div className="px-4 py-3 border-t border-border space-y-2">
+          <div className="px-4 py-3 border-t border-border overflow-y-auto max-h-[calc(100vh-400px)]">
             <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
               Administração
             </span>
             
-            {/* Total Users */}
-            <div className="flex items-center gap-3 px-4 py-2 rounded-lg bg-secondary">
+            {/* Total Users - First Item */}
+            <div className="flex items-center gap-3 px-4 py-2 rounded-lg bg-secondary mt-2">
               <Users className="w-5 h-5 text-muted-foreground" />
               <div className="flex flex-col">
                 <span className="text-sm font-medium">{totalUsers ?? 0}</span>
@@ -122,48 +122,59 @@ const AppSidebar = ({ isOpen, onClose, showManager, onToggleManager, onGoHome }:
               </div>
             </div>
 
-            {/* Platform Settings */}
-            <div className="px-2">
-              <PlatformSettings />
-            </div>
+            {/* 2cm space after counter */}
+            <div className="h-8" />
 
-            {/* User Registration */}
-            <div className="px-2">
+            {/* Painel Admin */}
+            {onToggleManager && (
+              <div className="px-2">
+                <button
+                  onClick={() => {
+                    onToggleManager();
+                    onClose();
+                  }}
+                  className={`w-full flex items-center gap-4 px-4 py-3 rounded-lg transition-colors text-left ${
+                    showManager 
+                      ? "bg-primary text-primary-foreground" 
+                      : "hover:bg-accent text-foreground"
+                  }`}
+                >
+                  <Settings className="w-5 h-5" />
+                  <span className="font-medium">{showManager ? "Ocultar Admin" : "Painel Admin"}</span>
+                </button>
+              </div>
+            )}
+
+            {/* Cadastrar Usuário */}
+            <div className="px-2 mt-1">
               <UserRegistrationAdmin />
             </div>
 
-            {/* Client Registration */}
+            {/* Configurações de Logo */}
+            <div className="px-2 mt-1">
+              <PlatformSettings />
+            </div>
+
+            {/* 2cm space */}
+            <div className="h-8" />
+
+            {/* Cadastrar Cliente */}
             <div className="px-2">
               <ClientRegistrationAdmin />
             </div>
 
-            {/* All Users */}
-            <div className="px-2">
+            {/* Todos os Usuários */}
+            <div className="px-2 mt-1">
               <AllUsersAdmin />
             </div>
 
-            {/* SMTP Settings */}
+            {/* 2cm space */}
+            <div className="h-8" />
+
+            {/* Configurações SMTP */}
             <div className="px-2">
               <SmtpSettings />
             </div>
-
-            {/* Admin Panel Toggle */}
-            {onToggleManager && (
-              <button
-                onClick={() => {
-                  onToggleManager();
-                  onClose();
-                }}
-                className={`w-full flex items-center gap-4 px-4 py-3 rounded-lg transition-colors text-left ${
-                  showManager 
-                    ? "bg-primary text-primary-foreground" 
-                    : "hover:bg-accent text-foreground"
-                }`}
-              >
-                <Settings className="w-5 h-5" />
-                <span className="font-medium">{showManager ? "Ocultar Admin" : "Painel Admin"}</span>
-              </button>
-            )}
           </div>
         )}
 
