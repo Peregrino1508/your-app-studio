@@ -14,12 +14,10 @@ import SmtpSettings from "@/components/SmtpSettings";
 interface AppSidebarProps {
   isOpen: boolean;
   onClose: () => void;
-  showManager?: boolean;
-  onToggleManager?: () => void;
   onGoHome?: () => void;
 }
 
-const AppSidebar = ({ isOpen, onClose, showManager, onToggleManager, onGoHome }: AppSidebarProps) => {
+const AppSidebar = ({ isOpen, onClose, onGoHome }: AppSidebarProps) => {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, isAdmin } = useAuth();
@@ -126,24 +124,18 @@ const AppSidebar = ({ isOpen, onClose, showManager, onToggleManager, onGoHome }:
             <div className="h-8" />
 
             {/* Painel Admin */}
-            {onToggleManager && (
-              <div className="px-2">
-                <button
-                  onClick={() => {
-                    onToggleManager();
-                    onClose();
-                  }}
-                  className={`w-full flex items-center gap-4 px-4 py-3 rounded-lg border border-border transition-colors text-left ${
-                    showManager 
-                      ? "bg-primary text-primary-foreground border-primary" 
-                      : "hover:bg-accent text-foreground"
-                  }`}
-                >
-                  <Settings className="w-5 h-5" />
-                  <span className="font-medium">{showManager ? "Ocultar Admin" : "Painel Admin"}</span>
-                </button>
-              </div>
-            )}
+            <div className="px-2">
+              <button
+                onClick={() => {
+                  navigate("/create");
+                  onClose();
+                }}
+                className="w-full flex items-center gap-4 px-4 py-3 rounded-lg border border-border transition-colors text-left hover:bg-accent text-foreground"
+              >
+                <Settings className="w-5 h-5" />
+                <span className="font-medium">Painel Admin</span>
+              </button>
+            </div>
 
             {/* Cadastrar Usuário */}
             <div className="px-2 mt-1">
