@@ -1,0 +1,259 @@
+import { useState } from "react";
+import { Radio, Copy, ExternalLink, Eye, EyeOff } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { toast } from "@/hooks/use-toast";
+
+interface LiveStreamSetupProps {
+  onClose?: () => void;
+}
+
+const LiveStreamSetup = ({ onClose }: LiveStreamSetupProps) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const [visibility, setVisibility] = useState<"public" | "private">("private");
+  const [youtubeVideoId, setYoutubeVideoId] = useState("");
+  const [streamTitle, setStreamTitle] = useState("");
+  const [isStreaming, setIsStreaming] = useState(false);
+
+  const handleStartStream = () => {
+    if (!youtubeVideoId.trim()) {
+      toast({
+        title: "ID do vídeo necessário",
+        description: "Por favor, insira o ID do vídeo do YouTube Live.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (!streamTitle.trim()) {
+      toast({
+        title: "Título necessário",
+        description: "Por favor, insira um título para a transmissão.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsStreaming(true);
+    toast({
+      title: "Transmissão iniciada!",
+      description: `Sua live "${streamTitle}" está ${visibility === "public" ? "pública" : "privada"}.`,
+    });
+  };
+
+  const handleStopStream = () => {
+    setIsStreaming(false);
+    toast({
+      title: "Transmissão encerrada",
+      description: "Sua live foi finalizada com sucesso.",
+    });
+    setIsOpen(false);
+    onClose?.();
+  };
+
+  const copyToClipboard = (text: string, label: string) => {
+    navigator.clipboard.writeText(text);
+    toast({
+      title: "Copiado!",
+      description: `${label} copiado para a área de transferência.`,
+    });
+  };
+
+  const embedUrl = youtubeVideoId
+    ? `https://www.youtube.com/embed/${youtubeVideoId}?autoplay=1`
+    : "";
+
+  return (
+    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+      <DialogTrigger asChild>
+        <Button
+          variant="outline"
+          className="w-full h-auto py-4 flex items-center gap-4 justify-start"
+        >
+          <div className="w-12 h-12 rounded-full bg-destructive/10 flex items-center justify-center">
+            <Radio className="w-6 h-6 text-destructive" />
+          </div>
+          <div className="text-left">
+            <p className="font-medium">Transmissão ao Vivo</p>
+            <p className="text-sm text-muted-foreground">
+              Iniciar live via YouTube + OBS Studio
+            </p>
+          </div>
+        </Button>
+      </DialogTrigger>
+
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Radio className="w-5 h-5 text-destructive" />
+            Configurar Transmissão ao Vivo
+          </DialogTitle>
+          <DialogDescription>
+            Configure sua transmissão usando YouTube Live e OBS Studio
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-6 py-4">
+          {/* Instruções OBS */}
+          <div className="p-4 bg-muted rounded-lg space-y-3">
+            <h3 className="font-semibold text-sm">Como configurar no OBS Studio:</h3>
+            <ol className="text-sm text-muted-foreground space-y-2 list-decimal list-inside">
+              <li>Abra o OBS Studio e vá em Configurações → Transmissão</li>
+              <li>Selecione "YouTube - RTMPS" como serviço</li>
+              <li>
+                Acesse{" "}
+                <a
+                  href="https://studio.youtube.com/channel/UC/livestreaming"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary underline inline-flex items-center gap-1"
+                >
+                  YouTube Studio <ExternalLink className="w-3 h-3" />
+                </a>{" "}
+                para obter sua chave de transmissão
+              </li>
+              <li>Cole a chave no OBS e inicie a transmissão</li>
+              <li>Copie o ID do vídeo do YouTube Live e cole abaixo</li>
+            </ol>
+          </div>
+
+          {/* Título da Live */}
+          <div className="space-y-2">
+            <Label htmlFor="streamTitle">Título da Transmissão</Label>
+            <Input
+              id="streamTitle"
+              placeholder="Ex: Live de Jogos - Episódio 1"
+              value={streamTitle}
+              onChange={(e) => setStreamTitle(e.target.value)}
+              disabled={isStreaming}
+            />
+          </div>
+
+          {/* ID do Vídeo YouTube */}
+          <div className="space-y-2">
+            <Label htmlFor="youtubeVideoId">ID do Vídeo YouTube Live</Label>
+            <div className="flex gap-2">
+              <Input
+                id="youtubeVideoId"
+                placeholder="Ex: dQw4w9WgXcQ"
+                value={youtubeVideoId}
+                onChange={(e) => setYoutubeVideoId(e.target.value)}
+                disabled={isStreaming}
+              />
+              {youtubeVideoId && (
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={() => copyToClipboard(youtubeVideoId, "ID do vídeo")}
+                >
+                  <Copy className="w-4 h-4" />
+                </Button>
+              )}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              O ID é a parte após "v=" na URL do YouTube (ex: youtube.com/watch?v=<strong>dQw4w9WgXcQ</strong>)
+            </p>
+          </div>
+
+          {/* Visibilidade */}
+          <div className="space-y-3">
+            <Label>Visibilidade da Transmissão</Label>
+            <RadioGroup
+              value={visibility}
+              onValueChange={(v) => setVisibility(v as "public" | "private")}
+              disabled={isStreaming}
+              className="flex gap-4"
+            >
+              <div className="flex items-center space-x-2">
+                <RadioGroupItem value="public" id="public" />
+                <Label htmlFor="public" className="flex items-center gap-2 cursor-pointer">
+                  <Eye className="w-4 h-4" />
+                  Pública (todos podem ver)
+                </Label>
+              </div>
+              <div className="flex items-center space-x-2">
+                <RadioGroupItem value="private" id="private" />
+                <Label htmlFor="private" className="flex items-center gap-2 cursor-pointer">
+                  <EyeOff className="w-4 h-4" />
+                  Privada (apenas usuários autorizados)
+                </Label>
+              </div>
+            </RadioGroup>
+          </div>
+
+          {/* Preview do Embed */}
+          {youtubeVideoId && (
+            <div className="space-y-2">
+              <Label>Preview do Player</Label>
+              <div className="aspect-video bg-black rounded-lg overflow-hidden">
+                <iframe
+                  src={embedUrl}
+                  className="w-full h-full"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  title="YouTube Live Preview"
+                />
+              </div>
+              <p className="text-xs text-muted-foreground text-center">
+                Este player será exibido na área {visibility === "public" ? "pública" : "privada"} do app
+              </p>
+            </div>
+          )}
+
+          {/* Botões de Ação */}
+          <div className="flex gap-3 pt-4">
+            {!isStreaming ? (
+              <>
+                <Button
+                  variant="outline"
+                  className="flex-1"
+                  onClick={() => setIsOpen(false)}
+                >
+                  Cancelar
+                </Button>
+                <Button
+                  className="flex-1 bg-destructive hover:bg-destructive/90"
+                  onClick={handleStartStream}
+                >
+                  <Radio className="w-4 h-4 mr-2" />
+                  Iniciar Transmissão
+                </Button>
+              </>
+            ) : (
+              <Button
+                variant="destructive"
+                className="w-full"
+                onClick={handleStopStream}
+              >
+                Encerrar Transmissão
+              </Button>
+            )}
+          </div>
+
+          {isStreaming && (
+            <div className="p-3 bg-destructive/10 border border-destructive/20 rounded-lg">
+              <div className="flex items-center gap-2">
+                <div className="w-3 h-3 bg-destructive rounded-full animate-pulse" />
+                <span className="text-sm font-medium text-destructive">
+                  Transmissão ao vivo - {visibility === "public" ? "Pública" : "Privada"}
+                </span>
+              </div>
+            </div>
+          )}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+export default LiveStreamSetup;
