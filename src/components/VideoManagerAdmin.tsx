@@ -385,16 +385,27 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
     
     // Determine current visibility (video's own or inherited from channel)
     const currentVisibility = video.visibility === 'channel' ? channelVisibility : video.visibility;
-    const isCurrentlyPrivate = currentVisibility === 'private';
     
-    // Toggle video's own visibility
-    const newVisibility = isCurrentlyPrivate ? 'public' : 'private';
+    // Toggle video's own visibility: public -> private -> both -> public
+    let newVisibility: 'public' | 'private' | 'both';
+    let description: string;
+    
+    if (currentVisibility === 'public') {
+      newVisibility = 'private';
+      description = "Vídeo movido para a área privada.";
+    } else if (currentVisibility === 'private') {
+      newVisibility = 'both';
+      description = "Vídeo movido para ambas as áreas.";
+    } else {
+      newVisibility = 'public';
+      description = "Vídeo movido para a área pública.";
+    }
     
     const result = await onUpdateVideo({ ...video, visibility: newVisibility });
     if (result.success) {
       toast({ 
         title: "Visibilidade do vídeo atualizada!", 
-        description: isCurrentlyPrivate ? "Vídeo movido para a área pública." : "Vídeo movido para a área privada." 
+        description 
       });
     } else {
       toast({
@@ -1490,7 +1501,9 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
                       const videoChannel = channels.find(c => c.id === video!.channelId);
                       const channelVisibility = videoChannel?.visibility || 'public';
                       const effectiveVisibility = video!.visibility === 'channel' ? channelVisibility : video!.visibility;
-                      return effectiveVisibility === 'private' ? "Mover para área pública" : "Mover para área privada";
+                      if (effectiveVisibility === 'public') return "Mover para área privada";
+                      if (effectiveVisibility === 'private') return "Mover para ambas as áreas";
+                      return "Mover para área pública";
                     })()}
                   >
                     <ArrowRightLeft className="w-4 h-4 text-primary" />
