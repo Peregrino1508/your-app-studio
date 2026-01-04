@@ -19,7 +19,7 @@ import { useCurrentClient } from "@/hooks/useClients";
 import { useCurrentUserAccess } from "@/hooks/useCurrentUserAccess";
 import { Video } from "@/types/video";
 import { toast } from "@/hooks/use-toast";
-import { Loader2, Tv, Film, ChevronLeft, ChevronRight, Lock, Globe } from "lucide-react";
+import { Loader2, Tv, Film, ChevronLeft, ChevronRight, Lock, Globe, Layers } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import PendingApproval from "@/pages/PendingApproval";
 
@@ -36,10 +36,10 @@ const Index = () => {
   const [adminSelectedClientId, setAdminSelectedClientId] = useState<string | null>(
     searchParams.get('client') || null
   );
-  const [clientViewMode, setClientViewMode] = useState<'private' | 'public'>(() => {
+  const [clientViewMode, setClientViewMode] = useState<'private' | 'public' | 'both'>(() => {
     // Load from localStorage to persist across navigation
     const saved = localStorage.getItem('clientViewMode');
-    return (saved === 'private' || saved === 'public') ? saved : 'private';
+    return (saved === 'private' || saved === 'public' || saved === 'both') ? saved : 'private';
   });
 
   // Persist clientViewMode to localStorage when it changes
@@ -119,9 +119,12 @@ const Index = () => {
   // Filter videos for user view based on client access_mode, regular user access, or admin status
   const userFilteredVideos = (() => {
     
-    // If user is admin (not viewing manager panel), allow toggle between public/private
+    // If user is admin (not viewing manager panel), allow toggle between public/private/both
     if (isAdmin && !showManager) {
-      if (clientViewMode === 'private') {
+      if (clientViewMode === 'both') {
+        // Show all videos (public, private, and both)
+        return videos;
+      } else if (clientViewMode === 'private') {
         // Show all private videos
         return videos.filter(v => {
           const visibility = getEffectiveVisibility(v);
@@ -409,6 +412,17 @@ const Index = () => {
               >
                 <Lock className="w-3 h-3" />
                 Área Privada
+              </button>
+              <button
+                onClick={() => setClientViewMode('both')}
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                  clientViewMode === 'both'
+                    ? 'bg-primary text-primary-foreground'
+                    : 'bg-secondary text-foreground hover:bg-accent'
+                }`}
+              >
+                <Layers className="w-3 h-3" />
+                Ambas
               </button>
             </div>
           </div>
