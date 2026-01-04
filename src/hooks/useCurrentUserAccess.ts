@@ -16,7 +16,7 @@ export const useCurrentUserAccess = () => {
   const [isLoading, setIsLoading] = useState(true);
 
   const fetchUserAccess = useCallback(async () => {
-    if (!user?.id || isAdmin) {
+    if (!user?.id) {
       setAccessMode('public_only');
       setAssignedChannelIds([]);
       setIsLoading(false);
@@ -49,7 +49,7 @@ export const useCurrentUserAccess = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [user?.id, isAdmin]);
+  }, [user?.id]);
 
   useEffect(() => {
     fetchUserAccess();

@@ -22,9 +22,6 @@ const Search = () => {
 
   // Filter videos based on user access mode
   const accessFilteredVideos = videos.filter((video) => {
-    // Admins see all videos
-    if (isAdmin) return true;
-    
     const videoVisibility = video.visibility || 'public';
     
     // Users with both access see all videos
