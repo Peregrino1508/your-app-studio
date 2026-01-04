@@ -729,38 +729,43 @@ const Index = () => {
           </p>
         )}
 
-        {isLoadingVideos ? (
-          <div className="flex justify-center py-20">
-            <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
-          </div>
-        ) : (
+        {/* Só mostra o grid de vídeos quando NÃO estiver no modo gerenciador admin */}
+        {!(isAdmin && showManager) && (
           <>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-              {filteredVideos.map((video, index) => (
-                <div 
-                  key={video.id}
-                  style={{ animationDelay: `${index * 50}ms` }}
-                >
-                  <VideoCard video={video} onClick={handleVideoClick} />
-                </div>
-              ))}
-            </div>
-
-            {filteredVideos.length === 0 && (
-              <div className="flex flex-col items-center justify-center py-20 text-center">
-                <p className="text-lg font-medium text-foreground mb-2">
-                  Nenhum capítulo encontrado
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  {videos.length === 0 
-                    ? "Nenhum vídeo cadastrado ainda" 
-                    : selectedSeriesFilter 
-                      ? "Nenhum capítulo nesta temporada ainda"
-                      : selectedChannelFilter
-                        ? "Nenhum vídeo neste canal ainda"
-                        : "Tente buscar por outro termo"}
-                </p>
+            {isLoadingVideos ? (
+              <div className="flex justify-center py-20">
+                <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
               </div>
+            ) : (
+              <>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                  {filteredVideos.map((video, index) => (
+                    <div 
+                      key={video.id}
+                      style={{ animationDelay: `${index * 50}ms` }}
+                    >
+                      <VideoCard video={video} onClick={handleVideoClick} />
+                    </div>
+                  ))}
+                </div>
+
+                {filteredVideos.length === 0 && (
+                  <div className="flex flex-col items-center justify-center py-20 text-center">
+                    <p className="text-lg font-medium text-foreground mb-2">
+                      Nenhum capítulo encontrado
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      {videos.length === 0 
+                        ? "Nenhum vídeo cadastrado ainda" 
+                        : selectedSeriesFilter 
+                          ? "Nenhum capítulo nesta temporada ainda"
+                          : selectedChannelFilter
+                            ? "Nenhum vídeo neste canal ainda"
+                            : "Tente buscar por outro termo"}
+                    </p>
+                  </div>
+                )}
+              </>
             )}
           </>
         )}
