@@ -1,4 +1,4 @@
-export type VideoVisibility = 'channel' | 'public' | 'private';
+export type VideoVisibility = 'channel' | 'public' | 'private' | 'both';
 
 export interface Video {
   id: string;
