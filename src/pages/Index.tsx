@@ -390,39 +390,39 @@ const Index = () => {
             <div className="flex items-center gap-2 text-sm">
               <span className="font-medium text-foreground">Visualização Admin</span>
             </div>
-            <div className="flex gap-2">
+            <div className="flex gap-3">
               <button
                 onClick={() => setClientViewMode('public')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold transition-all shadow-sm ${
                   clientViewMode === 'public'
-                    ? 'bg-primary text-primary-foreground'
-                    : 'bg-secondary text-foreground hover:bg-accent'
+                    ? 'bg-primary text-primary-foreground shadow-md'
+                    : 'bg-secondary text-foreground hover:bg-accent border border-border'
                 }`}
               >
-                <Globe className="w-3 h-3" />
+                <Globe className="w-4 h-4" />
                 Área Pública
               </button>
               <button
                 onClick={() => setClientViewMode('private')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold transition-all shadow-sm ${
                   clientViewMode === 'private'
-                    ? 'bg-primary text-primary-foreground'
-                    : 'bg-secondary text-foreground hover:bg-accent'
+                    ? 'bg-primary text-primary-foreground shadow-md'
+                    : 'bg-secondary text-foreground hover:bg-accent border border-border'
                 }`}
               >
-                <Lock className="w-3 h-3" />
+                <Lock className="w-4 h-4" />
                 Área Privada
               </button>
               <button
                 onClick={() => setClientViewMode('both')}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold transition-all shadow-sm ${
                   clientViewMode === 'both'
-                    ? 'bg-primary text-primary-foreground'
-                    : 'bg-secondary text-foreground hover:bg-accent'
+                    ? 'bg-primary text-primary-foreground shadow-md'
+                    : 'bg-secondary text-foreground hover:bg-accent border border-border'
                 }`}
               >
-                <Layers className="w-3 h-3" />
-                Ambas
+                <Layers className="w-4 h-4" />
+                Ambas Áreas
               </button>
             </div>
           </div>
