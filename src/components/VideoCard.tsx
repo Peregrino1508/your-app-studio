@@ -55,6 +55,18 @@ const VideoCard = ({ video, onClick }: VideoCardProps) => {
           </p>
           <p className="text-xs text-muted-foreground">
             {video.views} • {video.uploadedAt}
+            {video.visibility && (
+              <span className={`ml-1 ${
+                video.visibility === 'public' ? 'text-green-500' : 
+                video.visibility === 'private' ? 'text-blue-500' : 
+                'text-purple-500'
+              }`}>
+                • {video.visibility === 'public' ? 'Pública' : 
+                   video.visibility === 'private' ? 'Privada' : 
+                   video.visibility === 'channel' ? 'Privada' :
+                   'Ambas'}
+              </span>
+            )}
           </p>
         </div>
         <button 
