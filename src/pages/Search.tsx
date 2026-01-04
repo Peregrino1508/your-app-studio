@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Search as SearchIcon, ArrowLeft, Loader2 } from "lucide-react";
@@ -7,7 +7,8 @@ import { Input } from "@/components/ui/input";
 import VideoCard from "@/components/VideoCard";
 import { useVideosDB } from "@/hooks/useVideosDB";
 import { useAuth } from "@/hooks/useAuth";
-import { useCurrentUserAccess } from "@/hooks/useCurrentUserAccess";
+import { useCurrentClient } from "@/hooks/useClients";
+import { useChannels } from "@/hooks/useChannels";
 import { Video } from "@/types/video";
 import { toast } from "@/hooks/use-toast";
 import VideoPlayer from "@/components/VideoPlayer";
@@ -18,33 +19,77 @@ const Search = () => {
   const [selectedVideo, setSelectedVideo] = useState<Video | null>(null);
   const { videos, isLoading } = useVideosDB();
   const { user, isAdmin } = useAuth();
-  const { accessMode, assignedChannelIds } = useCurrentUserAccess();
+  const { currentClient } = useCurrentClient();
+  const { channels } = useChannels();
+  
+  // Load clientViewMode from localStorage (synced with Index.tsx)
+  const [clientViewMode, setClientViewMode] = useState<'private' | 'public'>(() => {
+    const saved = localStorage.getItem('clientViewMode');
+    return (saved === 'private' || saved === 'public') ? saved : 'private';
+  });
 
-  // Filter videos based on user access mode
+  // Listen for localStorage changes from Index.tsx
+  useEffect(() => {
+    const handleStorageChange = () => {
+      const saved = localStorage.getItem('clientViewMode');
+      if (saved === 'private' || saved === 'public') {
+        setClientViewMode(saved);
+      }
+    };
+    
+    window.addEventListener('storage', handleStorageChange);
+    return () => window.removeEventListener('storage', handleStorageChange);
+  }, []);
+
+  // Helper to get effective video visibility (same logic as Index.tsx)
+  const getEffectiveVisibility = (video: Video) => {
+    const videoChannel = channels.find(c => c.id === video.channelId);
+    const channelVisibility = videoChannel?.visibility || 'public';
+    
+    if (video.visibility && video.visibility !== 'channel') {
+      return video.visibility;
+    }
+    return channelVisibility;
+  };
+
+  // Filter videos based on user type and selected view mode (same logic as Index.tsx)
   const accessFilteredVideos = videos.filter((video) => {
-    const videoVisibility = video.visibility || 'public';
-    
-    // Users with both access see all videos
-    if (accessMode === 'both') return true;
-    
-    // Private only users: see private/channel videos and their assigned channels
-    if (accessMode === 'private_only') {
-      if (videoVisibility === 'private' || videoVisibility === 'channel') {
-        return true;
+    // Admin viewing
+    if (isAdmin && !currentClient) {
+      if (clientViewMode === 'private') {
+        const visibility = getEffectiveVisibility(video);
+        return visibility === 'private' || visibility === 'both';
+      } else {
+        const visibility = getEffectiveVisibility(video);
+        return visibility === 'public' || visibility === 'both';
       }
-      // Also check if video's channel is in user's assigned channels
-      if (video.channelId && assignedChannelIds.includes(video.channelId)) {
-        return true;
-      }
-      return false;
     }
     
-    // Public only users: see only public videos
-    if (accessMode === 'public_only') {
-      return videoVisibility === 'public';
+    // Client viewing
+    if (currentClient) {
+      const accessMode = currentClient.access_mode;
+      
+      if (accessMode === 'private_only') {
+        return video.clientId === currentClient.id;
+      }
+      
+      if (accessMode === 'public_only') {
+        const visibility = getEffectiveVisibility(video);
+        return visibility === 'public' || visibility === 'both';
+      }
+      
+      // Client with 'both' access - use viewMode toggle
+      if (clientViewMode === 'private') {
+        return video.clientId === currentClient.id;
+      } else {
+        const visibility = getEffectiveVisibility(video);
+        return visibility === 'public' || visibility === 'both';
+      }
     }
     
-    return true;
+    // Default: Regular user - show only public videos
+    const visibility = getEffectiveVisibility(video);
+    return visibility === 'public' || visibility === 'both';
   });
 
   const filteredVideos = searchQuery.trim()
