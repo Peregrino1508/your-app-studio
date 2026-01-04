@@ -11,7 +11,7 @@ interface CategoryChipsProps {
   categories: Category[];
   selectedCategory: string;
   onSelectCategory: (categoryId: string) => void;
-  currentViewMode?: 'public' | 'private';
+  currentViewMode?: 'public' | 'private' | 'both';
   isAdmin?: boolean;
 }
 
