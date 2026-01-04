@@ -672,6 +672,7 @@ const Index = () => {
                 
                 <TabsContent value="public">
                   <VideoManagerAdmin
+                    key="public"
                     videos={adminPublicVideos}
                     onAddVideo={addVideo}
                     onUpdateVideo={updateVideo}
@@ -693,6 +694,7 @@ const Index = () => {
                     )}
                   </div>
                   <VideoManagerAdmin
+                    key="private"
                     videos={adminPrivateVideos}
                     onAddVideo={addVideo}
                     onUpdateVideo={updateVideo}
@@ -708,6 +710,7 @@ const Index = () => {
                     </p>
                   </div>
                   <VideoManagerAdmin
+                    key="both"
                     videos={adminBothVideos}
                     onAddVideo={addVideo}
                     onUpdateVideo={updateVideo}
