@@ -99,13 +99,14 @@ const Index = () => {
   };
 
   // Filter videos for admin panel based on effective visibility
+  // Vídeos com 'both' também aparecem nas abas pública e privada para gerenciamento
   const adminPublicVideos = videos.filter(v => {
     const visibility = getEffectiveVisibility(v);
-    return visibility === 'public';
+    return visibility === 'public' || visibility === 'both';
   });
   const adminPrivateVideos = videos.filter(v => {
     const visibility = getEffectiveVisibility(v);
-    return visibility === 'private';
+    return visibility === 'private' || visibility === 'both';
   });
   const adminBothVideos = videos.filter(v => {
     const visibility = getEffectiveVisibility(v);
