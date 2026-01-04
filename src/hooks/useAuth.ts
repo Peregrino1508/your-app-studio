@@ -8,6 +8,8 @@ export const useAuth = () => {
   const [isAdmin, setIsAdmin] = useState(false);
   const [isApproved, setIsApproved] = useState<boolean | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [mfaEnrolled, setMfaEnrolled] = useState<boolean | null>(null);
+  const [mfaVerified, setMfaVerified] = useState(false);
 
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
@@ -22,6 +24,8 @@ export const useAuth = () => {
         } else {
           setIsAdmin(false);
           setIsApproved(null);
+          setMfaEnrolled(null);
+          setMfaVerified(false);
           setIsLoading(false);
         }
       }
@@ -53,15 +57,22 @@ export const useAuth = () => {
         console.error("Error checking admin role:", adminError);
         setIsAdmin(false);
       } else {
-        setIsAdmin(adminData === true);
+        const isUserAdmin = adminData === true;
+        setIsAdmin(isUserAdmin);
         
         // Admins are always approved
-        if (adminData === true) {
+        if (isUserAdmin) {
           setIsApproved(true);
+          // Check MFA status for admins
+          await checkMfaStatus();
           setIsLoading(false);
           return;
         }
       }
+
+      // Non-admins don't need MFA
+      setMfaEnrolled(false);
+      setMfaVerified(true);
 
       // Check if user is approved
       const { data: approvedData, error: approvedError } = await supabase.rpc("is_user_approved", {
@@ -83,12 +94,58 @@ export const useAuth = () => {
     }
   };
 
+  const checkMfaStatus = async () => {
+    try {
+      // Check if user has MFA factors enrolled in Supabase Auth
+      const { data: factorsData, error: factorsError } = await supabase.auth.mfa.listFactors();
+      
+      if (factorsError) {
+        console.error("Error listing MFA factors:", factorsError);
+        setMfaEnrolled(false);
+        setMfaVerified(true);
+        return;
+      }
+
+      const hasVerifiedFactor = factorsData?.totp?.some(f => f.status === "verified") ?? false;
+      setMfaEnrolled(hasVerifiedFactor);
+
+      if (hasVerifiedFactor) {
+        // Check current AAL (Authenticator Assurance Level)
+        const { data: aalData, error: aalError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+        
+        if (aalError) {
+          console.error("Error getting AAL:", aalError);
+          setMfaVerified(false);
+        } else {
+          // If current AAL is aal2, user has verified MFA this session
+          setMfaVerified(aalData?.currentLevel === "aal2");
+        }
+      } else {
+        setMfaVerified(false);
+      }
+    } catch (error) {
+      console.error("Error checking MFA status:", error);
+      setMfaEnrolled(false);
+      setMfaVerified(true); // Allow access on error to not lock out users
+    }
+  };
+
+  const refreshMfaStatus = async () => {
+    await checkMfaStatus();
+  };
+
+  const setMfaAsVerified = () => {
+    setMfaVerified(true);
+  };
+
   const signOut = async () => {
     await supabase.auth.signOut();
     setUser(null);
     setSession(null);
     setIsAdmin(false);
     setIsApproved(null);
+    setMfaEnrolled(null);
+    setMfaVerified(false);
   };
 
   return {
@@ -97,6 +154,10 @@ export const useAuth = () => {
     isAdmin,
     isApproved,
     isLoading,
+    mfaEnrolled,
+    mfaVerified,
+    refreshMfaStatus,
+    setMfaAsVerified,
     signOut,
   };
 };

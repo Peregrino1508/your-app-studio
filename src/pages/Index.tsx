@@ -7,6 +7,8 @@ import VideoCard from "@/components/VideoCard";
 import VideoPlayer from "@/components/VideoPlayer";
 import VideoManagerAdmin from "@/components/VideoManagerAdmin";
 import UserSettingsDialog from "@/components/UserSettingsDialog";
+import { MfaSetup } from "@/components/MfaSetup";
+import { MfaVerify } from "@/components/MfaVerify";
 
 import { categories } from "@/data/mockVideos";
 import { useVideosDB } from "@/hooks/useVideosDB";
@@ -61,7 +63,7 @@ const Index = () => {
   }, [searchParams, setSearchParams]);
 
   const { videos, isLoading: isLoadingVideos, addVideo, updateVideo, deleteVideo } = useVideosDB();
-  const { user, isAdmin, isApproved, isLoading: isAuthLoading } = useAuth();
+  const { user, isAdmin, isApproved, isLoading: isAuthLoading, mfaEnrolled, mfaVerified, refreshMfaStatus, setMfaAsVerified } = useAuth();
   const { channels } = useChannels();
   const { subscribedChannelIds } = useUserSubscriptions(user?.id);
   const { topChannelIds } = useMostWatchedChannels(user?.id, subscribedChannelIds);
@@ -364,6 +366,36 @@ const Index = () => {
   // Redirect unapproved users to pending page
   if (user && !isAdmin && isApproved === false) {
     return <PendingApproval />;
+  }
+
+  // Admin MFA verification flow
+  if (user && isAdmin) {
+    // If admin hasn't enrolled MFA yet, show setup screen
+    if (mfaEnrolled === false) {
+      return (
+        <div className="min-h-screen bg-background flex items-center justify-center p-4">
+          <MfaSetup 
+            onComplete={() => {
+              refreshMfaStatus();
+            }} 
+          />
+        </div>
+      );
+    }
+    
+    // If admin has MFA but hasn't verified this session
+    if (mfaEnrolled === true && !mfaVerified) {
+      return (
+        <MfaVerify 
+          onVerified={() => {
+            setMfaAsVerified();
+          }} 
+          onCancel={() => {
+            // Sign out and go back to auth
+          }}
+        />
+      );
+    }
   }
 
   if (selectedVideo) {
