@@ -224,6 +224,33 @@ export type Database = {
           },
         ]
       }
+      mfa_settings: {
+        Row: {
+          created_at: string
+          enrolled_at: string | null
+          id: string
+          is_enrolled: boolean
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          enrolled_at?: string | null
+          id?: string
+          is_enrolled?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          enrolled_at?: string | null
+          id?: string
+          is_enrolled?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           address: string | null
@@ -691,6 +718,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_has_mfa: { Args: { p_user_id: string }; Returns: boolean }
       cleanup_old_video_views: {
         Args: { days_to_keep?: number }
         Returns: number
