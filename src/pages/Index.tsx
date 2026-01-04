@@ -445,27 +445,27 @@ const Index = () => {
               <UserSettingsDialog userId={user?.id || ""} userEmail={user?.email || ""} userName={currentClient.name} />
             </div>
             {canToggleViews && (
-              <div className="flex gap-2">
+              <div className="flex gap-3">
                 <button
                   onClick={() => setClientViewMode('private')}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                  className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold transition-all shadow-sm ${
                     clientViewMode === 'private'
-                      ? 'bg-primary text-primary-foreground'
-                      : 'bg-secondary text-foreground hover:bg-accent'
+                      ? 'bg-primary text-primary-foreground shadow-md'
+                      : 'bg-secondary text-foreground hover:bg-accent border border-border'
                   }`}
                 >
-                  <Lock className="w-3 h-3" />
+                  <Lock className="w-4 h-4" />
                   Minha Área
                 </button>
                 <button
                   onClick={() => setClientViewMode('public')}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                  className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold transition-all shadow-sm ${
                     clientViewMode === 'public'
-                      ? 'bg-primary text-primary-foreground'
-                      : 'bg-secondary text-foreground hover:bg-accent'
+                      ? 'bg-primary text-primary-foreground shadow-md'
+                      : 'bg-secondary text-foreground hover:bg-accent border border-border'
                   }`}
                 >
-                  <Globe className="w-3 h-3" />
+                  <Globe className="w-4 h-4" />
                   Área Pública
                 </button>
               </div>
@@ -486,27 +486,27 @@ const Index = () => {
               )}
             </div>
             {userAccessMode === 'both' && (
-              <div className="flex gap-2">
+              <div className="flex gap-3">
                 <button
                   onClick={() => setClientViewMode('private')}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                  className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold transition-all shadow-sm ${
                     clientViewMode === 'private'
-                      ? 'bg-primary text-primary-foreground'
-                      : 'bg-secondary text-foreground hover:bg-accent'
+                      ? 'bg-primary text-primary-foreground shadow-md'
+                      : 'bg-secondary text-foreground hover:bg-accent border border-border'
                   }`}
                 >
-                  <Lock className="w-3 h-3" />
+                  <Lock className="w-4 h-4" />
                   Minha Área
                 </button>
                 <button
                   onClick={() => setClientViewMode('public')}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                  className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold transition-all shadow-sm ${
                     clientViewMode === 'public'
-                      ? 'bg-primary text-primary-foreground'
-                      : 'bg-secondary text-foreground hover:bg-accent'
+                      ? 'bg-primary text-primary-foreground shadow-md'
+                      : 'bg-secondary text-foreground hover:bg-accent border border-border'
                   }`}
                 >
-                  <Globe className="w-3 h-3" />
+                  <Globe className="w-4 h-4" />
                   Área Pública
                 </button>
               </div>
