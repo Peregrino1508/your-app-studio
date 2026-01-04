@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import VideoCard from "@/components/VideoCard";
 import { useVideosDB } from "@/hooks/useVideosDB";
 import { useAuth } from "@/hooks/useAuth";
+import { useCurrentUserAccess } from "@/hooks/useCurrentUserAccess";
 import { Video } from "@/types/video";
 import { toast } from "@/hooks/use-toast";
 import VideoPlayer from "@/components/VideoPlayer";
@@ -16,10 +17,41 @@ const Search = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedVideo, setSelectedVideo] = useState<Video | null>(null);
   const { videos, isLoading } = useVideosDB();
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
+  const { accessMode, assignedChannelIds } = useCurrentUserAccess();
+
+  // Filter videos based on user access mode
+  const accessFilteredVideos = videos.filter((video) => {
+    // Admins see all videos
+    if (isAdmin) return true;
+    
+    const videoVisibility = video.visibility || 'public';
+    
+    // Users with both access see all videos
+    if (accessMode === 'both') return true;
+    
+    // Private only users: see private/channel videos and their assigned channels
+    if (accessMode === 'private_only') {
+      if (videoVisibility === 'private' || videoVisibility === 'channel') {
+        return true;
+      }
+      // Also check if video's channel is in user's assigned channels
+      if (video.channelId && assignedChannelIds.includes(video.channelId)) {
+        return true;
+      }
+      return false;
+    }
+    
+    // Public only users: see only public videos
+    if (accessMode === 'public_only') {
+      return videoVisibility === 'public';
+    }
+    
+    return true;
+  });
 
   const filteredVideos = searchQuery.trim()
-    ? videos.filter((video) =>
+    ? accessFilteredVideos.filter((video) =>
         video.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
         video.channelName.toLowerCase().includes(searchQuery.toLowerCase())
       )
