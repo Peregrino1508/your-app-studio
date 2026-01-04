@@ -23,16 +23,16 @@ const Search = () => {
   const { channels } = useChannels();
   
   // Load clientViewMode from localStorage (synced with Index.tsx)
-  const [clientViewMode, setClientViewMode] = useState<'private' | 'public'>(() => {
+  const [clientViewMode, setClientViewMode] = useState<'private' | 'public' | 'both'>(() => {
     const saved = localStorage.getItem('clientViewMode');
-    return (saved === 'private' || saved === 'public') ? saved : 'private';
+    return (saved === 'private' || saved === 'public' || saved === 'both') ? saved : 'private';
   });
 
   // Listen for localStorage changes from Index.tsx
   useEffect(() => {
     const handleStorageChange = () => {
       const saved = localStorage.getItem('clientViewMode');
-      if (saved === 'private' || saved === 'public') {
+      if (saved === 'private' || saved === 'public' || saved === 'both') {
         setClientViewMode(saved);
       }
     };
@@ -56,7 +56,10 @@ const Search = () => {
   const accessFilteredVideos = videos.filter((video) => {
     // Admin viewing
     if (isAdmin && !currentClient) {
-      if (clientViewMode === 'private') {
+      if (clientViewMode === 'both') {
+        // Show all videos (public, private, and both)
+        return true;
+      } else if (clientViewMode === 'private') {
         const visibility = getEffectiveVisibility(video);
         return visibility === 'private' || visibility === 'both';
       } else {
@@ -79,7 +82,11 @@ const Search = () => {
       }
       
       // Client with 'both' access - use viewMode toggle
-      if (clientViewMode === 'private') {
+      if (clientViewMode === 'both') {
+        // Show videos from their private area OR public videos
+        const visibility = getEffectiveVisibility(video);
+        return video.clientId === currentClient.id || visibility === 'public' || visibility === 'both';
+      } else if (clientViewMode === 'private') {
         return video.clientId === currentClient.id;
       } else {
         const visibility = getEffectiveVisibility(video);
