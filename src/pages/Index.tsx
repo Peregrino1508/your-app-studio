@@ -83,8 +83,8 @@ const Index = () => {
     ? allSeasons.filter(s => s.series_id === selectedSeriesFilter)
     : [];
 
-  // State for admin video view mode (public vs private)
-  const [adminVideoViewMode, setAdminVideoViewMode] = useState<'public' | 'private'>('public');
+  // State for admin video view mode (public vs private vs both)
+  const [adminVideoViewMode, setAdminVideoViewMode] = useState<'public' | 'private' | 'both'>('public');
 
   // Helper to get effective video visibility (considers video's own visibility and channel's)
   const getEffectiveVisibility = (video: Video) => {
@@ -654,8 +654,8 @@ const Index = () => {
           <>
             
             <div className="bg-card rounded-lg border border-border p-4 mb-4">
-              <Tabs value={adminVideoViewMode} onValueChange={(v) => setAdminVideoViewMode(v as 'public' | 'private')}>
-                <TabsList className="grid w-full grid-cols-2 mb-4">
+              <Tabs value={adminVideoViewMode} onValueChange={(v) => setAdminVideoViewMode(v as 'public' | 'private' | 'both')}>
+                <TabsList className="grid w-full grid-cols-3 mb-4">
                   <TabsTrigger value="public" className="flex items-center gap-2">
                     <Globe className="w-4 h-4" />
                     Área Pública ({adminPublicVideos.length})
@@ -663,6 +663,10 @@ const Index = () => {
                   <TabsTrigger value="private" className="flex items-center gap-2">
                     <Lock className="w-4 h-4" />
                     Área Privada ({adminPrivateVideos.length})
+                  </TabsTrigger>
+                  <TabsTrigger value="both" className="flex items-center gap-2">
+                    <Layers className="w-4 h-4" />
+                    Ambas ({adminBothVideos.length})
                   </TabsTrigger>
                 </TabsList>
                 
@@ -694,6 +698,21 @@ const Index = () => {
                     onUpdateVideo={updateVideo}
                     onDeleteVideo={deleteVideo}
                     selectedClientId={adminSelectedClientId}
+                  />
+                </TabsContent>
+                
+                <TabsContent value="both">
+                  <div className="mb-4">
+                    <p className="text-sm text-muted-foreground">
+                      Vídeos visíveis em ambas as áreas (pública e privada).
+                    </p>
+                  </div>
+                  <VideoManagerAdmin
+                    videos={adminBothVideos}
+                    onAddVideo={addVideo}
+                    onUpdateVideo={updateVideo}
+                    onDeleteVideo={deleteVideo}
+                    selectedClientId={null}
                   />
                 </TabsContent>
               </Tabs>
