@@ -36,7 +36,16 @@ const Index = () => {
   const [adminSelectedClientId, setAdminSelectedClientId] = useState<string | null>(
     searchParams.get('client') || null
   );
-  const [clientViewMode, setClientViewMode] = useState<'private' | 'public'>('private');
+  const [clientViewMode, setClientViewMode] = useState<'private' | 'public'>(() => {
+    // Load from localStorage to persist across navigation
+    const saved = localStorage.getItem('clientViewMode');
+    return (saved === 'private' || saved === 'public') ? saved : 'private';
+  });
+
+  // Persist clientViewMode to localStorage when it changes
+  useEffect(() => {
+    localStorage.setItem('clientViewMode', clientViewMode);
+  }, [clientViewMode]);
 
   // Handle URL params to open manager and select client
   useEffect(() => {
