@@ -153,19 +153,40 @@ export const MfaSetup = ({ onComplete, onCancel }: MfaSetupProps) => {
               <p className="text-sm text-muted-foreground text-center">
                 Escaneie o código QR com seu aplicativo autenticador:
               </p>
-              <img 
-                src={qrCode} 
-                alt="QR Code para MFA" 
-                className="w-48 h-48 border rounded-lg"
-              />
+              <div className="bg-white p-4 rounded-xl shadow-lg">
+                <img 
+                  src={qrCode} 
+                  alt="QR Code para MFA" 
+                  className="w-56 h-56"
+                />
+              </div>
               {secret && (
-                <div className="text-center">
-                  <p className="text-xs text-muted-foreground mb-1">
-                    Ou insira manualmente:
+                <div className="w-full p-4 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-lg">
+                  <p className="text-sm font-medium text-amber-800 dark:text-amber-200 mb-2 text-center">
+                    📱 QR não funciona? Insira manualmente:
                   </p>
-                  <code className="text-xs bg-muted px-2 py-1 rounded break-all">
-                    {secret}
-                  </code>
+                  <div className="flex items-center justify-center gap-2">
+                    <code className="text-sm font-mono bg-background px-3 py-2 rounded border break-all select-all">
+                      {secret}
+                    </code>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        navigator.clipboard.writeText(secret);
+                        toast({
+                          title: "Código copiado!",
+                          description: "Cole no seu aplicativo autenticador.",
+                        });
+                      }}
+                    >
+                      Copiar
+                    </Button>
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-2 text-center">
+                    No app autenticador, escolha "Inserir chave manualmente" e cole este código.
+                  </p>
                 </div>
               )}
             </div>
