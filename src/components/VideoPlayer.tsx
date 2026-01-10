@@ -153,14 +153,6 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
                     }}
                   />
                 </>
-              ) : video.videoUrl.includes("playbook.com") ? (
-                <iframe
-                  src={video.videoUrl}
-                  className="w-full h-full"
-                  allow="autoplay; encrypted-media; fullscreen"
-                  allowFullScreen
-                  style={{ border: 'none' }}
-                />
               ) : (
                 <video
                   src={video.videoUrl}
@@ -168,6 +160,7 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
                   controls
                   autoPlay
                   className="w-full h-full object-contain"
+                  crossOrigin="anonymous"
                 />
               )}
             </div>
