@@ -24,6 +24,7 @@ export const categories: Category[] = [
   { id: "science", name: "Ciência" },
   { id: "health", name: "Saúde" },
   { id: "kids", name: "Infantil" },
+  { id: "courses", name: "Cursos" },
 ];
 
 export const mockVideos: Video[] = [
