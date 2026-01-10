@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Plus, Trash2, Edit2, Loader2, Tv, Film, Layers, Upload, ImageIcon, Tag, Globe, Lock, ArrowRightLeft, Search, ChevronsUpDown, Check } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useChannels, Channel } from "@/hooks/useChannels";
@@ -461,34 +462,18 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
     }
   };
 
-  const handleToggleVideoVisibility = async (video: Video) => {
-    // Get current effective visibility
-    const videoChannel = channels.find(c => c.id === video.channelId);
-    const channelVisibility = videoChannel?.visibility || 'public';
-    
-    // Determine current visibility (video's own or inherited from channel)
-    const currentVisibility = video.visibility === 'channel' ? channelVisibility : video.visibility;
-    
-    // Toggle video's own visibility: public -> private -> both -> public
-    let newVisibility: 'public' | 'private' | 'both';
-    let description: string;
-    
-    if (currentVisibility === 'public') {
-      newVisibility = 'private';
-      description = "Vídeo movido para a área privada.";
-    } else if (currentVisibility === 'private') {
-      newVisibility = 'both';
-      description = "Vídeo movido para ambas as áreas.";
-    } else {
-      newVisibility = 'public';
-      description = "Vídeo movido para a área pública.";
-    }
+  const handleSetVideoVisibility = async (video: Video, newVisibility: 'public' | 'private' | 'both') => {
+    const descriptions = {
+      public: "Vídeo movido para a área pública.",
+      private: "Vídeo movido para a área privada.",
+      both: "Vídeo movido para ambas as áreas."
+    };
     
     const result = await onUpdateVideo({ ...video, visibility: newVisibility });
     if (result.success) {
       toast({ 
         title: "Visibilidade do vídeo atualizada!", 
-        description 
+        description: descriptions[newVisibility]
       });
     } else {
       toast({
@@ -1576,21 +1561,41 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
                   </span>
                 </div>
                 <div className="flex gap-1">
-                  <Button 
-                    variant="ghost" 
-                    size="icon" 
-                    onClick={() => handleToggleVideoVisibility(video!)}
-                    title={(() => {
-                      const videoChannel = channels.find(c => c.id === video!.channelId);
-                      const channelVisibility = videoChannel?.visibility || 'public';
-                      const effectiveVisibility = video!.visibility === 'channel' ? channelVisibility : video!.visibility;
-                      if (effectiveVisibility === 'public') return "Mover para área privada";
-                      if (effectiveVisibility === 'private') return "Mover para ambas as áreas";
-                      return "Mover para área pública";
-                    })()}
-                  >
-                    <ArrowRightLeft className="w-4 h-4 text-primary" />
-                  </Button>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        title="Alterar visibilidade do vídeo"
+                      >
+                        <ArrowRightLeft className="w-4 h-4 text-primary" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="bg-background border border-border z-50">
+                      <DropdownMenuItem 
+                        onClick={() => handleSetVideoVisibility(video!, 'public')}
+                        className="flex items-center gap-2 cursor-pointer"
+                      >
+                        <Globe className="w-4 h-4 text-blue-500" />
+                        <span>Área Pública</span>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem 
+                        onClick={() => handleSetVideoVisibility(video!, 'private')}
+                        className="flex items-center gap-2 cursor-pointer"
+                      >
+                        <Lock className="w-4 h-4 text-orange-500" />
+                        <span>Área Privada</span>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem 
+                        onClick={() => handleSetVideoVisibility(video!, 'both')}
+                        className="flex items-center gap-2 cursor-pointer"
+                      >
+                        <Globe className="w-4 h-4 text-blue-500" />
+                        <Lock className="w-4 h-4 text-orange-500" />
+                        <span>Ambas as Áreas</span>
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                   <Button variant="ghost" size="icon" onClick={() => handleEdit(video!)}>
                     <Edit2 className="w-4 h-4" />
                   </Button>
