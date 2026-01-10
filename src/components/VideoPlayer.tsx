@@ -252,7 +252,7 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
                   {/* Botão de fullscreen customizado */}
                   <button
                     onClick={toggleCustomFullscreen}
-                    className="absolute bottom-3 right-3 z-30 p-2 bg-black/70 hover:bg-black/90 rounded-lg transition-colors"
+                    className="absolute bottom-3 right-16 z-30 p-2 bg-black/70 hover:bg-black/90 rounded-lg transition-colors"
                     title={isCustomFullscreen ? "Sair da tela cheia" : "Tela cheia"}
                   >
                     {isCustomFullscreen ? (
