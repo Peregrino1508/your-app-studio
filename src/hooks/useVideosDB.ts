@@ -16,12 +16,15 @@ const mapDbVideoToVideo = (dbVideo: any): Video => {
   // Usa a thumbnail da série se disponível, senão usa a thumbnail do vídeo
   const thumbnail = dbVideo.series?.thumbnail_url || dbVideo.thumbnail;
   
+  // Prioriza o avatar do canal (atualizado) sobre o avatar armazenado no vídeo
+  const channelAvatar = dbVideo.channel?.avatar_url || dbVideo.channel_avatar || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&h=100&fit=crop";
+  
   return {
     id: dbVideo.id,
     title: dbVideo.title,
     thumbnail,
     channelName: dbVideo.channel_name,
-    channelAvatar: dbVideo.channel_avatar || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&h=100&fit=crop",
+    channelAvatar,
     views: formatViewCount(dbVideo.view_count || 0),
     uploadedAt: dbVideo.uploaded_at || "Agora",
     duration: dbVideo.duration || "0:00",
@@ -50,7 +53,8 @@ export const useVideosDB = () => {
         .select(`
           *,
           series:series_id(name, thumbnail_url),
-          season:season_id(name, season_number)
+          season:season_id(name, season_number),
+          channel:channel_id(avatar_url)
         `)
         .order("created_at", { ascending: false });
 
@@ -124,7 +128,8 @@ export const useVideosDB = () => {
         .select(`
           *,
           series:series_id(name, thumbnail_url),
-          season:season_id(name, season_number)
+          season:season_id(name, season_number),
+          channel:channel_id(avatar_url)
         `)
         .single();
 
