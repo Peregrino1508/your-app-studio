@@ -162,13 +162,12 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
                     allowFullScreen
                     style={{ border: 'none' }}
                   />
-                  {/* Overlay para bloquear o logo e botão de compartilhamento do MEGA */}
+                  {/* Overlay transparente para bloquear cliques na barra superior do MEGA */}
                   <div 
-                    className="absolute top-2 right-2 w-24 h-10 z-20 rounded-lg"
+                    className="absolute top-0 left-0 right-0 h-12 z-20"
                     style={{ 
                       pointerEvents: 'all',
-                      background: 'linear-gradient(135deg, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.4) 100%)',
-                      backdropFilter: 'blur(8px)',
+                      background: 'transparent',
                     }}
                     onClick={(e) => {
                       e.preventDefault();
