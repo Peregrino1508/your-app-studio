@@ -249,10 +249,10 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
                       e.stopPropagation();
                     }}
                   />
-                  {/* Botão de fullscreen customizado */}
+                  {/* Botão de fullscreen customizado - posicionado sobre o botão original do MEGA */}
                   <button
                     onClick={toggleCustomFullscreen}
-                    className="absolute bottom-3 right-16 z-30 p-2 bg-black/70 hover:bg-black/90 rounded-lg transition-colors"
+                    className="absolute bottom-[10px] right-[10px] z-40 w-[36px] h-[36px] flex items-center justify-center bg-transparent hover:bg-black/30 rounded transition-colors"
                     title={isCustomFullscreen ? "Sair da tela cheia" : "Tela cheia"}
                   >
                     {isCustomFullscreen ? (
