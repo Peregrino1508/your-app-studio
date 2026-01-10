@@ -252,7 +252,7 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
                   {/* Botão de fullscreen customizado - posicionado sobre o botão original do MEGA */}
                   <button
                     onClick={toggleCustomFullscreen}
-                    className="absolute bottom-[8px] right-[18px] z-40 w-[40px] h-[40px] flex items-center justify-center bg-transparent hover:bg-white/10 rounded transition-colors cursor-pointer"
+                    className="absolute bottom-[8px] right-[18px] z-40 w-[40px] h-[40px] flex items-center justify-center bg-black/50 hover:bg-black/70 rounded transition-colors cursor-pointer"
                     title={isCustomFullscreen ? "Sair da tela cheia" : "Tela cheia"}
                   >
                     {isCustomFullscreen ? (
