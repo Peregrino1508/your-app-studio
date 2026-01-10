@@ -216,6 +216,10 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
       thumbnail = selectedSeries?.thumbnail_url || `https://drive.google.com/thumbnail?id=${driveId}&sz=w640`;
     }
 
+    // When creating a new video, inherit visibility from the channel
+    const channelVisibility = selectedChannel?.visibility as 'public' | 'private' | 'both' | undefined;
+    const videoVisibility = editingVideo?.visibility || channelVisibility || 'public';
+
     const videoData = {
       title: formData.title,
       thumbnail,
@@ -232,6 +236,7 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
       description: formData.description || undefined,
       category: formData.category || "all",
       clientId: selectedClientId || undefined,
+      visibility: videoVisibility,
     };
 
     try {
@@ -1528,23 +1533,46 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
                   <div className="flex items-center gap-2">
                     <span className="text-sm text-foreground truncate">{video!.title}</span>
                     {(() => {
-                      const videoChannel = channels.find(c => c.id === video!.channelId);
-                      const channelVisibility = videoChannel?.visibility || 'public';
-                      const effectiveVisibility = video!.visibility === 'channel' ? channelVisibility : video!.visibility;
+                      // Use the video's own visibility directly (not inheriting from channel for display)
+                      const videoVisibility = video!.visibility || 'public';
                       
-                      if (effectiveVisibility === 'private') {
+                      if (videoVisibility === 'private') {
                         return (
                           <span title="Área Privada" className="flex-shrink-0">
                             <Lock className="w-3 h-3 text-orange-500" />
                           </span>
                         );
-                      } else if (effectiveVisibility === 'both' || channelVisibility === 'both') {
+                      } else if (videoVisibility === 'both') {
                         return (
                           <span title="Área Pública e Privada" className="flex-shrink-0 flex items-center gap-0.5">
                             <Globe className="w-3 h-3 text-blue-500" />
                             <Lock className="w-3 h-3 text-orange-500" />
                           </span>
                         );
+                      } else if (videoVisibility === 'channel') {
+                        // If still using channel visibility, show channel's visibility
+                        const videoChannel = channels.find(c => c.id === video!.channelId);
+                        const channelVis = videoChannel?.visibility || 'public';
+                        if (channelVis === 'private') {
+                          return (
+                            <span title="Área Privada (do canal)" className="flex-shrink-0">
+                              <Lock className="w-3 h-3 text-orange-500" />
+                            </span>
+                          );
+                        } else if (channelVis === 'both') {
+                          return (
+                            <span title="Área Pública e Privada (do canal)" className="flex-shrink-0 flex items-center gap-0.5">
+                              <Globe className="w-3 h-3 text-blue-500" />
+                              <Lock className="w-3 h-3 text-orange-500" />
+                            </span>
+                          );
+                        } else {
+                          return (
+                            <span title="Área Pública (do canal)" className="flex-shrink-0">
+                              <Globe className="w-3 h-3 text-blue-500" />
+                            </span>
+                          );
+                        }
                       } else {
                         return (
                           <span title="Área Pública" className="flex-shrink-0">
