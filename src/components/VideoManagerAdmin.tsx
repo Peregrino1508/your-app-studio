@@ -23,6 +23,7 @@ interface VideoManagerProps {
   onUpdateVideo: (video: Video) => Promise<{ success: boolean; error?: string }>;
   onDeleteVideo: (id: string) => Promise<{ success: boolean; error?: string }>;
   selectedClientId?: string | null;
+  viewMode?: 'public' | 'private' | 'both';
 }
 
 const extractGoogleDriveId = (url: string): string | null => {
@@ -69,7 +70,7 @@ const extractPlaybookInfo = (url: string): { assetToken: string } | null => {
   return null;
 };
 
-const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, selectedClientId }: VideoManagerProps) => {
+const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, selectedClientId, viewMode = 'public' }: VideoManagerProps) => {
   const { channels, addChannel, updateChannel, deleteChannel } = useChannels();
   const { clients } = useClients();
   const { allSeries, allSeasons, refetch: refetchAllSeries } = useAllSeries();
@@ -1310,7 +1311,14 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
       {/* Video Management */}
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-lg font-semibold text-foreground">
-          {selectedClientId ? "Vídeos do Cliente (Área Privada)" : "Gerenciar Vídeos (Área Pública)"}
+          {(() => {
+            const areaLabels = {
+              public: "Gerenciar Vídeos (Área Pública)",
+              private: selectedClientId ? "Vídeos do Cliente (Área Privada)" : "Gerenciar Vídeos (Área Privada)",
+              both: "Gerenciar Vídeos (Ambas as Áreas)"
+            };
+            return areaLabels[viewMode];
+          })()}
         </h2>
         <Dialog open={isOpen} onOpenChange={(open) => { setIsOpen(open); if (!open) resetForm(); }}>
           <DialogTrigger asChild>

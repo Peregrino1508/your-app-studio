@@ -734,6 +734,7 @@ const Index = () => {
                     onUpdateVideo={updateVideo}
                     onDeleteVideo={deleteVideo}
                     selectedClientId={null}
+                    viewMode="public"
                   />
                 </TabsContent>
                 
@@ -756,6 +757,7 @@ const Index = () => {
                     onUpdateVideo={updateVideo}
                     onDeleteVideo={deleteVideo}
                     selectedClientId={adminSelectedClientId}
+                    viewMode="private"
                   />
                 </TabsContent>
                 
@@ -772,6 +774,7 @@ const Index = () => {
                     onUpdateVideo={updateVideo}
                     onDeleteVideo={deleteVideo}
                     selectedClientId={null}
+                    viewMode="both"
                   />
                 </TabsContent>
               </Tabs>
