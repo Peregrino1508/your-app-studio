@@ -162,12 +162,11 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
                     allowFullScreen
                     style={{ border: 'none' }}
                   />
-                  {/* Overlay transparente para bloquear cliques na barra superior do MEGA */}
+                  {/* Overlay sólido para ocultar a barra superior do MEGA */}
                   <div 
-                    className="absolute top-0 left-0 right-0 h-12 z-20"
+                    className="absolute top-0 left-0 right-0 h-12 z-20 bg-black"
                     style={{ 
                       pointerEvents: 'all',
-                      background: 'transparent',
                     }}
                     onClick={(e) => {
                       e.preventDefault();
