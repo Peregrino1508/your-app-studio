@@ -154,13 +154,36 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
                   />
                 </>
               ) : video.videoUrl.includes("mega.nz/embed") ? (
-                <iframe
-                  src={video.videoUrl}
-                  className="w-full h-full"
-                  allow="autoplay; encrypted-media; fullscreen"
-                  allowFullScreen
-                  style={{ border: 'none' }}
-                />
+                <>
+                  <iframe
+                    src={video.videoUrl}
+                    className="w-full h-full"
+                    allow="autoplay; encrypted-media; fullscreen"
+                    allowFullScreen
+                    style={{ border: 'none' }}
+                  />
+                  {/* Overlay para bloquear o logo e botão de compartilhamento do MEGA */}
+                  <div 
+                    className="absolute top-0 right-0 w-28 h-16 z-20 bg-secondary"
+                    style={{ 
+                      pointerEvents: 'all',
+                    }}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      return false;
+                    }}
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      return false;
+                    }}
+                    onTouchStart={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                    }}
+                  />
+                </>
               ) : (
                 <video
                   src={video.videoUrl}
