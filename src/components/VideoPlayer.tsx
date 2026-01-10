@@ -62,7 +62,7 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
     }
     overlayTimeoutRef.current = setTimeout(() => {
       setShowOverlay(false);
-    }, 5000); // Oculta após 5 segundos para sincronizar com a barra do MEGA (~3s)
+    }, 6000); // Oculta após 6 segundos para sincronizar com a barra do MEGA
   };
 
   // Limpar timeout ao desmontar
