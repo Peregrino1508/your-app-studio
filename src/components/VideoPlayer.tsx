@@ -54,7 +54,7 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
   const [showOverlay, setShowOverlay] = useState(true);
   const overlayTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Função para resetar o timer do overlay
+  // Função para resetar o timer do overlay - usa 5 segundos para garantir que oculte DEPOIS da barra do MEGA
   const resetOverlayTimer = () => {
     setShowOverlay(true);
     if (overlayTimeoutRef.current) {
@@ -62,7 +62,7 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
     }
     overlayTimeoutRef.current = setTimeout(() => {
       setShowOverlay(false);
-    }, 3000); // Oculta após 3 segundos de inatividade
+    }, 5000); // Oculta após 5 segundos para sincronizar com a barra do MEGA (~3s)
   };
 
   // Limpar timeout ao desmontar
