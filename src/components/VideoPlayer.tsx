@@ -1,7 +1,7 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { Video } from "@/types/video";
-import { ArrowLeft, ThumbsUp, ThumbsDown, Share2, MoreHorizontal, Bell, BellOff } from "lucide-react";
+import { ArrowLeft, ThumbsUp, ThumbsDown, Share2, MoreHorizontal, Bell, BellOff, Maximize, Minimize } from "lucide-react";
 import { useVideoInteractions } from "@/hooks/useVideoInteractions";
 import { useChannelSubscription } from "@/hooks/useChannelSubscription";
 import { useAuth } from "@/hooks/useAuth";
@@ -52,6 +52,8 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
     user?.id
   );
   const [showOverlay, setShowOverlay] = useState(true);
+  const [isCustomFullscreen, setIsCustomFullscreen] = useState(false);
+  const videoContainerRef = useRef<HTMLDivElement>(null);
   const overlayTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   // Função para resetar o timer do overlay - usa 5 segundos para garantir que oculte DEPOIS da barra do MEGA
@@ -65,14 +67,52 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
     }, 6000); // Oculta após 6 segundos para sincronizar com a barra do MEGA
   };
 
-  // Limpar timeout ao desmontar
+  // Limpar timeout ao desmontar e listener de ESC
   useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isCustomFullscreen) {
+        setIsCustomFullscreen(false);
+      }
+    };
+
+    const handleFullscreenChange = () => {
+      if (!document.fullscreenElement) {
+        setIsCustomFullscreen(false);
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+
     return () => {
       if (overlayTimeoutRef.current) {
         clearTimeout(overlayTimeoutRef.current);
       }
+      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('fullscreenchange', handleFullscreenChange);
     };
-  }, []);
+  }, [isCustomFullscreen]);
+
+  // Toggle fullscreen customizado
+  const toggleCustomFullscreen = useCallback(async () => {
+    if (!videoContainerRef.current) return;
+
+    if (!isCustomFullscreen) {
+      try {
+        await videoContainerRef.current.requestFullscreen();
+        setIsCustomFullscreen(true);
+      } catch (err) {
+        console.error('Erro ao entrar em fullscreen:', err);
+      }
+    } else {
+      try {
+        await document.exitFullscreen();
+        setIsCustomFullscreen(false);
+      } catch (err) {
+        console.error('Erro ao sair de fullscreen:', err);
+      }
+    }
+  }, [isCustomFullscreen]);
 
   const handleChannelClick = () => {
     if (video.channelId) {
@@ -144,7 +184,10 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
         <div className="flex-1 min-w-0">
           {/* Video Player */}
           <div className="relative bg-background rounded-xl overflow-hidden">
-            <div className="aspect-video bg-secondary relative overflow-hidden rounded-xl">
+            <div 
+              ref={videoContainerRef}
+              className={`bg-secondary relative overflow-hidden ${isCustomFullscreen ? 'w-screen h-screen' : 'aspect-video rounded-xl'}`}
+            >
               {video.videoUrl.includes("drive.google.com") ? (
                 <>
                   <iframe
@@ -181,13 +224,12 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
                   <iframe
                     src={video.videoUrl}
                     className="w-full h-full"
-                    allow="autoplay; encrypted-media; fullscreen"
-                    allowFullScreen
+                    allow="autoplay; encrypted-media"
                     style={{ border: 'none' }}
                   />
                   {/* Overlay transparente para bloquear cliques na barra superior do MEGA */}
                   <div 
-                    className="absolute top-0 left-0 right-0 h-12 z-20"
+                    className="absolute top-0 left-0 right-0 h-12 z-30"
                     style={{ 
                       pointerEvents: 'all',
                       background: 'transparent',
@@ -207,6 +249,18 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
                       e.stopPropagation();
                     }}
                   />
+                  {/* Botão de fullscreen customizado */}
+                  <button
+                    onClick={toggleCustomFullscreen}
+                    className="absolute bottom-3 right-3 z-30 p-2 bg-black/70 hover:bg-black/90 rounded-lg transition-colors"
+                    title={isCustomFullscreen ? "Sair da tela cheia" : "Tela cheia"}
+                  >
+                    {isCustomFullscreen ? (
+                      <Minimize className="w-5 h-5 text-white" />
+                    ) : (
+                      <Maximize className="w-5 h-5 text-white" />
+                    )}
+                  </button>
                 </div>
               ) : video.videoUrl.includes("playbook.com") ? (
                 <>
