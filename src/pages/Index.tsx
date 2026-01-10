@@ -30,7 +30,7 @@ const Index = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedVideo, setSelectedVideo] = useState<Video | null>(null);
-  const [initialVideoId] = useState<string | null>(searchParams.get('video'));
+  const [initialVideoId, setInitialVideoId] = useState<string | null>(searchParams.get('video'));
   const [searchQuery, setSearchQuery] = useState("");
   const [showManager, setShowManager] = useState(searchParams.get('manage') === 'true');
   const [selectedChannelFilter, setSelectedChannelFilter] = useState<string | null>(null);
@@ -316,6 +316,7 @@ const Index = () => {
 
   const handleBackFromPlayer = () => {
     setSelectedVideo(null);
+    setInitialVideoId(null); // Clear initial video id to prevent re-loading
     // Clear video from URL
     setSearchParams({});
   };

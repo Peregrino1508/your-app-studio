@@ -7,6 +7,7 @@ import { useChannelSubscription } from "@/hooks/useChannelSubscription";
 import { useAuth } from "@/hooks/useAuth";
 import VideoComments from "./VideoComments";
 import RecommendedVideos from "./RecommendedVideos";
+import Header from "./Header";
 import { toast } from "@/hooks/use-toast";
 
 interface VideoPlayerProps {
@@ -170,16 +171,21 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
 
   return (
     <div className="min-h-screen bg-background animate-fade-in">
-      {/* Back Button - Fixed */}
-      <button 
-        onClick={onBack}
-        className="fixed top-4 left-4 z-50 p-2 bg-background/80 backdrop-blur rounded-full hover:bg-background transition-colors"
-      >
-        <ArrowLeft className="w-5 h-5 text-foreground" />
-      </button>
+      {/* Header with Sidebar */}
+      <Header hideSearch onGoHome={onBack} />
+
+      {/* Back Button - Below Header */}
+      <div className="px-4 pt-2">
+        <button 
+          onClick={onBack}
+          className="p-2 bg-background/80 backdrop-blur rounded-full hover:bg-accent transition-colors"
+        >
+          <ArrowLeft className="w-5 h-5 text-foreground" />
+        </button>
+      </div>
 
       {/* Main Layout - Video + Sidebar */}
-      <div className="flex flex-col lg:flex-row gap-6 p-4 pt-16 lg:pt-4 max-w-[1800px] mx-auto">
+      <div className="flex flex-col lg:flex-row gap-6 p-4 max-w-[1800px] mx-auto">
         {/* Left Side - Main Video */}
         <div className="flex-1 min-w-0">
           {/* Video Player */}
