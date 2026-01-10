@@ -185,6 +185,38 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
                     }}
                   />
                 </>
+              ) : video.videoUrl.includes("playbook.com") ? (
+                <>
+                  <iframe
+                    src={video.videoUrl}
+                    className="w-full h-full"
+                    allow="autoplay; encrypted-media; fullscreen"
+                    allowFullScreen
+                    style={{ border: 'none' }}
+                  />
+                  {/* Overlay transparente para bloquear cliques na barra superior do Playbook */}
+                  <div 
+                    className="absolute top-0 left-0 right-0 h-12 z-20"
+                    style={{ 
+                      pointerEvents: 'all',
+                      background: 'transparent',
+                    }}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      return false;
+                    }}
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      return false;
+                    }}
+                    onTouchStart={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                    }}
+                  />
+                </>
               ) : (
                 <video
                   src={video.videoUrl}
