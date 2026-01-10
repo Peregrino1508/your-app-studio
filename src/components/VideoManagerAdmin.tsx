@@ -38,10 +38,6 @@ const extractGoogleDriveId = (url: string): string | null => {
   return null;
 };
 
-const isPlaybookUrl = (url: string): boolean => {
-  return url.includes("playbook.com");
-};
-
 const isGoogleDriveUrl = (url: string): boolean => {
   return url.includes("drive.google.com") || extractGoogleDriveId(url) !== null;
 };
@@ -149,16 +145,15 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
     e.preventDefault();
     
     const url = formData.driveUrl.trim();
-    const isPlaybook = isPlaybookUrl(url);
     const isMega = isMegaUrl(url);
     const megaInfo = extractMegaFileInfo(url);
     const driveId = extractGoogleDriveId(url);
     
-    // Validate URL - must be Playbook, MEGA, or Google Drive
-    if (!isPlaybook && !isMega && !driveId) {
+    // Validate URL - must be MEGA or Google Drive
+    if (!isMega && !driveId) {
       toast({
         title: "URL inválida",
-        description: "Por favor, insira um link válido do Google Drive, MEGA.nz ou Playbook.com",
+        description: "Por favor, insira um link válido do Google Drive ou MEGA.nz",
         variant: "destructive",
       });
       return;
@@ -182,11 +177,7 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
     let thumbnail: string;
     let videoUrl: string;
     
-    if (isPlaybook) {
-      // For Playbook, use the URL directly and a placeholder thumbnail
-      videoUrl = url;
-      thumbnail = selectedSeries?.thumbnail_url || "https://images.unsplash.com/photo-1611162616475-46b635cb6868?w=640&h=360&fit=crop";
-    } else if (isMega && megaInfo) {
+    if (isMega && megaInfo) {
       // For MEGA, convert to embed URL
       videoUrl = `https://mega.nz/embed/${megaInfo.fileId}#${megaInfo.key}`;
       thumbnail = selectedSeries?.thumbnail_url || "https://images.unsplash.com/photo-1611162616475-46b635cb6868?w=640&h=360&fit=crop";
@@ -246,14 +237,11 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
   };
 
   const handleEdit = (video: Video) => {
-    // For Playbook/MEGA URLs, use the full URL; for Google Drive, extract the ID
-    const isPlaybook = video.videoUrl.includes("playbook.com");
+    // For MEGA URLs, convert back to share URL; for Google Drive, extract the ID
     const isMega = video.videoUrl.includes("mega.nz");
     let driveUrl: string;
     
-    if (isPlaybook) {
-      driveUrl = video.videoUrl;
-    } else if (isMega) {
+    if (isMega) {
       // Convert embed URL back to share URL: mega.nz/embed/ID#KEY -> mega.nz/file/ID#KEY
       driveUrl = video.videoUrl.replace("mega.nz/embed/", "mega.nz/file/");
     } else {
@@ -1331,12 +1319,12 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
                   id="driveUrl"
                   value={formData.driveUrl}
                   onChange={(e) => setFormData({ ...formData, driveUrl: e.target.value })}
-                  placeholder="Cole o link do Google Drive ou Playbook.com"
+                  placeholder="Cole o link do Google Drive ou MEGA.nz"
                   required
                   disabled={isSubmitting}
                 />
                 <p className="text-xs text-muted-foreground mt-1">
-                  Suporta Google Drive e Playbook.com (compartilhamento público)
+                  Suporta Google Drive e MEGA.nz (compartilhamento público)
                 </p>
               </div>
               <div>
