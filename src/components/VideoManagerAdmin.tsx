@@ -38,6 +38,14 @@ const extractGoogleDriveId = (url: string): string | null => {
   return null;
 };
 
+const isPlaybookUrl = (url: string): boolean => {
+  return url.includes("playbook.com");
+};
+
+const isGoogleDriveUrl = (url: string): boolean => {
+  return url.includes("drive.google.com") || extractGoogleDriveId(url) !== null;
+};
+
 const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, selectedClientId }: VideoManagerProps) => {
   const { channels, addChannel, updateChannel, deleteChannel } = useChannels();
   const { clients } = useClients();
@@ -127,11 +135,15 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    const driveId = extractGoogleDriveId(formData.driveUrl);
-    if (!driveId) {
+    const url = formData.driveUrl.trim();
+    const isPlaybook = isPlaybookUrl(url);
+    const driveId = extractGoogleDriveId(url);
+    
+    // Validate URL - must be either Playbook or Google Drive
+    if (!isPlaybook && !driveId) {
       toast({
         title: "URL inválida",
-        description: "Por favor, insira um link válido do Google Drive",
+        description: "Por favor, insira um link válido do Google Drive ou Playbook.com",
         variant: "destructive",
       });
       return;
@@ -142,8 +154,19 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
 
     setIsSubmitting(true);
 
-    // Usa a thumbnail da série se disponível, senão gera a partir do Google Drive
-    const thumbnail = selectedSeries?.thumbnail_url || `https://drive.google.com/thumbnail?id=${driveId}&sz=w640`;
+    // Determine thumbnail and video URL based on source
+    let thumbnail: string;
+    let videoUrl: string;
+    
+    if (isPlaybook) {
+      // For Playbook, use the URL directly and a placeholder thumbnail
+      videoUrl = url;
+      thumbnail = selectedSeries?.thumbnail_url || "https://images.unsplash.com/photo-1611162616475-46b635cb6868?w=640&h=360&fit=crop";
+    } else {
+      // For Google Drive
+      videoUrl = `https://drive.google.com/file/d/${driveId}/preview`;
+      thumbnail = selectedSeries?.thumbnail_url || `https://drive.google.com/thumbnail?id=${driveId}&sz=w640`;
+    }
 
     const videoData = {
       title: formData.title,
@@ -153,7 +176,7 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
       views: editingVideo?.views || "0 visualizações",
       uploadedAt: editingVideo?.uploadedAt || "Agora",
       duration: formData.duration || "0:00",
-      videoUrl: `https://drive.google.com/file/d/${driveId}/preview`,
+      videoUrl,
       channelId: formData.channelId || undefined,
       seriesId: formData.seriesId || undefined,
       seasonId: formData.seasonId || undefined,
@@ -195,10 +218,14 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
   };
 
   const handleEdit = (video: Video) => {
-    const driveId = video.videoUrl.match(/\/file\/d\/([a-zA-Z0-9_-]+)/)?.[1] || "";
+    // For Playbook URLs, use the full URL; for Google Drive, extract the ID
+    const isPlaybook = video.videoUrl.includes("playbook.com");
+    const driveUrl = isPlaybook 
+      ? video.videoUrl 
+      : video.videoUrl.match(/\/file\/d\/([a-zA-Z0-9_-]+)/)?.[1] || video.videoUrl;
     setFormData({
       title: video.title,
-      driveUrl: driveId,
+      driveUrl,
       duration: video.duration,
       channelId: video.channelId || "",
       seriesId: video.seriesId || "",
@@ -1263,17 +1290,17 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
                 />
               </div>
               <div>
-                <Label htmlFor="driveUrl">Link do Google Drive *</Label>
+                <Label htmlFor="driveUrl">Link do Vídeo *</Label>
                 <Input
                   id="driveUrl"
                   value={formData.driveUrl}
                   onChange={(e) => setFormData({ ...formData, driveUrl: e.target.value })}
-                  placeholder="Cole o link do Google Drive ou ID do arquivo"
+                  placeholder="Cole o link do Google Drive ou Playbook.com"
                   required
                   disabled={isSubmitting}
                 />
                 <p className="text-xs text-muted-foreground mt-1">
-                  O vídeo precisa estar com compartilhamento público
+                  Suporta Google Drive e Playbook.com (compartilhamento público)
                 </p>
               </div>
               <div>
