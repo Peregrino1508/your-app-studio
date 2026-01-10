@@ -30,6 +30,7 @@ const Index = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedVideo, setSelectedVideo] = useState<Video | null>(null);
+  const [initialVideoId] = useState<string | null>(searchParams.get('video'));
   const [searchQuery, setSearchQuery] = useState("");
   const [showManager, setShowManager] = useState(searchParams.get('manage') === 'true');
   const [selectedChannelFilter, setSelectedChannelFilter] = useState<string | null>(null);
@@ -57,8 +58,13 @@ const Index = () => {
       if (clientParam) {
         setAdminSelectedClientId(clientParam);
       }
-      // Clean up URL params
-      setSearchParams({});
+      // Clean up URL params (except video)
+      const videoParam = searchParams.get('video');
+      if (videoParam) {
+        setSearchParams({ video: videoParam });
+      } else {
+        setSearchParams({});
+      }
     }
   }, [searchParams, setSearchParams]);
 
@@ -70,6 +76,16 @@ const Index = () => {
   const { allSeries, allSeasons } = useAllSeries();
   const { currentClient, isLoading: isLoadingClient } = useCurrentClient();
   const { accessMode: userAccessMode, assignedChannelIds: userAssignedChannelIds, isLoading: isLoadingUserAccess } = useCurrentUserAccess();
+
+  // Load video from URL param on initial load
+  useEffect(() => {
+    if (initialVideoId && videos.length > 0 && !selectedVideo) {
+      const videoFromUrl = videos.find(v => v.id === initialVideoId);
+      if (videoFromUrl) {
+        setSelectedVideo(videoFromUrl);
+      }
+    }
+  }, [initialVideoId, videos, selectedVideo]);
 
   // Derive top 5 most watched subscribed channels
   const topSubscribedChannels = channels.filter(c => topChannelIds.includes(c.id))
@@ -294,10 +310,14 @@ const Index = () => {
 
     await registerViewOnClick(video.id);
     setSelectedVideo(video);
+    // Update URL with video id so page refresh keeps the video
+    setSearchParams({ video: video.id });
   };
 
   const handleBackFromPlayer = () => {
     setSelectedVideo(null);
+    // Clear video from URL
+    setSearchParams({});
   };
 
   const handleChannelFilterClick = (channelId: string | null) => {
@@ -407,6 +427,8 @@ const Index = () => {
         onVideoChange={async (video) => {
           await registerViewOnClick(video.id);
           setSelectedVideo(video);
+          // Update URL when video changes
+          setSearchParams({ video: video.id });
         }}
       />
     );
