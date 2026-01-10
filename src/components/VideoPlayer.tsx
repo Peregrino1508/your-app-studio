@@ -177,13 +177,7 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
                   />
                 </>
               ) : video.videoUrl.includes("mega.nz/embed") ? (
-                <div 
-                  className="relative w-full h-full"
-                  onMouseMove={resetOverlayTimer}
-                  onMouseEnter={resetOverlayTimer}
-                  onTouchStart={resetOverlayTimer}
-                  onClick={resetOverlayTimer}
-                >
+                <div className="relative w-full h-full">
                   <iframe
                     src={video.videoUrl}
                     className="w-full h-full"
@@ -191,18 +185,15 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
                     allowFullScreen
                     style={{ border: 'none' }}
                   />
-                  {/* Overlay sólido para ocultar a barra superior do MEGA - sincronizado com controles */}
+                  {/* Overlay sólido permanente para ocultar a barra superior do MEGA */}
                   <div 
-                    className={`absolute top-0 left-0 right-0 h-12 z-20 bg-black transition-opacity duration-300 ${
-                      showOverlay ? 'opacity-100' : 'opacity-0'
-                    }`}
+                    className="absolute top-0 left-0 right-0 h-12 z-20 bg-black"
                     style={{ 
-                      pointerEvents: showOverlay ? 'all' : 'none',
+                      pointerEvents: 'all',
                     }}
                     onClick={(e) => {
                       e.preventDefault();
                       e.stopPropagation();
-                      resetOverlayTimer();
                       return false;
                     }}
                     onMouseDown={(e) => {
@@ -213,7 +204,6 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
                     onTouchStart={(e) => {
                       e.preventDefault();
                       e.stopPropagation();
-                      resetOverlayTimer();
                     }}
                   />
                 </div>
