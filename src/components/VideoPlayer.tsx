@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Video } from "@/types/video";
 import { ArrowLeft, ThumbsUp, ThumbsDown, Share2, MoreHorizontal, Bell, BellOff } from "lucide-react";
@@ -7,7 +8,6 @@ import { useAuth } from "@/hooks/useAuth";
 import VideoComments from "./VideoComments";
 import RecommendedVideos from "./RecommendedVideos";
 import { toast } from "@/hooks/use-toast";
-
 interface VideoPlayerProps {
   video: Video;
   onBack: () => void;
@@ -50,7 +50,7 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
     video.channelId,
     user?.id
   );
-
+  const [showOverlay, setShowOverlay] = useState(false);
   const handleChannelClick = () => {
     if (video.channelId) {
       onBack();
@@ -154,7 +154,13 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
                   />
                 </>
               ) : video.videoUrl.includes("mega.nz/embed") ? (
-                <>
+                <div 
+                  className="relative w-full h-full"
+                  onMouseEnter={() => setShowOverlay(true)}
+                  onMouseLeave={() => setShowOverlay(false)}
+                  onTouchStart={() => setShowOverlay(true)}
+                  onTouchEnd={() => setTimeout(() => setShowOverlay(false), 3000)}
+                >
                   <iframe
                     src={video.videoUrl}
                     className="w-full h-full"
@@ -162,11 +168,13 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
                     allowFullScreen
                     style={{ border: 'none' }}
                   />
-                  {/* Overlay sólido para ocultar a barra superior do MEGA */}
+                  {/* Overlay sólido para ocultar a barra superior do MEGA - aparece apenas no hover */}
                   <div 
-                    className="absolute top-0 left-0 right-0 h-12 z-20 bg-black"
+                    className={`absolute top-0 left-0 right-0 h-12 z-20 bg-black transition-opacity duration-300 ${
+                      showOverlay ? 'opacity-100' : 'opacity-0 pointer-events-none'
+                    }`}
                     style={{ 
-                      pointerEvents: 'all',
+                      pointerEvents: showOverlay ? 'all' : 'none',
                     }}
                     onClick={(e) => {
                       e.preventDefault();
@@ -183,7 +191,7 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
                       e.stopPropagation();
                     }}
                   />
-                </>
+                </div>
               ) : video.videoUrl.includes("playbook.com") ? (
                 <>
                   <iframe
