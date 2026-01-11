@@ -1,5 +1,6 @@
 import { Search, Menu, Sun, Moon } from "lucide-react";
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { useAppSettings } from "@/hooks/useAppSettings";
 import { useTheme } from "@/hooks/useTheme";
 import AppSidebar from "./AppSidebar";
@@ -50,7 +51,7 @@ const Header = ({ onSearch, showManager, onToggleManager, onGoHome, hideSearch }
             >
               <Menu className="w-5 h-5 text-foreground" />
             </button>
-            <div className="flex items-center gap-2">
+            <Link to="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
               <img 
                 src={settings.platform_logo || r6tubeLogo} 
                 alt={settings.platform_name} 
@@ -59,7 +60,7 @@ const Header = ({ onSearch, showManager, onToggleManager, onGoHome, hideSearch }
               <span className="text-base sm:text-lg font-semibold text-foreground">
                 {settings.platform_name}
               </span>
-            </div>
+            </Link>
           </div>
 
           {/* Search - Desktop */}
