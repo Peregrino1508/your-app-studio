@@ -1,6 +1,5 @@
 import { Search, Menu, Sun, Moon } from "lucide-react";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { useAppSettings } from "@/hooks/useAppSettings";
 import { useTheme } from "@/hooks/useTheme";
 import AppSidebar from "./AppSidebar";
@@ -15,16 +14,11 @@ interface HeaderProps {
 }
 
 const Header = ({ onSearch, showManager, onToggleManager, onGoHome, hideSearch }: HeaderProps) => {
-  const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const { settings } = useAppSettings();
   const { theme, toggleTheme } = useTheme();
-
-  const handleLogoClick = () => {
-    navigate("/");
-  };
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -56,10 +50,7 @@ const Header = ({ onSearch, showManager, onToggleManager, onGoHome, hideSearch }
             >
               <Menu className="w-5 h-5 text-foreground" />
             </button>
-            <button 
-              onClick={handleLogoClick}
-              className="flex items-center gap-2 hover:opacity-80 transition-opacity cursor-pointer"
-            >
+            <div className="flex items-center gap-2">
               <img 
                 src={settings.platform_logo || r6tubeLogo} 
                 alt={settings.platform_name} 
@@ -68,7 +59,7 @@ const Header = ({ onSearch, showManager, onToggleManager, onGoHome, hideSearch }
               <span className="text-base sm:text-lg font-semibold text-foreground">
                 {settings.platform_name}
               </span>
-            </button>
+            </div>
           </div>
 
           {/* Search - Desktop */}
