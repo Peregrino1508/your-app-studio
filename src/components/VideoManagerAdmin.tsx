@@ -160,11 +160,14 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
     setEditingVideo(null);
   };
 
-  // Helper: converte o valor + unidade para bytes
+  // Helper: converte o valor + unidade para bytes (arredonda para inteiro)
   const convertToBytes = (value: string, unit: "MB" | "GB"): number => {
-    const num = parseFloat(value);
+    // Suporta vírgula como separador decimal (formato brasileiro)
+    const normalizedValue = value.replace(',', '.');
+    const num = parseFloat(normalizedValue);
     if (isNaN(num)) return 0;
-    return unit === "GB" ? num * 1073741824 : num * 1048576;
+    // Arredonda para inteiro pois o banco espera bigint
+    return Math.round(unit === "GB" ? num * 1073741824 : num * 1048576);
   };
 
   // Helper: converte bytes para valor + unidade (para edição)
