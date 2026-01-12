@@ -1,10 +1,11 @@
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, User, LogIn, LogOut, Shield, HelpCircle, Settings } from "lucide-react";
+import { ArrowLeft, User, LogIn, LogOut, Shield, HelpCircle, Settings, Database } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import UserSettingsDialog from "@/components/UserSettingsDialog";
 import NotificationSettings from "@/components/NotificationSettings";
+import DataTransferStats from "@/components/DataTransferStats";
 
 const Profile = () => {
   const navigate = useNavigate();
@@ -116,6 +117,13 @@ const Profile = () => {
                 }
               />
             </div>
+
+            {/* Estatísticas de Transferência - Apenas Admin */}
+            {isAdmin && (
+              <div className="mt-6">
+                <DataTransferStats />
+              </div>
+            )}
 
           </div>
         )}

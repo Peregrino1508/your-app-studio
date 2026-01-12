@@ -180,6 +180,38 @@ export type Database = {
         }
         Relationships: []
       }
+      data_transfers: {
+        Row: {
+          bytes_transferred: number
+          created_at: string
+          id: string
+          user_id: string | null
+          video_id: string | null
+        }
+        Insert: {
+          bytes_transferred?: number
+          created_at?: string
+          id?: string
+          user_id?: string | null
+          video_id?: string | null
+        }
+        Update: {
+          bytes_transferred?: number
+          created_at?: string
+          id?: string
+          user_id?: string | null
+          video_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "data_transfers_video_id_fkey"
+            columns: ["video_id"]
+            isOneToOne: false
+            referencedRelation: "videos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       live_streams: {
         Row: {
           client_id: string | null
@@ -646,6 +678,7 @@ export type Database = {
           dislike_count: number | null
           duration: string | null
           episode_number: number | null
+          file_size: number | null
           id: string
           like_count: number | null
           season_id: string | null
@@ -670,6 +703,7 @@ export type Database = {
           dislike_count?: number | null
           duration?: string | null
           episode_number?: number | null
+          file_size?: number | null
           id?: string
           like_count?: number | null
           season_id?: string | null
@@ -694,6 +728,7 @@ export type Database = {
           dislike_count?: number | null
           duration?: string | null
           episode_number?: number | null
+          file_size?: number | null
           id?: string
           like_count?: number | null
           season_id?: string | null
@@ -751,6 +786,8 @@ export type Database = {
         Args: never
         Returns: Database["public"]["Enums"]["app_role"]
       }
+      get_estimated_total_transfer: { Args: never; Returns: number }
+      get_total_data_transferred: { Args: never; Returns: number }
       get_total_users_count: { Args: never; Returns: number }
       get_user_email_for_admin: { Args: { p_user_id: string }; Returns: string }
       get_video_comments: {
