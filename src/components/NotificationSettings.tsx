@@ -10,18 +10,22 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { toast } from "@/hooks/use-toast";
 import { useNotificationSettings } from "@/hooks/useNotificationSettings";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { useState } from "react";
+
+// Custom event for test notifications
+export const triggerTestNotification = (video: {
+  id: string;
+  title: string;
+  channel_name: string;
+  thumbnail: string;
+  visibility: string;
+}) => {
+  window.dispatchEvent(new CustomEvent('test-notification', { detail: video }));
+};
 
 const NotificationSettings = () => {
   const [open, setOpen] = useState(false);
@@ -29,7 +33,6 @@ const NotificationSettings = () => {
   const { notificationsEnabled, isLoading, toggleNotifications } = useNotificationSettings();
   const [isSaving, setIsSaving] = useState(false);
   const [isTesting, setIsTesting] = useState(false);
-  const [testVisibility, setTestVisibility] = useState<'public' | 'private' | 'both'>('public');
 
   const handleToggle = async (enabled: boolean) => {
     setIsSaving(true);
@@ -54,41 +57,40 @@ const NotificationSettings = () => {
 
   const handleTestNotification = async () => {
     setIsTesting(true);
-    
-    const visibilityLabels = {
-      public: 'Área Pública',
-      private: 'Área Privada',
-      both: 'Ambas as Áreas'
-    };
 
     try {
-      // Insert a test video to trigger the realtime notification
-      const { data, error } = await supabase
+      // Get the last published video
+      const { data: lastVideo, error } = await supabase
         .from('videos')
-        .insert({
-          title: `Vídeo Teste - ${visibilityLabels[testVisibility]}`,
-          channel_name: 'R6Tube Player',
-          thumbnail: 'https://images.unsplash.com/photo-1611162617474-5b21e879e113?w=400',
-          video_url: 'https://www.youtube.com/watch?v=test' + Date.now(),
-          visibility: testVisibility,
-          description: 'Vídeo de teste para verificar notificações'
-        })
-        .select('id')
+        .select('id, title, channel_name, thumbnail, visibility')
+        .order('created_at', { ascending: false })
+        .limit(1)
         .single();
 
       if (error) throw error;
 
-      toast({
-        title: "Teste enviado!",
-        description: "A notificação deve aparecer no canto superior direito.",
+      if (!lastVideo) {
+        toast({
+          title: "Nenhum vídeo encontrado",
+          description: "Publique um vídeo primeiro para testar a notificação.",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      // Trigger test notification via custom event
+      triggerTestNotification({
+        id: lastVideo.id,
+        title: lastVideo.title,
+        channel_name: lastVideo.channel_name,
+        thumbnail: lastVideo.thumbnail,
+        visibility: lastVideo.visibility
       });
 
-      // Delete the test video after 2 seconds
-      setTimeout(async () => {
-        if (data?.id) {
-          await supabase.from('videos').delete().eq('id', data.id);
-        }
-      }, 2000);
+      toast({
+        title: "Teste enviado!",
+        description: `Notificação do vídeo "${lastVideo.title}"`,
+      });
 
     } catch (error: any) {
       console.error('Error testing notification:', error);
@@ -160,33 +162,27 @@ const NotificationSettings = () => {
                     <Label className="text-sm font-medium">Testar Notificação</Label>
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    Simule uma notificação de novo vídeo para testar o sistema.
+                    Testa a notificação com o último vídeo publicado na plataforma.
                   </p>
                   
-                  <div className="flex gap-2">
-                    <Select value={testVisibility} onValueChange={(v) => setTestVisibility(v as any)}>
-                      <SelectTrigger className="flex-1">
-                        <SelectValue placeholder="Selecione a área" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="public">Área Pública</SelectItem>
-                        <SelectItem value="private">Área Privada</SelectItem>
-                        <SelectItem value="both">Ambas as Áreas</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    
-                    <Button 
-                      onClick={handleTestNotification}
-                      disabled={isTesting || !notificationsEnabled}
-                      size="sm"
-                    >
-                      {isTesting ? (
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                      ) : (
-                        "Testar"
-                      )}
-                    </Button>
-                  </div>
+                  <Button 
+                    onClick={handleTestNotification}
+                    disabled={isTesting || !notificationsEnabled}
+                    size="sm"
+                    className="w-full"
+                  >
+                    {isTesting ? (
+                      <>
+                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                        Testando...
+                      </>
+                    ) : (
+                      <>
+                        <PlayCircle className="w-4 h-4 mr-2" />
+                        Testar com último vídeo
+                      </>
+                    )}
+                  </Button>
                   
                   {!notificationsEnabled && (
                     <p className="text-xs text-amber-500">
