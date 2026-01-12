@@ -72,9 +72,9 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
     user?.id
   );
   
-  // Tracker de tempo de visualização
+  // Tracker de tempo de visualização (inicia automaticamente para iframes)
   const videoDurationSeconds = parseDurationToSeconds(video.duration);
-  const { registerVideoElement, startTracking, stopTracking } = useWatchTimeTracker({
+  const { startTracking, stopTracking } = useWatchTimeTracker({
     videoId: video.id,
     fileSize: video.fileSize,
     videoDuration: videoDurationSeconds,
