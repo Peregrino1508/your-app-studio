@@ -1,7 +1,13 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { Video } from "@/types/video";
-import { ArrowLeft, ThumbsUp, ThumbsDown, Share2, MoreHorizontal, Bell, BellOff, Maximize, Minimize } from "lucide-react";
+import { ArrowLeft, ThumbsUp, ThumbsDown, Share2, MoreHorizontal, Bell, BellOff, Maximize, Minimize, Gauge } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useVideoInteractions } from "@/hooks/useVideoInteractions";
 import { useChannelSubscription } from "@/hooks/useChannelSubscription";
 import { useAuth } from "@/hooks/useAuth";
@@ -54,8 +60,19 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
   );
   const [showOverlay, setShowOverlay] = useState(true);
   const [isCustomFullscreen, setIsCustomFullscreen] = useState(false);
+  const [playbackSpeed, setPlaybackSpeed] = useState(1);
   const videoContainerRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const overlayTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  const playbackSpeeds = [0.5, 0.75, 1, 1.15, 1.25, 1.5, 1.65, 2];
+
+  const handleSpeedChange = (speed: number) => {
+    setPlaybackSpeed(speed);
+    if (videoRef.current) {
+      videoRef.current.playbackRate = speed;
+    }
+  };
 
   // Função para resetar o timer do overlay - usa 5 segundos para garantir que oculte DEPOIS da barra do MEGA
   const resetOverlayTimer = () => {
@@ -324,19 +341,51 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
                   />
                 </>
               ) : (
-                <video
-                  src={video.videoUrl}
-                  poster={video.thumbnail}
-                  controls
-                  autoPlay
-                  preload="auto"
-                  className="w-full h-full object-contain"
-                  crossOrigin="anonymous"
-                  onLoadedData={(e) => {
-                    const overlay = e.currentTarget.parentElement?.querySelector('.video-loading-overlay');
-                    if (overlay) overlay.classList.add('hidden');
-                  }}
-                />
+                <div className="relative w-full h-full">
+                  <video
+                    ref={videoRef}
+                    src={video.videoUrl}
+                    poster={video.thumbnail}
+                    controls
+                    autoPlay
+                    preload="auto"
+                    className="w-full h-full object-contain"
+                    crossOrigin="anonymous"
+                    onLoadedData={(e) => {
+                      const overlay = e.currentTarget.closest('.bg-secondary')?.querySelector('.video-loading-overlay');
+                      if (overlay) overlay.classList.add('hidden');
+                      // Apply saved playback speed
+                      if (videoRef.current) {
+                        videoRef.current.playbackRate = playbackSpeed;
+                      }
+                    }}
+                  />
+                  {/* Speed control button */}
+                  <div className="absolute bottom-16 right-4 z-40">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <button
+                          className="flex items-center gap-1 px-3 py-2 bg-black/70 hover:bg-black/90 text-white rounded-lg text-sm font-medium transition-colors"
+                          title="Velocidade de reprodução"
+                        >
+                          <Gauge className="w-4 h-4" />
+                          <span>{playbackSpeed}x</span>
+                        </button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="bg-popover border-border">
+                        {playbackSpeeds.map((speed) => (
+                          <DropdownMenuItem
+                            key={speed}
+                            onClick={() => handleSpeedChange(speed)}
+                            className={`cursor-pointer ${playbackSpeed === speed ? 'bg-primary text-primary-foreground' : ''}`}
+                          >
+                            {speed}x {speed === 1 && '(Normal)'}
+                          </DropdownMenuItem>
+                        ))}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                </div>
               )}
             </div>
           </div>
