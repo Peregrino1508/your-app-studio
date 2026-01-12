@@ -56,18 +56,17 @@ const Index = () => {
     const showAdminParam = searchParams.get('showAdmin');
     
     if (manageParam === 'true' || showAdminParam === 'true') {
+      // Fechar o vídeo atual se estiver aberto
+      setSelectedVideo(null);
+      setInitialVideoId(null);
+      // Abrir o painel admin
       setShowManager(true);
       const clientParam = searchParams.get('client');
       if (clientParam) {
         setAdminSelectedClientId(clientParam);
       }
-      // Clean up URL params (except video)
-      const videoParam = searchParams.get('video');
-      if (videoParam) {
-        setSearchParams({ video: videoParam });
-      } else {
-        setSearchParams({});
-      }
+      // Clean up URL params
+      setSearchParams({});
     }
   }, [searchParams, setSearchParams]);
 
