@@ -1,9 +1,10 @@
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, User, LogIn, LogOut, Shield, Bell, HelpCircle, Settings } from "lucide-react";
+import { ArrowLeft, User, LogIn, LogOut, Shield, HelpCircle, Settings } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import UserSettingsDialog from "@/components/UserSettingsDialog";
+import NotificationSettings from "@/components/NotificationSettings";
 
 const Profile = () => {
   const navigate = useNavigate();
@@ -17,7 +18,6 @@ const Profile = () => {
 
   const menuItems = [
     { icon: User, label: "Seu canal", onClick: () => {} },
-    { icon: Bell, label: "Notificações", onClick: () => {} },
     { icon: HelpCircle, label: "Ajuda e feedback", onClick: () => {} },
   ];
 
@@ -82,16 +82,26 @@ const Profile = () => {
 
             {/* Menu Items */}
             <div className="space-y-1">
-              {menuItems.map((item, index) => (
-                <button
-                  key={index}
-                  onClick={item.onClick}
-                  className="w-full flex items-center gap-4 px-4 py-3 rounded-lg hover:bg-accent transition-colors text-left"
-                >
-                  <item.icon className="w-5 h-5 text-muted-foreground" />
-                  <span className="flex-1">{item.label}</span>
-                </button>
-              ))}
+              {/* Seu canal */}
+              <button
+                onClick={() => {}}
+                className="w-full flex items-center gap-4 px-4 py-3 rounded-lg hover:bg-accent transition-colors text-left"
+              >
+                <User className="w-5 h-5 text-muted-foreground" />
+                <span className="flex-1">Seu canal</span>
+              </button>
+
+              {/* Notificações */}
+              <NotificationSettings />
+
+              {/* Ajuda e feedback */}
+              <button
+                onClick={() => {}}
+                className="w-full flex items-center gap-4 px-4 py-3 rounded-lg hover:bg-accent transition-colors text-left"
+              >
+                <HelpCircle className="w-5 h-5 text-muted-foreground" />
+                <span className="flex-1">Ajuda e feedback</span>
+              </button>
               
               {/* Configurações com UserSettingsDialog */}
               <UserSettingsDialog 
