@@ -28,50 +28,56 @@ const formatBytes = (bytes: number): string => {
   return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
 };
 
+const formatWatchTime = (seconds: number): string => {
+  if (seconds < 60) return `${seconds} segundos`;
+  if (seconds < 3600) return `${Math.floor(seconds / 60)} minutos`;
+  const hours = Math.floor(seconds / 3600);
+  const mins = Math.floor((seconds % 3600) / 60);
+  return `${hours}h ${mins}min`;
+};
+
 const DataTransferStats = () => {
   const queryClient = useQueryClient();
   const [isResetting, setIsResetting] = useState(false);
 
-  // Buscar total de transferências registradas
-  const { data: totalTransferred, isLoading: loadingTransferred } = useQuery({
-    queryKey: ["total-data-transferred"],
-    queryFn: async () => {
-      const { data, error } = await supabase.rpc("get_total_data_transferred");
-      if (error) throw error;
-      return data as number;
-    },
-  });
 
-  // Buscar estimativa baseada em file_size * view_count
-  const { data: estimatedTransfer, isLoading: loadingEstimated } = useQuery({
-    queryKey: ["estimated-total-transfer"],
+  // Buscar total de bytes baseado em tempo de visualização (REAL)
+  const { data: estimatedTransfer, isLoading: loadingEstimated, refetch: refetchTransfer } = useQuery({
+    queryKey: ["total-bytes-by-watch-time"],
     queryFn: async () => {
-      const { data, error } = await supabase.rpc("get_estimated_total_transfer");
+      const { data, error } = await supabase.rpc("get_total_bytes_by_watch_time");
       if (error) throw error;
       return data as number;
     },
   });
 
   // Buscar estatísticas detalhadas
-  const { data: videoStats, isLoading: loadingStats } = useQuery({
+  const { data: videoStats, isLoading: loadingStats, refetch: refetchStats } = useQuery({
     queryKey: ["video-stats-for-transfer"],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data: videos, error: videosError } = await supabase
         .from("videos")
         .select("id, title, file_size, view_count");
       
-      if (error) throw error;
+      if (videosError) throw videosError;
       
-      const totalVideos = data?.length || 0;
-      const totalViews = data?.reduce((acc, v) => acc + (v.view_count || 0), 0) || 0;
-      const totalFileSize = data?.reduce((acc, v) => acc + (v.file_size || 0), 0) || 0;
-      const videosWithSize = data?.filter(v => v.file_size && v.file_size > 0).length || 0;
+      // Buscar tempo total assistido
+      const { data: watchData, error: watchError } = await supabase
+        .from("video_watch_time")
+        .select("watch_seconds");
+      
+      const totalVideos = videos?.length || 0;
+      const totalViews = videos?.reduce((acc, v) => acc + (v.view_count || 0), 0) || 0;
+      const totalFileSize = videos?.reduce((acc, v) => acc + (v.file_size || 0), 0) || 0;
+      const videosWithSize = videos?.filter(v => v.file_size && v.file_size > 0).length || 0;
+      const totalWatchSeconds = watchData?.reduce((acc, w) => acc + (w.watch_seconds || 0), 0) || 0;
       
       return {
         totalVideos,
         totalViews,
         totalFileSize,
         videosWithSize,
+        totalWatchSeconds,
       };
     },
   });
@@ -79,15 +85,15 @@ const DataTransferStats = () => {
   const handleResetCounter = async () => {
     setIsResetting(true);
     try {
-      // Zerar view_count de todos os vídeos
-      const { error: videosError } = await supabase
-        .from("videos")
-        .update({ view_count: 0 })
-        .neq("id", "00000000-0000-0000-0000-000000000000"); // Update all rows
+      // Deletar registros de video_watch_time (tempo de visualização)
+      const { error: watchTimeError } = await supabase
+        .from("video_watch_time")
+        .delete()
+        .neq("id", "00000000-0000-0000-0000-000000000000"); // Delete all rows
 
-      if (videosError) throw videosError;
+      if (watchTimeError) throw watchTimeError;
 
-      // Deletar registros de data_transfers
+      // Deletar registros de data_transfers (legado)
       const { error: transfersError } = await supabase
         .from("data_transfers")
         .delete()
@@ -97,7 +103,7 @@ const DataTransferStats = () => {
 
       // Invalidar queries para atualizar os dados
       queryClient.invalidateQueries({ queryKey: ["total-data-transferred"] });
-      queryClient.invalidateQueries({ queryKey: ["estimated-total-transfer"] });
+      queryClient.invalidateQueries({ queryKey: ["total-bytes-by-watch-time"] });
       queryClient.invalidateQueries({ queryKey: ["video-stats-for-transfer"] });
 
       toast({
@@ -116,7 +122,7 @@ const DataTransferStats = () => {
     }
   };
 
-  const isLoading = loadingTransferred || loadingEstimated || loadingStats;
+  const isLoading = loadingEstimated || loadingStats;
 
   return (
     <Card className="border-primary/20 bg-gradient-to-br from-primary/5 to-transparent">
@@ -133,18 +139,18 @@ const DataTransferStats = () => {
           </div>
         ) : (
           <>
-            {/* Transferência Estimada Total */}
+            {/* Transferência Total por Tempo de Visualização */}
             <div className="flex items-center gap-3 p-3 rounded-lg bg-accent/50">
               <div className="p-2 rounded-full bg-primary/10">
                 <TrendingUp className="w-5 h-5 text-primary" />
               </div>
               <div className="flex-1">
-                <p className="text-xs text-muted-foreground">Transferência Total Estimada</p>
+                <p className="text-xs text-muted-foreground">Transferência Total (Tempo Assistido)</p>
                 <p className="text-xl font-bold text-primary">
                   {formatBytes(estimatedTransfer || 0)}
                 </p>
                 <p className="text-xs text-muted-foreground mt-1">
-                  (tamanho dos vídeos × visualizações)
+                  {formatWatchTime(videoStats?.totalWatchSeconds || 0)} assistidos
                 </p>
               </div>
               
@@ -206,9 +212,9 @@ const DataTransferStats = () => {
               </div>
 
               <div className="p-3 rounded-lg bg-secondary/50">
-                <p className="text-xs text-muted-foreground mb-1">Visualizações Totais</p>
+                <p className="text-xs text-muted-foreground mb-1">Tempo Total Assistido</p>
                 <p className="text-lg font-semibold">
-                  {(videoStats?.totalViews || 0).toLocaleString("pt-BR")}
+                  {formatWatchTime(videoStats?.totalWatchSeconds || 0)}
                 </p>
               </div>
 
@@ -220,14 +226,6 @@ const DataTransferStats = () => {
               </div>
             </div>
 
-            {/* Transferências Registradas */}
-            <div className="p-3 rounded-lg border border-border">
-              <p className="text-xs text-muted-foreground mb-1">Transferências Registradas</p>
-              <p className="text-lg font-semibold">{formatBytes(totalTransferred || 0)}</p>
-              <p className="text-xs text-muted-foreground mt-1">
-                Dados registrados manualmente
-              </p>
-            </div>
 
             {/* Nota informativa */}
             {videoStats?.videosWithSize === 0 && (

@@ -11,6 +11,7 @@ import {
 import { useVideoInteractions } from "@/hooks/useVideoInteractions";
 import { useChannelSubscription } from "@/hooks/useChannelSubscription";
 import { useAuth } from "@/hooks/useAuth";
+import { useWatchTimeTracker } from "@/hooks/useWatchTimeTracker";
 import VideoComments from "./VideoComments";
 import RecommendedVideos from "./RecommendedVideos";
 import Header from "./Header";
@@ -50,6 +51,18 @@ const formatSubscriberCount = (count: number): string => {
   return `${count} inscritos`;
 };
 
+// Converte duração "MM:SS" ou "HH:MM:SS" para segundos
+const parseDurationToSeconds = (duration: string): number => {
+  if (!duration) return 0;
+  const parts = duration.split(":").map(Number);
+  if (parts.length === 3) {
+    return parts[0] * 3600 + parts[1] * 60 + parts[2];
+  } else if (parts.length === 2) {
+    return parts[0] * 60 + parts[1];
+  }
+  return 0;
+};
+
 const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlayerProps) => {
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -58,6 +71,15 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
     video.channelId,
     user?.id
   );
+  
+  // Tracker de tempo de visualização
+  const videoDurationSeconds = parseDurationToSeconds(video.duration);
+  const { registerVideoElement, startTracking, stopTracking } = useWatchTimeTracker({
+    videoId: video.id,
+    fileSize: video.fileSize,
+    videoDuration: videoDurationSeconds,
+  });
+  
   const [showOverlay, setShowOverlay] = useState(true);
   const [isCustomFullscreen, setIsCustomFullscreen] = useState(false);
   const [playbackSpeed, setPlaybackSpeed] = useState(1);
@@ -401,6 +423,13 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
                     }}
                     onPlaying={() => {
                       setIsBuffering(false);
+                      startTracking();
+                    }}
+                    onPause={() => {
+                      stopTracking();
+                    }}
+                    onEnded={() => {
+                      stopTracking();
                     }}
                     onLoadedData={(e) => {
                       const overlay = e.currentTarget.closest('.bg-secondary')?.querySelector('.video-loading-overlay');

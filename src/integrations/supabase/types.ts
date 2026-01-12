@@ -665,6 +665,47 @@ export type Database = {
           },
         ]
       }
+      video_watch_time: {
+        Row: {
+          bytes_transferred: number
+          created_at: string
+          id: string
+          session_id: string | null
+          updated_at: string
+          user_id: string | null
+          video_id: string | null
+          watch_seconds: number
+        }
+        Insert: {
+          bytes_transferred?: number
+          created_at?: string
+          id?: string
+          session_id?: string | null
+          updated_at?: string
+          user_id?: string | null
+          video_id?: string | null
+          watch_seconds?: number
+        }
+        Update: {
+          bytes_transferred?: number
+          created_at?: string
+          id?: string
+          session_id?: string | null
+          updated_at?: string
+          user_id?: string | null
+          video_id?: string | null
+          watch_seconds?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "video_watch_time_video_id_fkey"
+            columns: ["video_id"]
+            isOneToOne: false
+            referencedRelation: "videos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       videos: {
         Row: {
           category: string | null
@@ -787,6 +828,7 @@ export type Database = {
         Returns: Database["public"]["Enums"]["app_role"]
       }
       get_estimated_total_transfer: { Args: never; Returns: number }
+      get_total_bytes_by_watch_time: { Args: never; Returns: number }
       get_total_data_transferred: { Args: never; Returns: number }
       get_total_users_count: { Args: never; Returns: number }
       get_user_email_for_admin: { Args: { p_user_id: string }; Returns: string }
