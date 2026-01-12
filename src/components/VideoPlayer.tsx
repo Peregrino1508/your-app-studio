@@ -194,13 +194,24 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
               ref={videoContainerRef}
               className={`bg-secondary relative overflow-hidden ${isCustomFullscreen ? 'w-screen h-screen' : 'aspect-video rounded-xl'}`}
             >
+              {/* Loading spinner */}
+              <div className="absolute inset-0 flex items-center justify-center bg-black/50 z-10 pointer-events-none video-loading-overlay">
+                <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+              </div>
+              
               {video.videoUrl.includes("drive.google.com") ? (
                 <>
                   <iframe
                     src={video.videoUrl}
                     className="w-full h-full"
-                    allow="autoplay; encrypted-media"
+                    allow="autoplay; encrypted-media; accelerometer; gyroscope"
                     allowFullScreen
+                    loading="eager"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    onLoad={(e) => {
+                      const overlay = e.currentTarget.parentElement?.querySelector('.video-loading-overlay');
+                      if (overlay) overlay.classList.add('hidden');
+                    }}
                   />
                   {/* Overlay para bloquear o botão de pop-out do Google Drive */}
                   <div 
@@ -230,8 +241,14 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
                   <iframe
                     src={video.videoUrl}
                     className="w-full h-full"
-                    allow="autoplay; encrypted-media"
+                    allow="autoplay; encrypted-media; accelerometer; gyroscope"
+                    loading="eager"
+                    referrerPolicy="no-referrer-when-downgrade"
                     style={{ border: 'none' }}
+                    onLoad={(e) => {
+                      const overlay = e.currentTarget.closest('.bg-secondary')?.querySelector('.video-loading-overlay');
+                      if (overlay) overlay.classList.add('hidden');
+                    }}
                   />
                   {/* Overlay transparente para bloquear cliques na barra superior do MEGA */}
                   <div 
@@ -273,9 +290,15 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
                   <iframe
                     src={video.videoUrl}
                     className="w-full h-full"
-                    allow="autoplay; encrypted-media; fullscreen"
+                    allow="autoplay; encrypted-media; fullscreen; accelerometer; gyroscope"
                     allowFullScreen
+                    loading="eager"
+                    referrerPolicy="no-referrer-when-downgrade"
                     style={{ border: 'none' }}
+                    onLoad={(e) => {
+                      const overlay = e.currentTarget.parentElement?.querySelector('.video-loading-overlay');
+                      if (overlay) overlay.classList.add('hidden');
+                    }}
                   />
                   {/* Overlay transparente para bloquear cliques na barra superior do Playbook */}
                   <div 
@@ -306,8 +329,13 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
                   poster={video.thumbnail}
                   controls
                   autoPlay
+                  preload="auto"
                   className="w-full h-full object-contain"
                   crossOrigin="anonymous"
+                  onLoadedData={(e) => {
+                    const overlay = e.currentTarget.parentElement?.querySelector('.video-loading-overlay');
+                    if (overlay) overlay.classList.add('hidden');
+                  }}
                 />
               )}
             </div>
