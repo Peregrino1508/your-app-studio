@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Plus, Trash2, Edit2, Loader2, Tv, Film, Layers, Upload, ImageIcon, Tag, Globe, Lock, ArrowRightLeft, Search, ChevronsUpDown, Check } from "lucide-react";
+import { Plus, Trash2, Edit2, Loader2, Tv, Film, Layers, Upload, ImageIcon, Tag, Globe, Lock, ArrowRightLeft, Search, ChevronsUpDown, Check, HardDrive } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useChannels, Channel } from "@/hooks/useChannels";
 import { useSeries, useSeasons, useAllSeries, Series, Season } from "@/hooks/useSeries";
@@ -100,6 +100,7 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
     episodeNumber: "",
     description: "",
     category: "all",
+    fileSize: "",
   });
 
   const [newChannelName, setNewChannelName] = useState("");
@@ -152,6 +153,7 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
       episodeNumber: "",
       description: "",
       category: "all",
+      fileSize: "",
     });
     setEditingVideo(null);
   };
@@ -238,6 +240,7 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
       category: formData.category || "all",
       clientId: selectedClientId || undefined,
       visibility: videoVisibility,
+      fileSize: formData.fileSize ? parseInt(formData.fileSize) : undefined,
     };
 
     try {
@@ -296,6 +299,7 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
       episodeNumber: video.episodeNumber?.toString() || "",
       description: video.description || "",
       category: video.category || "all",
+      fileSize: video.fileSize?.toString() || "",
     });
     setEditingVideo(video);
     setIsOpen(true);
@@ -1439,6 +1443,24 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
                   placeholder="Ex: 45:30"
                   disabled={isSubmitting}
                 />
+              </div>
+              <div>
+                <Label htmlFor="fileSize" className="flex items-center gap-2">
+                  <HardDrive className="w-4 h-4" />
+                  Tamanho do Arquivo (bytes)
+                </Label>
+                <Input
+                  id="fileSize"
+                  type="number"
+                  min="0"
+                  value={formData.fileSize}
+                  onChange={(e) => setFormData({ ...formData, fileSize: e.target.value })}
+                  placeholder="Ex: 524288000 (500 MB)"
+                  disabled={isSubmitting}
+                />
+                <p className="text-xs text-muted-foreground mt-1">
+                  Para calcular transferências. 1 GB = 1073741824 bytes
+                </p>
               </div>
               <div>
                 <Label htmlFor="description">Descrição do Vídeo</Label>

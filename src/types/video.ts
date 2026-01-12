@@ -20,6 +20,7 @@ export interface Video {
   category?: string;
   clientId?: string;
   visibility?: VideoVisibility;
+  fileSize?: number;
 }
 
 export interface Category {
