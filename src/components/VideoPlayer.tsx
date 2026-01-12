@@ -61,6 +61,9 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
   const [showOverlay, setShowOverlay] = useState(true);
   const [isCustomFullscreen, setIsCustomFullscreen] = useState(false);
   const [playbackSpeed, setPlaybackSpeed] = useState(1);
+  const [isBuffering, setIsBuffering] = useState(true);
+  const [bufferProgress, setBufferProgress] = useState(0);
+  const [isVideoReady, setIsVideoReady] = useState(false);
   const videoContainerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const overlayTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -342,19 +345,66 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
                 </>
               ) : (
                 <div className="relative w-full h-full">
+                  {/* Buffering overlay with progress */}
+                  {isBuffering && (
+                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/80 z-20">
+                      <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mb-4"></div>
+                      <p className="text-white text-sm mb-2">Carregando vídeo...</p>
+                      <div className="w-48 h-2 bg-gray-700 rounded-full overflow-hidden">
+                        <div 
+                          className="h-full bg-primary transition-all duration-300"
+                          style={{ width: `${bufferProgress}%` }}
+                        />
+                      </div>
+                      <p className="text-white text-xs mt-2">{Math.round(bufferProgress)}%</p>
+                    </div>
+                  )}
                   <video
                     ref={videoRef}
                     src={video.videoUrl}
                     poster={video.thumbnail}
                     controls
-                    autoPlay
                     preload="auto"
                     className="w-full h-full object-contain"
                     crossOrigin="anonymous"
+                    onProgress={(e) => {
+                      const video = e.currentTarget;
+                      if (video.buffered.length > 0 && video.duration > 0) {
+                        const bufferedEnd = video.buffered.end(video.buffered.length - 1);
+                        const progress = (bufferedEnd / video.duration) * 100;
+                        setBufferProgress(Math.min(progress, 100));
+                        
+                        // Começa a reproduzir quando tiver pelo menos 15% bufferizado ou 10 segundos
+                        const minBufferSeconds = Math.min(10, video.duration * 0.15);
+                        if (bufferedEnd >= minBufferSeconds && !isVideoReady) {
+                          setIsVideoReady(true);
+                          setIsBuffering(false);
+                          video.play().catch(console.error);
+                        }
+                      }
+                    }}
+                    onCanPlayThrough={() => {
+                      const overlay = videoRef.current?.closest('.bg-secondary')?.querySelector('.video-loading-overlay');
+                      if (overlay) overlay.classList.add('hidden');
+                      setIsBuffering(false);
+                      setIsVideoReady(true);
+                      if (videoRef.current) {
+                        videoRef.current.playbackRate = playbackSpeed;
+                        videoRef.current.play().catch(console.error);
+                      }
+                    }}
+                    onWaiting={() => {
+                      // Vídeo pausou para buffering durante reprodução
+                      if (isVideoReady) {
+                        setIsBuffering(true);
+                      }
+                    }}
+                    onPlaying={() => {
+                      setIsBuffering(false);
+                    }}
                     onLoadedData={(e) => {
                       const overlay = e.currentTarget.closest('.bg-secondary')?.querySelector('.video-loading-overlay');
                       if (overlay) overlay.classList.add('hidden');
-                      // Apply saved playback speed
                       if (videoRef.current) {
                         videoRef.current.playbackRate = playbackSpeed;
                       }
