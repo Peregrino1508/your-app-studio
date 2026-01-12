@@ -1,8 +1,22 @@
-import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { HardDrive, Database, TrendingUp } from "lucide-react";
+import { HardDrive, Database, TrendingUp, RotateCcw, Loader2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { Button } from "@/components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { toast } from "@/hooks/use-toast";
 
 const formatBytes = (bytes: number): string => {
   if (bytes === 0) return "0 Bytes";
@@ -15,6 +29,9 @@ const formatBytes = (bytes: number): string => {
 };
 
 const DataTransferStats = () => {
+  const queryClient = useQueryClient();
+  const [isResetting, setIsResetting] = useState(false);
+
   // Buscar total de transferências registradas
   const { data: totalTransferred, isLoading: loadingTransferred } = useQuery({
     queryKey: ["total-data-transferred"],
@@ -59,6 +76,46 @@ const DataTransferStats = () => {
     },
   });
 
+  const handleResetCounter = async () => {
+    setIsResetting(true);
+    try {
+      // Zerar view_count de todos os vídeos
+      const { error: videosError } = await supabase
+        .from("videos")
+        .update({ view_count: 0 })
+        .neq("id", "00000000-0000-0000-0000-000000000000"); // Update all rows
+
+      if (videosError) throw videosError;
+
+      // Deletar registros de data_transfers
+      const { error: transfersError } = await supabase
+        .from("data_transfers")
+        .delete()
+        .neq("id", "00000000-0000-0000-0000-000000000000"); // Delete all rows
+
+      if (transfersError) throw transfersError;
+
+      // Invalidar queries para atualizar os dados
+      queryClient.invalidateQueries({ queryKey: ["total-data-transferred"] });
+      queryClient.invalidateQueries({ queryKey: ["estimated-total-transfer"] });
+      queryClient.invalidateQueries({ queryKey: ["video-stats-for-transfer"] });
+
+      toast({
+        title: "Contador zerado!",
+        description: "Todas as estatísticas de transferência foram resetadas.",
+      });
+    } catch (error: any) {
+      console.error("Error resetting counter:", error);
+      toast({
+        title: "Erro ao zerar contador",
+        description: error.message || "Ocorreu um erro. Tente novamente.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsResetting(false);
+    }
+  };
+
   const isLoading = loadingTransferred || loadingEstimated || loadingStats;
 
   return (
@@ -90,6 +147,43 @@ const DataTransferStats = () => {
                   (tamanho dos vídeos × visualizações)
                 </p>
               </div>
+              
+              {/* Botão Zerar Contador */}
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    className="gap-2 text-destructive hover:text-destructive hover:bg-destructive/10 border-destructive/30"
+                    disabled={isResetting}
+                  >
+                    {isResetting ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <RotateCcw className="w-4 h-4" />
+                    )}
+                    Zerar
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Zerar contador de transferências?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      Esta ação irá zerar todas as visualizações dos vídeos e apagar os registros de transferência. 
+                      Use isso para iniciar uma nova contagem mensal. Esta ação não pode ser desfeita.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                    <AlertDialogAction 
+                      onClick={handleResetCounter}
+                      className="bg-destructive hover:bg-destructive/90"
+                    >
+                      Confirmar Reset
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             </div>
 
             <Separator />
@@ -140,7 +234,7 @@ const DataTransferStats = () => {
               <div className="p-3 rounded-lg bg-yellow-500/10 border border-yellow-500/20">
                 <p className="text-xs text-yellow-600 dark:text-yellow-400">
                   ⚠️ Nenhum vídeo possui tamanho de arquivo configurado. 
-                  Adicione o tamanho em bytes no campo "Tamanho do Arquivo" ao cadastrar ou editar vídeos para calcular a transferência estimada.
+                  Adicione o tamanho no campo "Tamanho do Arquivo" ao cadastrar ou editar vídeos para calcular a transferência estimada.
                 </p>
               </div>
             )}
