@@ -130,9 +130,11 @@ const AppSidebar = ({ isOpen, onClose, showManager, onToggleManager, onGoHome }:
               <button
                 onClick={() => {
                   if (onToggleManager) {
+                    // Estamos na Index com acesso ao toggle
                     onToggleManager();
                   } else {
-                    navigate("/");
+                    // Estamos em outra página (ex: VideoPlayer), navegar para home com parâmetro
+                    navigate("/?showAdmin=true");
                   }
                   onClose();
                 }}

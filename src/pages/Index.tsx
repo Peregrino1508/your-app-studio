@@ -52,7 +52,10 @@ const Index = () => {
 
   // Handle URL params to open manager and select client
   useEffect(() => {
-    if (searchParams.get('manage') === 'true') {
+    const manageParam = searchParams.get('manage');
+    const showAdminParam = searchParams.get('showAdmin');
+    
+    if (manageParam === 'true' || showAdminParam === 'true') {
       setShowManager(true);
       const clientParam = searchParams.get('client');
       if (clientParam) {
