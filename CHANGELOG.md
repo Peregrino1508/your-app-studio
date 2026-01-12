@@ -5,19 +5,6 @@ Todas as mudanças notáveis do projeto serão documentadas neste arquivo.
 O formato é baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/),
 e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
-## [1.1.0] - 2025-01-11
-
-### Corrigido
-- Ícones de visibilidade agora mostram corretamente a área do vídeo (pública, privada ou ambas)
-- Novos vídeos agora herdam a visibilidade do canal selecionado ao invés de ir direto para área privada
-- Título "Gerenciar Vídeos" agora atualiza dinamicamente conforme a aba selecionada (Área Pública, Área Privada, Ambas as Áreas)
-
-### Melhorado
-- Sincronização de visibilidade entre vídeos e canais
-- Feedback visual mais claro sobre qual área está sendo gerenciada
-
----
-
 ## [1.0.0] - 2024-12-30
 
 ### Adicionado
