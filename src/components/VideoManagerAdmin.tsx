@@ -101,6 +101,7 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
     description: "",
     category: "all",
     fileSize: "",
+    fileSizeUnit: "MB" as "MB" | "GB",
   });
 
   const [newChannelName, setNewChannelName] = useState("");
@@ -154,8 +155,24 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
       description: "",
       category: "all",
       fileSize: "",
+      fileSizeUnit: "MB",
     });
     setEditingVideo(null);
+  };
+
+  // Helper: converte o valor + unidade para bytes
+  const convertToBytes = (value: string, unit: "MB" | "GB"): number => {
+    const num = parseFloat(value);
+    if (isNaN(num)) return 0;
+    return unit === "GB" ? num * 1073741824 : num * 1048576;
+  };
+
+  // Helper: converte bytes para valor + unidade (para edição)
+  const convertFromBytes = (bytes: number): { value: string; unit: "MB" | "GB" } => {
+    if (bytes >= 1073741824) {
+      return { value: (bytes / 1073741824).toFixed(2).replace(/\.?0+$/, ''), unit: "GB" };
+    }
+    return { value: (bytes / 1048576).toFixed(2).replace(/\.?0+$/, ''), unit: "MB" };
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -240,7 +257,7 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
       category: formData.category || "all",
       clientId: selectedClientId || undefined,
       visibility: videoVisibility,
-      fileSize: formData.fileSize ? parseInt(formData.fileSize) : undefined,
+      fileSize: formData.fileSize ? convertToBytes(formData.fileSize, formData.fileSizeUnit) : undefined,
     };
 
     try {
@@ -289,6 +306,7 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
     } else {
       driveUrl = video.videoUrl.match(/\/file\/d\/([a-zA-Z0-9_-]+)/)?.[1] || video.videoUrl;
     }
+    const fileSizeData = video.fileSize ? convertFromBytes(video.fileSize) : { value: "", unit: "MB" as const };
     setFormData({
       title: video.title,
       driveUrl,
@@ -299,7 +317,8 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
       episodeNumber: video.episodeNumber?.toString() || "",
       description: video.description || "",
       category: video.category || "all",
-      fileSize: video.fileSize?.toString() || "",
+      fileSize: fileSizeData.value,
+      fileSizeUnit: fileSizeData.unit,
     });
     setEditingVideo(video);
     setIsOpen(true);
@@ -1447,19 +1466,36 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
               <div>
                 <Label htmlFor="fileSize" className="flex items-center gap-2">
                   <HardDrive className="w-4 h-4" />
-                  Tamanho do Arquivo (bytes)
+                  Tamanho do Arquivo
                 </Label>
-                <Input
-                  id="fileSize"
-                  type="number"
-                  min="0"
-                  value={formData.fileSize}
-                  onChange={(e) => setFormData({ ...formData, fileSize: e.target.value })}
-                  placeholder="Ex: 524288000 (500 MB)"
-                  disabled={isSubmitting}
-                />
+                <div className="flex gap-2">
+                  <Input
+                    id="fileSize"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={formData.fileSize}
+                    onChange={(e) => setFormData({ ...formData, fileSize: e.target.value })}
+                    placeholder="Ex: 500"
+                    disabled={isSubmitting}
+                    className="flex-1"
+                  />
+                  <Select
+                    value={formData.fileSizeUnit}
+                    onValueChange={(value: "MB" | "GB") => setFormData({ ...formData, fileSizeUnit: value })}
+                    disabled={isSubmitting}
+                  >
+                    <SelectTrigger className="w-24">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="MB">MB</SelectItem>
+                      <SelectItem value="GB">GB</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
                 <p className="text-xs text-muted-foreground mt-1">
-                  Para calcular transferências. 1 GB = 1073741824 bytes
+                  Para calcular transferências de dados
                 </p>
               </div>
               <div>
