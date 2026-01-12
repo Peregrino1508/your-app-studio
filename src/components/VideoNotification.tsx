@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { X, Play } from "lucide-react";
+import { X, Play, Globe, Lock, Layers } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useNotificationSettings } from "@/hooks/useNotificationSettings";
 import { useAuth } from "@/hooks/useAuth";
@@ -9,6 +9,7 @@ interface NotificationData {
   title: string;
   channelName: string;
   thumbnail: string;
+  visibility: 'public' | 'private' | 'both';
 }
 
 const VideoNotification = () => {
@@ -16,6 +17,17 @@ const VideoNotification = () => {
   const { notificationsEnabled } = useNotificationSettings();
   const [notification, setNotification] = useState<NotificationData | null>(null);
   const [isVisible, setIsVisible] = useState(false);
+
+  const getVisibilityInfo = (visibility: string) => {
+    switch (visibility) {
+      case 'private':
+        return { label: 'Área Privada', icon: Lock, color: 'text-amber-500' };
+      case 'both':
+        return { label: 'Ambas as Áreas', icon: Layers, color: 'text-purple-500' };
+      default:
+        return { label: 'Área Pública', icon: Globe, color: 'text-green-500' };
+    }
+  };
 
   useEffect(() => {
     if (!user) return;
@@ -38,7 +50,8 @@ const VideoNotification = () => {
             id: newVideo.id,
             title: newVideo.title,
             channelName: newVideo.channel_name || "R6Tube Player",
-            thumbnail: newVideo.thumbnail
+            thumbnail: newVideo.thumbnail,
+            visibility: newVideo.visibility || 'public'
           });
           setIsVisible(true);
 
@@ -62,6 +75,9 @@ const VideoNotification = () => {
   };
 
   if (!notification) return null;
+
+  const visibilityInfo = getVisibilityInfo(notification.visibility);
+  const VisibilityIcon = visibilityInfo.icon;
 
   return (
     <div
@@ -103,6 +119,14 @@ const VideoNotification = () => {
             <p className="text-sm font-medium text-foreground line-clamp-2">
               {notification.title}
             </p>
+          </div>
+        </div>
+
+        {/* Visibility Badge */}
+        <div className="px-4 pb-3">
+          <div className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-xs font-medium bg-secondary ${visibilityInfo.color}`}>
+            <VisibilityIcon className="w-3 h-3" />
+            {visibilityInfo.label}
           </div>
         </div>
       </div>
