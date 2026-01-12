@@ -39,6 +39,7 @@ const mapDbVideoToVideo = (dbVideo: any): Video => {
     category: dbVideo.category || "all",
     clientId: dbVideo.client_id || undefined,
     visibility: dbVideo.visibility || 'channel',
+    fileSize: dbVideo.file_size || undefined,
   };
 };
 
@@ -124,6 +125,7 @@ export const useVideosDB = () => {
           category: video.category || "all",
           client_id: video.clientId || null,
           visibility: video.visibility || 'channel',
+          file_size: video.fileSize || null,
         })
         .select(`
           *,
@@ -165,6 +167,7 @@ export const useVideosDB = () => {
           category: video.category || "all",
           client_id: clientIdValue,
           visibility: video.visibility || 'channel',
+          file_size: video.fileSize || null,
         })
         .eq("id", video.id);
 
