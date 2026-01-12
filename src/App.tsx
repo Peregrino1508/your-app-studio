@@ -17,6 +17,7 @@ import ChannelPage from "./pages/ChannelPage";
 import SystemReport from "./pages/SystemReport";
 import PendingApproval from "./pages/PendingApproval";
 import NotFound from "./pages/NotFound";
+import VideoNotification from "./components/VideoNotification";
 
 const queryClient = new QueryClient();
 
@@ -26,6 +27,7 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
+        <VideoNotification />
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/auth" element={<Auth />} />
