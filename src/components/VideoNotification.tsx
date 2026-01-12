@@ -29,10 +29,21 @@ const VideoNotification = () => {
     }
   };
 
+  const showNotification = (data: NotificationData) => {
+    setNotification(data);
+    setIsVisible(true);
+
+    // Auto-hide after 5 seconds
+    setTimeout(() => {
+      setIsVisible(false);
+      setTimeout(() => setNotification(null), 300);
+    }, 5000);
+  };
+
   useEffect(() => {
     if (!user) return;
 
-    // Subscribe to new videos
+    // Subscribe to new videos (realtime)
     const channel = supabase
       .channel('new-videos')
       .on(
@@ -46,26 +57,34 @@ const VideoNotification = () => {
           if (!notificationsEnabled) return;
           
           const newVideo = payload.new as any;
-          setNotification({
+          showNotification({
             id: newVideo.id,
             title: newVideo.title,
             channelName: newVideo.channel_name || "R6Tube Player",
             thumbnail: newVideo.thumbnail,
             visibility: newVideo.visibility || 'public'
           });
-          setIsVisible(true);
-
-          // Auto-hide after 5 seconds
-          setTimeout(() => {
-            setIsVisible(false);
-            setTimeout(() => setNotification(null), 300);
-          }, 5000);
         }
       )
       .subscribe();
 
+    // Listen for test notifications
+    const handleTestNotification = (event: CustomEvent) => {
+      const video = event.detail;
+      showNotification({
+        id: video.id,
+        title: video.title,
+        channelName: video.channel_name || "R6Tube Player",
+        thumbnail: video.thumbnail,
+        visibility: video.visibility || 'public'
+      });
+    };
+
+    window.addEventListener('test-notification', handleTestNotification as EventListener);
+
     return () => {
       supabase.removeChannel(channel);
+      window.removeEventListener('test-notification', handleTestNotification as EventListener);
     };
   }, [user, notificationsEnabled]);
 
