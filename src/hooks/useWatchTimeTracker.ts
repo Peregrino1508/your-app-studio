@@ -18,25 +18,14 @@ const getSessionId = (): string => {
   return sessionId;
 };
 
-// Converte duração "MM:SS" ou "HH:MM:SS" para segundos
-const parseDurationToSeconds = (duration: string): number => {
-  if (!duration) return 0;
-  const parts = duration.split(":").map(Number);
-  if (parts.length === 3) {
-    return parts[0] * 3600 + parts[1] * 60 + parts[2];
-  } else if (parts.length === 2) {
-    return parts[0] * 60 + parts[1];
-  }
-  return 0;
-};
-
 export const useWatchTimeTracker = ({ videoId, fileSize, videoDuration }: UseWatchTimeTrackerProps) => {
   const { user } = useAuth();
   const watchTimeRef = useRef(0); // segundos assistidos nesta sessão
   const lastSaveRef = useRef(0); // último tempo salvo
   const recordIdRef = useRef<string | null>(null);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
-  const isPlayingRef = useRef(false);
+  const isTrackingRef = useRef(false);
+  const hasStartedRef = useRef(false);
 
   // Calcula bytes transferidos baseado no tempo assistido
   const calculateBytesTransferred = useCallback((watchSeconds: number, totalDurationSeconds: number, totalFileSize: number): number => {
@@ -49,15 +38,25 @@ export const useWatchTimeTracker = ({ videoId, fileSize, videoDuration }: UseWat
   // Salva o tempo de visualização no banco
   const saveWatchTime = useCallback(async () => {
     if (watchTimeRef.current <= lastSaveRef.current) return;
+    if (watchTimeRef.current === 0) return;
 
     const sessionId = getSessionId();
     const durationSeconds = videoDuration || 0;
     const bytesTransferred = calculateBytesTransferred(watchTimeRef.current, durationSeconds, fileSize || 0);
 
+    console.log("[WatchTimeTracker] Saving:", {
+      videoId,
+      watchSeconds: watchTimeRef.current,
+      bytesTransferred,
+      fileSize,
+      videoDuration: durationSeconds,
+      recordId: recordIdRef.current
+    });
+
     try {
       if (recordIdRef.current) {
         // Atualiza registro existente
-        await supabase
+        const { error } = await supabase
           .from("video_watch_time")
           .update({
             watch_seconds: watchTimeRef.current,
@@ -65,6 +64,12 @@ export const useWatchTimeTracker = ({ videoId, fileSize, videoDuration }: UseWat
             updated_at: new Date().toISOString(),
           })
           .eq("id", recordIdRef.current);
+        
+        if (error) {
+          console.error("[WatchTimeTracker] Update error:", error);
+        } else {
+          console.log("[WatchTimeTracker] Updated successfully");
+        }
       } else {
         // Cria novo registro
         const { data, error } = await supabase
@@ -79,67 +84,74 @@ export const useWatchTimeTracker = ({ videoId, fileSize, videoDuration }: UseWat
           .select("id")
           .single();
 
-        if (!error && data) {
+        if (error) {
+          console.error("[WatchTimeTracker] Insert error:", error);
+        } else if (data) {
           recordIdRef.current = data.id;
+          console.log("[WatchTimeTracker] Created new record:", data.id);
         }
       }
 
       lastSaveRef.current = watchTimeRef.current;
     } catch (error) {
-      console.error("Error saving watch time:", error);
+      console.error("[WatchTimeTracker] Error saving watch time:", error);
     }
   }, [videoId, user?.id, fileSize, videoDuration, calculateBytesTransferred]);
 
-  // Inicia o contador quando o vídeo está tocando
+  // Inicia o contador automaticamente quando o componente monta (para iframes)
   const startTracking = useCallback(() => {
-    if (isPlayingRef.current) return;
-    isPlayingRef.current = true;
+    if (isTrackingRef.current) return;
+    isTrackingRef.current = true;
+    hasStartedRef.current = true;
+
+    console.log("[WatchTimeTracker] Starting tracking for video:", videoId);
 
     intervalRef.current = setInterval(() => {
       watchTimeRef.current += 1;
       
       // Salva a cada 10 segundos
       if (watchTimeRef.current % 10 === 0) {
+        console.log("[WatchTimeTracker] Auto-save at", watchTimeRef.current, "seconds");
         saveWatchTime();
       }
     }, 1000);
-  }, [saveWatchTime]);
+  }, [saveWatchTime, videoId]);
 
-  // Para o contador quando o vídeo pausa
+  // Para o contador
   const stopTracking = useCallback(() => {
-    isPlayingRef.current = false;
+    console.log("[WatchTimeTracker] Stopping tracking, total seconds:", watchTimeRef.current);
+    isTrackingRef.current = false;
     if (intervalRef.current) {
       clearInterval(intervalRef.current);
       intervalRef.current = null;
     }
-    // Salva imediatamente ao pausar
+    // Salva imediatamente ao parar
     saveWatchTime();
   }, [saveWatchTime]);
 
-  // Registra handlers para o elemento de vídeo
-  const registerVideoElement = useCallback((videoElement: HTMLVideoElement | null) => {
-    if (!videoElement) return;
-
-    const handlePlay = () => startTracking();
-    const handlePause = () => stopTracking();
-    const handleEnded = () => stopTracking();
-
-    videoElement.addEventListener("play", handlePlay);
-    videoElement.addEventListener("pause", handlePause);
-    videoElement.addEventListener("ended", handleEnded);
+  // Inicia o tracking automaticamente quando o VideoPlayer é montado
+  // Isso é necessário porque iframes não permitem detectar eventos de play/pause
+  useEffect(() => {
+    // Pequeno delay para garantir que o componente está pronto
+    const startDelay = setTimeout(() => {
+      if (!hasStartedRef.current) {
+        console.log("[WatchTimeTracker] Auto-starting tracking for iframe video");
+        startTracking();
+      }
+    }, 1000);
 
     return () => {
-      videoElement.removeEventListener("play", handlePlay);
-      videoElement.removeEventListener("pause", handlePause);
-      videoElement.removeEventListener("ended", handleEnded);
+      clearTimeout(startDelay);
     };
-  }, [startTracking, stopTracking]);
+  }, [startTracking]);
 
   // Cleanup ao desmontar
   useEffect(() => {
     return () => {
+      console.log("[WatchTimeTracker] Component unmounting, final save");
       if (intervalRef.current) {
         clearInterval(intervalRef.current);
+        intervalRef.current = null;
       }
       // Salva tempo final
       if (watchTimeRef.current > lastSaveRef.current) {
@@ -150,18 +162,31 @@ export const useWatchTimeTracker = ({ videoId, fileSize, videoDuration }: UseWat
 
   // Reset quando muda de vídeo
   useEffect(() => {
+    console.log("[WatchTimeTracker] Video changed to:", videoId);
+    // Salva o tempo do vídeo anterior antes de resetar
+    if (watchTimeRef.current > lastSaveRef.current && recordIdRef.current) {
+      saveWatchTime();
+    }
+    
     watchTimeRef.current = 0;
     lastSaveRef.current = 0;
     recordIdRef.current = null;
-    isPlayingRef.current = false;
+    isTrackingRef.current = false;
+    hasStartedRef.current = false;
     if (intervalRef.current) {
       clearInterval(intervalRef.current);
       intervalRef.current = null;
     }
-  }, [videoId]);
+    
+    // Inicia novo tracking após reset
+    const startDelay = setTimeout(() => {
+      startTracking();
+    }, 500);
+    
+    return () => clearTimeout(startDelay);
+  }, [videoId, saveWatchTime, startTracking]);
 
   return {
-    registerVideoElement,
     startTracking,
     stopTracking,
     getWatchedSeconds: () => watchTimeRef.current,
