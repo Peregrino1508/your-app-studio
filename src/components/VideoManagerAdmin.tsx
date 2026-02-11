@@ -70,11 +70,74 @@ const extractPlaybookInfo = (url: string): { assetToken: string } | null => {
   return null;
 };
 
+interface AssignableUser {
+  id: string; // client_id if exists, otherwise user_id prefixed
+  user_id: string;
+  name: string;
+  email: string;
+  isClient: boolean;
+  client_id?: string;
+}
+
 const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, selectedClientId, viewMode = 'public' }: VideoManagerProps) => {
   const { channels, addChannel, updateChannel, deleteChannel } = useChannels();
   const { clients } = useClients();
   const { allSeries, allSeasons, refetch: refetchAllSeries } = useAllSeries();
-  
+  const [allUsers, setAllUsers] = useState<AssignableUser[]>([]);
+
+  // Fetch all users (profiles + clients) for channel assignment
+  useEffect(() => {
+    const fetchAllUsers = async () => {
+      try {
+        // Get all profiles
+        const { data: profiles } = await (await import("@/integrations/supabase/client")).supabase
+          .from("profiles")
+          .select("user_id, first_name, last_name");
+
+        if (!profiles) return;
+
+        // Get emails for each user via admin function
+        const usersWithEmails: AssignableUser[] = [];
+        
+        for (const profile of profiles) {
+          const { data: email } = await (await import("@/integrations/supabase/client")).supabase
+            .rpc("get_user_email_for_admin", { p_user_id: profile.user_id });
+          
+          const existingClient = clients.find(c => c.user_id === profile.user_id);
+          
+          usersWithEmails.push({
+            id: existingClient?.id || `user_${profile.user_id}`,
+            user_id: profile.user_id,
+            name: `${profile.first_name} ${profile.last_name}`.trim(),
+            email: email || "sem email",
+            isClient: !!existingClient,
+            client_id: existingClient?.id,
+          });
+        }
+
+        // Also add clients that don't have profiles
+        for (const client of clients) {
+          if (!usersWithEmails.find(u => u.user_id === client.user_id)) {
+            usersWithEmails.push({
+              id: client.id,
+              user_id: client.user_id,
+              name: client.name,
+              email: client.email,
+              isClient: true,
+              client_id: client.id,
+            });
+          }
+        }
+
+        setAllUsers(usersWithEmails);
+      } catch (error) {
+        console.error("Error fetching all users:", error);
+      }
+    };
+
+    fetchAllUsers();
+  }, [clients]);
+
   const [isOpen, setIsOpen] = useState(false);
   const [isChannelOpen, setIsChannelOpen] = useState(false);
   const [isSeriesOpen, setIsSeriesOpen] = useState(false);
@@ -108,6 +171,7 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
   const [newChannelAvatar, setNewChannelAvatar] = useState("");
   const [newChannelVisibility, setNewChannelVisibility] = useState<"public" | "private" | "both">("public");
   const [newChannelClientId, setNewChannelClientId] = useState<string>("");
+  const [selectedUserId, setSelectedUserId] = useState<string>("");
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
   const [newSeriesName, setNewSeriesName] = useState("");
   const [newSeriesChannelId, setNewSeriesChannelId] = useState("");
@@ -377,17 +441,44 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
     e.preventDefault();
     if (!newChannelName.trim()) return;
 
-    // Validate: if visibility is private and assigned to specific client
-    if (newChannelVisibility === 'private' && !newChannelClientId) {
-      // Private without client is still valid (just won't appear in public)
+    setIsSubmitting(true);
+
+    // Resolve client_id from selected user
+    let resolvedClientId: string | null = null;
+    if (selectedUserId) {
+      const selectedUser = allUsers.find(u => u.user_id === selectedUserId);
+      if (selectedUser?.client_id) {
+        resolvedClientId = selectedUser.client_id;
+      } else if (selectedUser) {
+        // User is not a client yet - create client record
+        try {
+          const { data: newClient, error } = await (await import("@/integrations/supabase/client")).supabase
+            .from("clients")
+            .insert({
+              user_id: selectedUser.user_id,
+              name: selectedUser.name,
+              email: selectedUser.email,
+              access_mode: newChannelVisibility === 'public' ? 'public_only' : newChannelVisibility === 'private' ? 'private_only' : 'both',
+            })
+            .select()
+            .single();
+
+          if (error) throw error;
+          resolvedClientId = newClient.id;
+        } catch (err: any) {
+          console.error("Error creating client for user:", err);
+          toast({ title: "Erro ao vincular usuário", description: err.message, variant: "destructive" });
+          setIsSubmitting(false);
+          return;
+        }
+      }
     }
 
-    setIsSubmitting(true);
     const result = await addChannel({
       name: newChannelName.trim(),
       avatar_url: newChannelAvatar.trim() || undefined,
       visibility: newChannelVisibility,
-      client_id: newChannelClientId || null,
+      client_id: resolvedClientId,
     });
 
     if (result.success) {
@@ -396,6 +487,7 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
       setNewChannelAvatar("");
       setNewChannelVisibility("public");
       setNewChannelClientId("");
+      setSelectedUserId("");
       setIsChannelOpen(false);
     } else {
       toast({
@@ -816,7 +908,7 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
                   </RadioGroup>
                 </div>
 
-                {/* Client Assignment (optional) */}
+                {/* Client/User Assignment (optional) */}
                 <div className="space-y-2">
                   <Label>Atribuir a um Cliente/Usuário Específico (opcional)</Label>
                   <Popover>
@@ -828,10 +920,10 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
                         type="button"
                         disabled={isSubmitting}
                       >
-                        {newChannelClientId
+                        {selectedUserId
                           ? (() => {
-                              const selected = clients.find(c => c.id === newChannelClientId);
-                              return selected ? `${selected.name} (${selected.email})` : "Selecione um cliente";
+                              const selected = allUsers.find(u => u.user_id === selectedUserId);
+                              return selected ? `${selected.name} (${selected.email})` : "Selecione um usuário";
                             })()
                           : "Nenhum (disponível para todos)"}
                         <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
@@ -839,25 +931,26 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
                     </PopoverTrigger>
                     <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
                       <Command>
-                        <CommandInput placeholder="Buscar cliente por nome ou email..." />
+                        <CommandInput placeholder="Buscar por nome ou email..." />
                         <CommandList>
-                          <CommandEmpty>Nenhum cliente encontrado.</CommandEmpty>
+                          <CommandEmpty>Nenhum usuário encontrado.</CommandEmpty>
                           <CommandGroup>
                             <CommandItem
                               value="none"
-                              onSelect={() => setNewChannelClientId("")}
+                              onSelect={() => { setSelectedUserId(""); setNewChannelClientId(""); }}
                             >
-                              <Check className={cn("mr-2 h-4 w-4", !newChannelClientId ? "opacity-100" : "opacity-0")} />
+                              <Check className={cn("mr-2 h-4 w-4", !selectedUserId ? "opacity-100" : "opacity-0")} />
                               Nenhum (disponível para todos)
                             </CommandItem>
-                            {clients.map((client) => (
+                            {allUsers.map((user) => (
                               <CommandItem
-                                key={client.id}
-                                value={`${client.name} ${client.email}`}
-                                onSelect={() => setNewChannelClientId(client.id)}
+                                key={user.user_id}
+                                value={`${user.name} ${user.email}`}
+                                onSelect={() => { setSelectedUserId(user.user_id); setNewChannelClientId(user.client_id || ""); }}
                               >
-                                <Check className={cn("mr-2 h-4 w-4", newChannelClientId === client.id ? "opacity-100" : "opacity-0")} />
-                                {client.name} ({client.email})
+                                <Check className={cn("mr-2 h-4 w-4", selectedUserId === user.user_id ? "opacity-100" : "opacity-0")} />
+                                {user.name} ({user.email})
+                                {user.isClient && <span className="ml-2 text-xs text-muted-foreground">(cliente)</span>}
                               </CommandItem>
                             ))}
                           </CommandGroup>
@@ -866,7 +959,7 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
                     </PopoverContent>
                   </Popover>
                   <p className="text-xs text-muted-foreground">
-                    Se selecionado, o canal será exclusivo para este cliente e não aparecerá para outros usuários.
+                    Se selecionado, o canal será exclusivo para este usuário e não aparecerá para outros.
                   </p>
                 </div>
 
