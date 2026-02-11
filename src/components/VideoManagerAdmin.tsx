@@ -817,15 +817,15 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
                 </div>
 
                 {/* Client Assignment (optional) */}
-                {(newChannelVisibility === 'private' || newChannelVisibility === 'both') && clients.length > 0 && (
-                  <div>
-                    <Label htmlFor="channelClient">Atribuir a um Cliente Específico (opcional)</Label>
+                {clients.length > 0 && (
+                  <div className="space-y-2">
+                    <Label htmlFor="channelClient">Atribuir a um Cliente/Usuário Específico (opcional)</Label>
                     <Select value={newChannelClientId || "none"} onValueChange={(v) => setNewChannelClientId(v === "none" ? "" : v)}>
                       <SelectTrigger>
                         <SelectValue placeholder="Selecione um cliente (opcional)" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="none">Nenhum (disponível para todos os clientes)</SelectItem>
+                        <SelectItem value="none">Nenhum (disponível para todos)</SelectItem>
                         {clients.map((client) => (
                           <SelectItem key={client.id} value={client.id}>
                             {client.name} ({client.email})
@@ -833,8 +833,8 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
                         ))}
                       </SelectContent>
                     </Select>
-                    <p className="text-xs text-muted-foreground mt-1">
-                      Se selecionado, o canal será exclusivo para este cliente.
+                    <p className="text-xs text-muted-foreground">
+                      Se selecionado, o canal será exclusivo para este cliente e não aparecerá para outros usuários. A visibilidade do canal acompanhará a área selecionada acima.
                     </p>
                   </div>
                 )}
