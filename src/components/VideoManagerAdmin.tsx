@@ -817,27 +817,58 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
                 </div>
 
                 {/* Client Assignment (optional) */}
-                {clients.length > 0 && (
-                  <div className="space-y-2">
-                    <Label htmlFor="channelClient">Atribuir a um Cliente/Usuário Específico (opcional)</Label>
-                    <Select value={newChannelClientId || "none"} onValueChange={(v) => setNewChannelClientId(v === "none" ? "" : v)}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Selecione um cliente (opcional)" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="none">Nenhum (disponível para todos)</SelectItem>
-                        {clients.map((client) => (
-                          <SelectItem key={client.id} value={client.id}>
-                            {client.name} ({client.email})
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <p className="text-xs text-muted-foreground">
-                      Se selecionado, o canal será exclusivo para este cliente e não aparecerá para outros usuários. A visibilidade do canal acompanhará a área selecionada acima.
-                    </p>
-                  </div>
-                )}
+                <div className="space-y-2">
+                  <Label>Atribuir a um Cliente/Usuário Específico (opcional)</Label>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        role="combobox"
+                        className="w-full justify-between font-normal"
+                        type="button"
+                        disabled={isSubmitting}
+                      >
+                        {newChannelClientId
+                          ? (() => {
+                              const selected = clients.find(c => c.id === newChannelClientId);
+                              return selected ? `${selected.name} (${selected.email})` : "Selecione um cliente";
+                            })()
+                          : "Nenhum (disponível para todos)"}
+                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
+                      <Command>
+                        <CommandInput placeholder="Buscar cliente por nome ou email..." />
+                        <CommandList>
+                          <CommandEmpty>Nenhum cliente encontrado.</CommandEmpty>
+                          <CommandGroup>
+                            <CommandItem
+                              value="none"
+                              onSelect={() => setNewChannelClientId("")}
+                            >
+                              <Check className={cn("mr-2 h-4 w-4", !newChannelClientId ? "opacity-100" : "opacity-0")} />
+                              Nenhum (disponível para todos)
+                            </CommandItem>
+                            {clients.map((client) => (
+                              <CommandItem
+                                key={client.id}
+                                value={`${client.name} ${client.email}`}
+                                onSelect={() => setNewChannelClientId(client.id)}
+                              >
+                                <Check className={cn("mr-2 h-4 w-4", newChannelClientId === client.id ? "opacity-100" : "opacity-0")} />
+                                {client.name} ({client.email})
+                              </CommandItem>
+                            ))}
+                          </CommandGroup>
+                        </CommandList>
+                      </Command>
+                    </PopoverContent>
+                  </Popover>
+                  <p className="text-xs text-muted-foreground">
+                    Se selecionado, o canal será exclusivo para este cliente e não aparecerá para outros usuários.
+                  </p>
+                </div>
 
                 <Button type="submit" className="w-full" disabled={isSubmitting}>
                   {isSubmitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
