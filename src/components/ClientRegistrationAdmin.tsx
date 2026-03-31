@@ -135,8 +135,7 @@ const ClientRegistrationAdmin = () => {
             Cadastrar Cliente Especial
           </DialogTitle>
           <DialogDescription>
-            Crie um novo cliente com acesso exclusivo à área privada. 
-            {" "}As credenciais serão enviadas por email automaticamente (se SMTP estiver configurado).
+            Crie um novo cliente com acesso exclusivo à área privada.
           </DialogDescription>
         </DialogHeader>
 
