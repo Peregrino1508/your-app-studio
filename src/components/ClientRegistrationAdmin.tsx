@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { UserPlus, Loader2, Eye, EyeOff, Mail, CheckCircle, AlertCircle } from "lucide-react";
+import { UserPlus, Loader2, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
