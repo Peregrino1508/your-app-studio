@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { UserPlus, Loader2, Eye, EyeOff, Mail, CheckCircle, AlertCircle } from "lucide-react";
+import { UserPlus, Loader2, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -94,41 +94,10 @@ const ClientRegistrationAdmin = () => {
       );
 
       if (result.success) {
-        // Show success message with email status
-        if (result.emailSent) {
-          toast({
-            title: "Cliente cadastrado com sucesso!",
-            description: (
-              <div className="flex items-center gap-2">
-                <CheckCircle className="w-4 h-4 text-green-500" />
-                <span>Credenciais enviadas para {formData.email}</span>
-              </div>
-            ),
-          });
-        } else if (result.emailError) {
-          toast({
-            title: "Cliente cadastrado!",
-            description: (
-              <div className="space-y-1">
-                <p>O cliente foi criado, mas houve um erro ao enviar o email:</p>
-                <p className="text-xs text-destructive">{result.emailError}</p>
-                <p className="text-xs text-muted-foreground">
-                  Você pode enviar as credenciais manualmente.
-                </p>
-              </div>
-            ),
-          });
-        } else {
-          toast({
-            title: "Cliente cadastrado!",
-            description: (
-              <div className="flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 text-amber-500" />
-                <span>SMTP não configurado. Envie as credenciais manualmente.</span>
-              </div>
-            ),
-          });
-        }
+        toast({
+          title: "Cliente cadastrado com sucesso!",
+          description: `Cliente ${formData.name} criado com sucesso.`,
+        });
 
         resetForm();
         setOpen(false);
@@ -166,8 +135,7 @@ const ClientRegistrationAdmin = () => {
             Cadastrar Cliente Especial
           </DialogTitle>
           <DialogDescription>
-            Crie um novo cliente com acesso exclusivo à área privada. 
-            {" "}As credenciais serão enviadas por email automaticamente (se SMTP estiver configurado).
+            Crie um novo cliente com acesso exclusivo à área privada.
           </DialogDescription>
         </DialogHeader>
 
@@ -247,16 +215,6 @@ const ClientRegistrationAdmin = () => {
             )}
           </div>
 
-          {/* Info Box */}
-          <div className="bg-muted/50 rounded-lg p-3 text-xs text-muted-foreground space-y-1">
-            <div className="flex items-center gap-2">
-              <Mail className="w-4 h-4" />
-              <span className="font-medium">Envio Automático de Credenciais</span>
-            </div>
-            <p>
-              Se o SMTP estiver configurado, o cliente receberá um email com suas credenciais de acesso automaticamente.
-            </p>
-          </div>
 
           {/* Buttons */}
           <div className="flex gap-2 pt-2">

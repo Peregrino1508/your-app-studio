@@ -9,7 +9,7 @@ import UserRegistrationAdmin from "@/components/UserRegistrationAdmin";
 import ClientRegistrationAdmin from "@/components/ClientRegistrationAdmin";
 import AllUsersAdmin from "@/components/AllUsersAdmin";
 import UserSettingsDialog from "@/components/UserSettingsDialog";
-import SmtpSettings from "@/components/SmtpSettings";
+
 
 interface AppSidebarProps {
   isOpen: boolean;
@@ -172,13 +172,6 @@ const AppSidebar = ({ isOpen, onClose, showManager, onToggleManager, onGoHome }:
               <AllUsersAdmin />
             </div>
 
-            {/* 2cm space */}
-            <div className="h-8" />
-
-            {/* Configurações SMTP */}
-            <div className="px-2">
-              <SmtpSettings />
-            </div>
           </div>
         )}
 
