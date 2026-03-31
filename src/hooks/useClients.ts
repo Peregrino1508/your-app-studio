@@ -52,8 +52,6 @@ export const useClients = () => {
       return { 
         success: true, 
         client: data.client,
-        emailSent: data.emailSent || false,
-        emailError: data.emailError,
       };
     } catch (error: any) {
       console.error("Error creating client:", error);

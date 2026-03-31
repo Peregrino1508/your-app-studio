@@ -172,13 +172,6 @@ const AppSidebar = ({ isOpen, onClose, showManager, onToggleManager, onGoHome }:
               <AllUsersAdmin />
             </div>
 
-            {/* 2cm space */}
-            <div className="h-8" />
-
-            {/* Configurações SMTP */}
-            <div className="px-2">
-              <SmtpSettings />
-            </div>
           </div>
         )}
 

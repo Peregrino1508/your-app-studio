@@ -215,16 +215,6 @@ const ClientRegistrationAdmin = () => {
             )}
           </div>
 
-          {/* Info Box */}
-          <div className="bg-muted/50 rounded-lg p-3 text-xs text-muted-foreground space-y-1">
-            <div className="flex items-center gap-2">
-              <Mail className="w-4 h-4" />
-              <span className="font-medium">Envio Automático de Credenciais</span>
-            </div>
-            <p>
-              Se o SMTP estiver configurado, o cliente receberá um email com suas credenciais de acesso automaticamente.
-            </p>
-          </div>
 
           {/* Buttons */}
           <div className="flex gap-2 pt-2">
