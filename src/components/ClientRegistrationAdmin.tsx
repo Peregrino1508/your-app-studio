@@ -94,41 +94,10 @@ const ClientRegistrationAdmin = () => {
       );
 
       if (result.success) {
-        // Show success message with email status
-        if (result.emailSent) {
-          toast({
-            title: "Cliente cadastrado com sucesso!",
-            description: (
-              <div className="flex items-center gap-2">
-                <CheckCircle className="w-4 h-4 text-green-500" />
-                <span>Credenciais enviadas para {formData.email}</span>
-              </div>
-            ),
-          });
-        } else if (result.emailError) {
-          toast({
-            title: "Cliente cadastrado!",
-            description: (
-              <div className="space-y-1">
-                <p>O cliente foi criado, mas houve um erro ao enviar o email:</p>
-                <p className="text-xs text-destructive">{result.emailError}</p>
-                <p className="text-xs text-muted-foreground">
-                  Você pode enviar as credenciais manualmente.
-                </p>
-              </div>
-            ),
-          });
-        } else {
-          toast({
-            title: "Cliente cadastrado!",
-            description: (
-              <div className="flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 text-amber-500" />
-                <span>SMTP não configurado. Envie as credenciais manualmente.</span>
-              </div>
-            ),
-          });
-        }
+        toast({
+          title: "Cliente cadastrado com sucesso!",
+          description: `Cliente ${formData.name} criado com sucesso.`,
+        });
 
         resetForm();
         setOpen(false);
