@@ -9,7 +9,7 @@ import UserRegistrationAdmin from "@/components/UserRegistrationAdmin";
 import ClientRegistrationAdmin from "@/components/ClientRegistrationAdmin";
 import AllUsersAdmin from "@/components/AllUsersAdmin";
 import UserSettingsDialog from "@/components/UserSettingsDialog";
-import SmtpSettings from "@/components/SmtpSettings";
+
 
 interface AppSidebarProps {
   isOpen: boolean;
