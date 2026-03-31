@@ -23,7 +23,7 @@ export const useWatchTimeTracker = ({ videoId, fileSize, videoDuration }: UseWat
   const watchTimeRef = useRef(0); // segundos assistidos nesta sessão
   const lastSaveRef = useRef(0); // último tempo salvo
   const recordIdRef = useRef<string | null>(null);
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const isTrackingRef = useRef(false);
   const hasStartedRef = useRef(false);
 
