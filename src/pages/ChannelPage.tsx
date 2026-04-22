@@ -28,17 +28,13 @@ const ChannelPage = () => {
   const channel = channels.find(c => c.id === channelId);
   
   // Filter videos that belong to this channel and sort ascending
-  // (Aula 001, 002, 003... da esquerda para a direita)
+  // (Aula 001, 002, 003, 004... da esquerda para a direita)
   const channelVideos = videos
     .filter(v => v.channelId === channelId)
     .sort((a, b) => {
-      // Prioriza ordenação por número do episódio quando disponível
-      if (a.episodeNumber != null && b.episodeNumber != null) {
-        return a.episodeNumber - b.episodeNumber;
-      }
-      if (a.episodeNumber != null) return -1;
-      if (b.episodeNumber != null) return 1;
-      // Fallback: ordem alfabética/numérica do título (001, 002, 003...)
+      // Ordena por título usando comparação numérica natural,
+      // garantindo que "Aula 001, 002, 003, 004..." apareçam em ordem
+      // mesmo que episode_number esteja duplicado ou ausente.
       return a.title.localeCompare(b.title, undefined, { numeric: true, sensitivity: "base" });
     });
 
