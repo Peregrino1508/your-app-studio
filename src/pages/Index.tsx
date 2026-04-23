@@ -594,7 +594,7 @@ const Index = () => {
               </span>
             )}
             {userAccessMode === 'both' && (
-              <span className="ml-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-foreground/10 text-foreground border border-foreground/20">
+              <span className="ml-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/30">
                 <Layers className="w-3 h-3" />
                 {clientViewMode === 'private' ? 'Ambas (vendo Privada)' : clientViewMode === 'public' ? 'Ambas (vendo Pública)' : 'Área Pública e Área Privada'}
               </span>
