@@ -41,7 +41,7 @@ export const useChannels = () => {
     name: string; 
     description?: string; 
     avatar_url?: string;
-    visibility?: 'public' | 'private' | 'both';
+    visibility?: 'public' | 'private' | 'both' | 'user_specific';
     client_id?: string | null;
   }) => {
     try {
