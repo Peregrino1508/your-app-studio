@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
 
 export type AccessMode = 'both' | 'private_only' | 'public_only';
 
@@ -15,32 +16,13 @@ const normalizeAccessMode = (value: string | null | undefined): AccessMode => {
 };
 
 export const useCurrentUserAccess = () => {
-  const [userId, setUserId] = useState<string | null>(null);
+  const { user } = useAuth();
   const [accessMode, setAccessMode] = useState<AccessMode>('public_only');
   const [assignedChannelIds, setAssignedChannelIds] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
-    let isMounted = true;
-
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (!isMounted) return;
-      setUserId(session?.user?.id ?? null);
-    });
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!isMounted) return;
-      setUserId(session?.user?.id ?? null);
-    });
-
-    return () => {
-      isMounted = false;
-      subscription.unsubscribe();
-    };
-  }, []);
-
   const fetchUserAccess = useCallback(async () => {
-    if (!userId) {
+    if (!user?.id) {
       setAccessMode('public_only');
       setAssignedChannelIds([]);
       setIsLoading(false);
@@ -50,23 +32,20 @@ export const useCurrentUserAccess = () => {
     setIsLoading(true);
 
     try {
-      const [{ data: accessData, error: accessError }, { data: channelsData, error: channelsError }] = await Promise.all([
+      const [accessRes, channelsRes] = await Promise.all([
         supabase
           .from("user_access_settings")
           .select("access_mode")
-          .eq("user_id", userId)
+          .eq("user_id", user.id)
           .maybeSingle(),
         supabase
           .from("user_channels")
           .select("channel_id")
-          .eq("user_id", userId),
+          .eq("user_id", user.id),
       ]);
 
-      if (accessError) throw accessError;
-      if (channelsError) throw channelsError;
-
-      setAccessMode(normalizeAccessMode(accessData?.access_mode));
-      setAssignedChannelIds(channelsData?.map((channel) => channel.channel_id) ?? []);
+      setAccessMode(normalizeAccessMode(accessRes.data?.access_mode));
+      setAssignedChannelIds((channelsRes.data ?? []).map((c) => c.channel_id));
     } catch (error) {
       console.error("Error fetching user access:", error);
       setAccessMode('public_only');
@@ -74,7 +53,7 @@ export const useCurrentUserAccess = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [userId]);
+  }, [user?.id]);
 
   useEffect(() => {
     fetchUserAccess();
