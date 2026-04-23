@@ -642,9 +642,6 @@ const Index = () => {
             </div>
             <span className="font-medium text-foreground">{getUserDisplayName()}</span>
             <span className="text-xs">(Seu Canal)</span>
-            <span className="text-xs font-medium text-foreground/80">
-              • {userAccessMode === 'private_only' ? 'Área Privada' : userAccessMode === 'both' ? 'Ambas as Áreas' : 'Área Pública'}
-            </span>
             {userAccessMode === 'private_only' && (
               <span className="ml-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
                 <Lock className="w-3 h-3" />
