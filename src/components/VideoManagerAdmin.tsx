@@ -169,9 +169,11 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
 
   const [newChannelName, setNewChannelName] = useState("");
   const [newChannelAvatar, setNewChannelAvatar] = useState("");
-  const [newChannelVisibility, setNewChannelVisibility] = useState<"public" | "private" | "both">("public");
+  const [newChannelVisibility, setNewChannelVisibility] = useState<"public" | "private" | "both" | "user_specific">("public");
   const [newChannelClientId, setNewChannelClientId] = useState<string>("");
   const [selectedUserId, setSelectedUserId] = useState<string>("");
+  const [selectedAssignedUserIds, setSelectedAssignedUserIds] = useState<string[]>([]);
+  const [assignedUsersPopoverOpen, setAssignedUsersPopoverOpen] = useState(false);
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
   const [newSeriesName, setNewSeriesName] = useState("");
   const [newSeriesChannelId, setNewSeriesChannelId] = useState("");
