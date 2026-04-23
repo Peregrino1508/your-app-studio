@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { ArrowLeft, Loader2, Tv, Play } from "lucide-react";
@@ -7,14 +7,14 @@ import VideoCard from "@/components/VideoCard";
 import VideoPlayer from "@/components/VideoPlayer";
 
 import { useAuth } from "@/hooks/useAuth";
-import { useChannels, Channel } from "@/hooks/useChannels";
+import { useChannels } from "@/hooks/useChannels";
 import { useVideosDB } from "@/hooks/useVideosDB";
 import { useChannelSubscription } from "@/hooks/useChannelSubscription";
 import { useCurrentUserAccess } from "@/hooks/useCurrentUserAccess";
 import { Video } from "@/types/video";
 import { toast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const ChannelPage = () => {
   const navigate = useNavigate();
