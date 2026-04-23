@@ -229,15 +229,19 @@ Deno.serve(async (req) => {
     if (rolesError) console.error('Error deleting user_roles:', rolesError);
     else console.log('Deleted user_roles');
 
-    // 14. Finally, delete the auth user
+    // 14. Finally, delete the auth user (treat "user not found" as success — orphaned data cleanup)
     const { error: deleteError } = await supabaseAdmin.auth.admin.deleteUser(userIdToDelete);
 
-    if (deleteError) {
+    if (deleteError && (deleteError as any).code !== 'user_not_found' && (deleteError as any).status !== 404) {
       console.error('Error deleting auth user:', deleteError);
       return new Response(
         JSON.stringify({ error: 'Failed to delete user: ' + deleteError.message }),
         { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
+    }
+
+    if (deleteError) {
+      console.log('Auth user already removed; cleaned up orphaned data for:', userIdToDelete);
     }
 
     console.log('User deleted successfully:', userIdToDelete);
