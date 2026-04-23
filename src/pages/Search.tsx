@@ -8,6 +8,7 @@ import VideoCard from "@/components/VideoCard";
 import { useVideosDB } from "@/hooks/useVideosDB";
 import { useAuth } from "@/hooks/useAuth";
 import { useCurrentClient } from "@/hooks/useClients";
+import { useCurrentUserAccess } from "@/hooks/useCurrentUserAccess";
 import { useChannels } from "@/hooks/useChannels";
 import { Video } from "@/types/video";
 import { toast } from "@/hooks/use-toast";
@@ -20,6 +21,7 @@ const Search = () => {
   const { videos, isLoading } = useVideosDB();
   const { user, isAdmin } = useAuth();
   const { currentClient } = useCurrentClient();
+  const { assignedChannelIds } = useCurrentUserAccess();
   const { channels } = useChannels();
   
   // Load clientViewMode from localStorage (synced with Index.tsx)
@@ -52,17 +54,29 @@ const Search = () => {
     return channelVisibility;
   };
 
+  const isFromUserSpecificChannel = (video: Video) => {
+    if (!video.channelId) return false;
+    const channel = channels.find(c => c.id === video.channelId);
+    return channel?.visibility === 'user_specific';
+  };
+
+  const isAssignedToVideoChannel = (video: Video) => {
+    if (!video.channelId) return false;
+    return assignedChannelIds.includes(video.channelId);
+  };
+
   // Filter videos based on user type and selected view mode (same logic as Index.tsx)
   const accessFilteredVideos = videos.filter((video) => {
     // Admin viewing
     if (isAdmin && !currentClient) {
       if (clientViewMode === 'both') {
-        // Show all videos (public, private, and both)
         return true;
       } else if (clientViewMode === 'private') {
+        if (isFromUserSpecificChannel(video)) return true;
         const visibility = getEffectiveVisibility(video);
         return visibility === 'private' || visibility === 'both';
       } else {
+        if (isFromUserSpecificChannel(video)) return false;
         const visibility = getEffectiveVisibility(video);
         return visibility === 'public' || visibility === 'both';
       }
@@ -71,30 +85,31 @@ const Search = () => {
     // Client viewing
     if (currentClient) {
       const accessMode = currentClient.access_mode;
+      const userSpecificForMe = isFromUserSpecificChannel(video) && isAssignedToVideoChannel(video);
       
       if (accessMode === 'private_only') {
-        return video.clientId === currentClient.id;
+        return video.clientId === currentClient.id || userSpecificForMe;
       }
       
       if (accessMode === 'public_only') {
+        if (userSpecificForMe) return true;
         const visibility = getEffectiveVisibility(video);
-        return visibility === 'public' || visibility === 'both';
+        return !isFromUserSpecificChannel(video) && (visibility === 'public' || visibility === 'both');
       }
       
-      // Client with 'both' access - use viewMode toggle
-      if (clientViewMode === 'both') {
-        // Show videos from their private area OR public videos
-        const visibility = getEffectiveVisibility(video);
-        return video.clientId === currentClient.id || visibility === 'public' || visibility === 'both';
-      } else if (clientViewMode === 'private') {
-        return video.clientId === currentClient.id;
+      if (clientViewMode === 'private') {
+        return video.clientId === currentClient.id || userSpecificForMe;
       } else {
+        if (userSpecificForMe) return true;
         const visibility = getEffectiveVisibility(video);
-        return visibility === 'public' || visibility === 'both';
+        return !isFromUserSpecificChannel(video) && (visibility === 'public' || visibility === 'both');
       }
     }
     
-    // Default: Regular user - show only public videos
+    if (isFromUserSpecificChannel(video)) {
+      return isAssignedToVideoChannel(video);
+    }
+
     const visibility = getEffectiveVisibility(video);
     return visibility === 'public' || visibility === 'both';
   });
