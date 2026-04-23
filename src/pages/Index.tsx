@@ -642,21 +642,23 @@ const Index = () => {
             </div>
             <span className="font-medium text-foreground">{getUserDisplayName()}</span>
             <span className="text-xs">(Seu Canal)</span>
-            {/* Access area badge - always render for logged-in non-admin users */}
+            <span className="text-xs font-medium text-foreground/80">
+              • {userAccessMode === 'private_only' ? 'Área Privada' : userAccessMode === 'both' ? 'Ambas as Áreas' : 'Área Pública'}
+            </span>
             {userAccessMode === 'private_only' && (
-              <span className="ml-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+              <span className="ml-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
                 <Lock className="w-3 h-3" />
                 Área Privada
               </span>
             )}
             {userAccessMode === 'public_only' && (
-              <span className="ml-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+              <span className="ml-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
                 <Globe className="w-3 h-3" />
                 Área Pública
               </span>
             )}
             {userAccessMode === 'both' && (
-              <span className="ml-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-primary/15 text-primary border border-primary/30">
+              <span className="ml-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-primary/15 text-primary border border-primary/30">
                 <Layers className="w-3 h-3" />
                 {clientViewMode === 'private' ? 'Ambas (vendo Privada)' : clientViewMode === 'public' ? 'Ambas (vendo Pública)' : 'Ambas as Áreas'}
               </span>
