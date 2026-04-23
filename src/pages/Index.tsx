@@ -631,10 +631,10 @@ const Index = () => {
         </div>
       )}
       
-      {/* Auth bar - show for regular users (non-admin, non-client) with access settings */}
-      {user && !isAdmin && !currentClient && userAccessMode && (
-        <div className="px-4 py-2 flex items-center justify-between">
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+      {/* Auth bar - show for regular users (non-admin, non-client) */}
+      {user && !isAdmin && !currentClient && !isLoadingUserAccess && (
+        <div className="px-4 py-2 flex items-center justify-between flex-wrap gap-2">
+          <div className="flex items-center gap-2 text-sm text-muted-foreground flex-wrap">
             <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
               <span className="text-sm font-bold text-primary-foreground">
                 {getUserDisplayName().charAt(0).toUpperCase()}
@@ -642,31 +642,25 @@ const Index = () => {
             </div>
             <span className="font-medium text-foreground">{getUserDisplayName()}</span>
             <span className="text-xs">(Seu Canal)</span>
-            {(() => {
-              const effectiveMode = userAccessMode === 'both' ? clientViewMode : userAccessMode;
-              if (effectiveMode === 'private' || userAccessMode === 'private_only') {
-                return (
-                  <span className="ml-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
-                    <Lock className="w-3 h-3" />
-                    Área Privada
-                  </span>
-                );
-              }
-              if (effectiveMode === 'public' || userAccessMode === 'public_only') {
-                return (
-                  <span className="ml-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
-                    <Globe className="w-3 h-3" />
-                    Área Pública
-                  </span>
-                );
-              }
-              return (
-                <span className="ml-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-primary/15 text-primary border border-primary/30">
-                  <Layers className="w-3 h-3" />
-                  Ambas as Áreas
-                </span>
-              );
-            })()}
+            {/* Access area badge - always render for logged-in non-admin users */}
+            {userAccessMode === 'private_only' && (
+              <span className="ml-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+                <Lock className="w-3 h-3" />
+                Área Privada
+              </span>
+            )}
+            {userAccessMode === 'public_only' && (
+              <span className="ml-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                <Globe className="w-3 h-3" />
+                Área Pública
+              </span>
+            )}
+            {userAccessMode === 'both' && (
+              <span className="ml-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-primary/15 text-primary border border-primary/30">
+                <Layers className="w-3 h-3" />
+                {clientViewMode === 'private' ? 'Ambas (vendo Privada)' : clientViewMode === 'public' ? 'Ambas (vendo Pública)' : 'Ambas as Áreas'}
+              </span>
+            )}
           </div>
         </div>
       )}
