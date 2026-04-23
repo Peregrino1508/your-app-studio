@@ -427,7 +427,7 @@ const AllUsersAdmin = () => {
                 <Settings className="w-4 h-4" />
               </Button>
             )}
-            {userItem.email !== 'ospreparadores@gmail.com' && (
+            {userItem.email !== 'osprepara2@gmail.com' && (
               <Button
                 size="sm"
                 variant="ghost"
