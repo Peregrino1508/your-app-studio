@@ -582,24 +582,50 @@ const Index = () => {
             <span className="font-medium text-foreground">{getUserDisplayName()}</span>
             <span className="text-xs">(Seu Canal)</span>
             {userAccessMode === 'private_only' && (
-              <span className="ml-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+              <span className="ml-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
                 <Lock className="w-3 h-3" />
                 Área Privada
               </span>
             )}
             {userAccessMode === 'public_only' && (
-              <span className="ml-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+              <span className="ml-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
                 <Globe className="w-3 h-3" />
                 Área Pública
               </span>
             )}
             {userAccessMode === 'both' && (
-              <span className="ml-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-primary/15 text-primary border border-primary/30">
+              <span className="ml-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-foreground/10 text-foreground border border-foreground/20">
                 <Layers className="w-3 h-3" />
-                {clientViewMode === 'private' ? 'Ambas (vendo Privada)' : clientViewMode === 'public' ? 'Ambas (vendo Pública)' : 'Ambas as Áreas'}
+                {clientViewMode === 'private' ? 'Ambas (vendo Privada)' : clientViewMode === 'public' ? 'Ambas (vendo Pública)' : 'Área Pública e Área Privada'}
               </span>
             )}
           </div>
+          {userAccessMode === 'both' && (
+            <div className="flex gap-2">
+              <button
+                onClick={() => setClientViewMode('private')}
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all shadow-sm ${
+                  clientViewMode === 'private'
+                    ? 'bg-primary text-primary-foreground shadow-md'
+                    : 'bg-secondary text-foreground hover:bg-accent border border-border'
+                }`}
+              >
+                <Lock className="w-4 h-4" />
+                Área Privada
+              </button>
+              <button
+                onClick={() => setClientViewMode('public')}
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all shadow-sm ${
+                  clientViewMode === 'public'
+                    ? 'bg-primary text-primary-foreground shadow-md'
+                    : 'bg-secondary text-foreground hover:bg-accent border border-border'
+                }`}
+              >
+                <Globe className="w-4 h-4" />
+                Área Pública
+              </button>
+            </div>
+          )}
         </div>
       )}
 
