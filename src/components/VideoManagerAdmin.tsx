@@ -1909,8 +1909,8 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
               <Label>Visibilidade</Label>
               <RadioGroup
                 value={newChannelVisibility}
-                onValueChange={(v) => setNewChannelVisibility(v as "public" | "private" | "both")}
-                className="flex gap-4 mt-2"
+                onValueChange={(v) => setNewChannelVisibility(v as "public" | "private" | "both" | "user_specific")}
+                className="flex flex-wrap gap-4 mt-2"
               >
                 <div className="flex items-center gap-2">
                   <RadioGroupItem value="public" id="edit-public" />
@@ -1928,25 +1928,106 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
                   <RadioGroupItem value="both" id="edit-both" />
                   <Label htmlFor="edit-both">Ambas</Label>
                 </div>
+                <div className="flex items-center gap-2">
+                  <RadioGroupItem value="user_specific" id="edit-user-specific" />
+                  <Label htmlFor="edit-user-specific" className="flex items-center gap-1">
+                    <Search className="w-3 h-3" /> Usuário específico
+                  </Label>
+                </div>
               </RadioGroup>
             </div>
-            {clients.length > 0 && (
+            {newChannelVisibility === 'user_specific' ? (
               <div>
-                <Label>Vincular a Cliente</Label>
-                <Select value={newChannelClientId || "none"} onValueChange={(v) => setNewChannelClientId(v === "none" ? "" : v)}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Nenhum cliente" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="none">Nenhum</SelectItem>
-                    {clients.map((client) => (
-                      <SelectItem key={client.id} value={client.id}>
-                        {client.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <Label>Adicionar a usuários específicos</Label>
+                <p className="text-xs text-muted-foreground mb-2">
+                  O canal e seus vídeos aparecerão apenas para os usuários selecionados (e administradores).
+                </p>
+                <Popover open={assignedUsersPopoverOpen} onOpenChange={setAssignedUsersPopoverOpen}>
+                  <PopoverTrigger asChild>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      role="combobox"
+                      className="w-full justify-between"
+                    >
+                      {selectedAssignedUserIds.length > 0
+                        ? `${selectedAssignedUserIds.length} usuário(s) selecionado(s)`
+                        : "Selecionar usuários..."}
+                      <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-[--radix-popover-trigger-width] p-0 bg-popover" align="start">
+                    <Command>
+                      <CommandInput placeholder="Buscar usuário por nome ou e-mail..." />
+                      <CommandList>
+                        <CommandEmpty>Nenhum usuário encontrado.</CommandEmpty>
+                        <CommandGroup>
+                          {allUsers.map((u) => {
+                            const isSelected = selectedAssignedUserIds.includes(u.user_id);
+                            return (
+                              <CommandItem
+                                key={u.user_id}
+                                value={`${u.name} ${u.email}`}
+                                onSelect={() => {
+                                  setSelectedAssignedUserIds((prev) =>
+                                    isSelected
+                                      ? prev.filter((id) => id !== u.user_id)
+                                      : [...prev, u.user_id]
+                                  );
+                                }}
+                              >
+                                <Check className={cn("mr-2 h-4 w-4", isSelected ? "opacity-100" : "opacity-0")} />
+                                <div className="flex flex-col">
+                                  <span className="text-sm">{u.name || "(sem nome)"}</span>
+                                  <span className="text-xs text-muted-foreground">{u.email}</span>
+                                </div>
+                              </CommandItem>
+                            );
+                          })}
+                        </CommandGroup>
+                      </CommandList>
+                    </Command>
+                  </PopoverContent>
+                </Popover>
+                {selectedAssignedUserIds.length > 0 && (
+                  <div className="flex flex-wrap gap-1 mt-2">
+                    {selectedAssignedUserIds.map((uid) => {
+                      const u = allUsers.find((x) => x.user_id === uid);
+                      return (
+                        <span key={uid} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs bg-secondary text-foreground border border-border">
+                          {u?.name || u?.email || uid.slice(0, 6)}
+                          <button
+                            type="button"
+                            onClick={() => setSelectedAssignedUserIds((prev) => prev.filter((id) => id !== uid))}
+                            className="ml-1 hover:text-destructive"
+                          >
+                            ×
+                          </button>
+                        </span>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
+            ) : (
+              clients.length > 0 && (
+                <div>
+                  <Label>Vincular a Cliente</Label>
+                  <Select value={newChannelClientId || "none"} onValueChange={(v) => setNewChannelClientId(v === "none" ? "" : v)}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Nenhum cliente" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="none">Nenhum</SelectItem>
+                      {clients.map((client) => (
+                        <SelectItem key={client.id} value={client.id}>
+                          {client.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )
             )}
             <Button type="submit" className="w-full" disabled={isSubmitting}>
               {isSubmitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
