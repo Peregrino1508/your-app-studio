@@ -644,12 +644,26 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
   };
 
   // Edit handlers
-  const handleEditChannel = (channel: Channel) => {
+  const handleEditChannel = async (channel: Channel) => {
     setEditingChannel(channel);
     setNewChannelName(channel.name);
     setNewChannelAvatar(channel.avatar_url || "");
-    setNewChannelVisibility(channel.visibility as "public" | "private" | "both");
+    setNewChannelVisibility(channel.visibility as "public" | "private" | "both" | "user_specific");
     setNewChannelClientId(channel.client_id || "");
+
+    // Load users currently assigned to this channel
+    try {
+      const { supabase } = await import("@/integrations/supabase/client");
+      const { data } = await supabase
+        .from("user_channels")
+        .select("user_id")
+        .eq("channel_id", channel.id);
+      setSelectedAssignedUserIds(data?.map((row) => row.user_id) || []);
+    } catch (err) {
+      console.error("Error loading assigned users:", err);
+      setSelectedAssignedUserIds([]);
+    }
+
     setIsEditChannelOpen(true);
   };
 
@@ -662,8 +676,36 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
       name: newChannelName.trim(),
       avatar_url: newChannelAvatar.trim() || undefined,
       visibility: newChannelVisibility,
-      client_id: newChannelClientId || null,
+      client_id: newChannelVisibility === 'user_specific' ? null : (newChannelClientId || null),
     });
+
+    // Sync user_channels assignments when visibility is user_specific
+    if (result.success && newChannelVisibility === 'user_specific') {
+      try {
+        const { supabase } = await import("@/integrations/supabase/client");
+        // Replace existing assignments
+        await supabase.from("user_channels").delete().eq("channel_id", editingChannel.id);
+        if (selectedAssignedUserIds.length > 0) {
+          await supabase.from("user_channels").insert(
+            selectedAssignedUserIds.map((uid) => ({
+              channel_id: editingChannel.id,
+              user_id: uid,
+            }))
+          );
+        }
+      } catch (err: any) {
+        console.error("Error saving user assignments:", err);
+        toast({ title: "Erro ao salvar usuários vinculados", description: err.message, variant: "destructive" });
+      }
+    } else if (result.success && newChannelVisibility !== 'user_specific') {
+      // Clear any user-specific assignments if switching away
+      try {
+        const { supabase } = await import("@/integrations/supabase/client");
+        await supabase.from("user_channels").delete().eq("channel_id", editingChannel.id);
+      } catch (err) {
+        console.error("Error clearing user assignments:", err);
+      }
+    }
 
     if (result.success) {
       toast({ title: "Canal atualizado!" });
@@ -673,6 +715,7 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
       setNewChannelAvatar("");
       setNewChannelVisibility("public");
       setNewChannelClientId("");
+      setSelectedAssignedUserIds([]);
     } else {
       toast({
         title: "Erro ao atualizar canal",
