@@ -89,8 +89,17 @@ const Index = () => {
     }
   }, [initialVideoId, videos, selectedVideo]);
 
+  const canAccessChannel = (channelId: string) => {
+    const channel = channels.find((c) => c.id === channelId);
+    if (!channel) return false;
+    if (isAdmin && !showManager) return true;
+    if (channel.visibility !== 'user_specific') return true;
+    return userAssignedChannelIds.includes(channelId);
+  };
+
   // Derive top 5 most watched subscribed channels
-  const topSubscribedChannels = channels.filter(c => topChannelIds.includes(c.id))
+  const topSubscribedChannels = channels
+    .filter((c) => topChannelIds.includes(c.id) && canAccessChannel(c.id))
     .sort((a, b) => topChannelIds.indexOf(a.id) - topChannelIds.indexOf(b.id));
 
   // Get series for selected channel

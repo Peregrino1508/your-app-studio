@@ -4,21 +4,28 @@ import Header from "@/components/Header";
 import { useAuth } from "@/hooks/useAuth";
 import { useChannels } from "@/hooks/useChannels";
 import { useUserSubscriptions } from "@/hooks/useUserSubscriptions";
+import { useCurrentUserAccess } from "@/hooks/useCurrentUserAccess";
 import { Button } from "@/components/ui/button";
 
 const Subscriptions = () => {
   const navigate = useNavigate();
-  const { user, isLoading: isLoadingAuth } = useAuth();
+  const { user, isAdmin, isLoading: isLoadingAuth } = useAuth();
   const { channels, isLoading: isLoadingChannels } = useChannels();
   const { subscribedChannelIds } = useUserSubscriptions(user?.id);
+  const { assignedChannelIds, isLoading: isLoadingUserAccess } = useCurrentUserAccess();
 
-  const subscribedChannels = channels.filter(c => subscribedChannelIds.includes(c.id));
+  const subscribedChannels = channels.filter((channel) => {
+    if (!subscribedChannelIds.includes(channel.id)) return false;
+    if (isAdmin) return true;
+    if (channel.visibility !== 'user_specific') return true;
+    return assignedChannelIds.includes(channel.id);
+  });
 
   const handleChannelClick = (channelId: string) => {
     navigate(`/channel/${channelId}`);
   };
 
-  const isLoading = isLoadingAuth || isLoadingChannels;
+  const isLoading = isLoadingAuth || isLoadingChannels || isLoadingUserAccess;
 
   return (
     <div className="min-h-screen bg-secondary/30">

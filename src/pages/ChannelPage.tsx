@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { ArrowLeft, Loader2, Tv, Play } from "lucide-react";
@@ -7,25 +7,31 @@ import VideoCard from "@/components/VideoCard";
 import VideoPlayer from "@/components/VideoPlayer";
 
 import { useAuth } from "@/hooks/useAuth";
-import { useChannels, Channel } from "@/hooks/useChannels";
+import { useChannels } from "@/hooks/useChannels";
 import { useVideosDB } from "@/hooks/useVideosDB";
 import { useChannelSubscription } from "@/hooks/useChannelSubscription";
+import { useCurrentUserAccess } from "@/hooks/useCurrentUserAccess";
 import { Video } from "@/types/video";
 import { toast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const ChannelPage = () => {
   const navigate = useNavigate();
   const { channelId } = useParams<{ channelId: string }>();
   const [selectedVideo, setSelectedVideo] = useState<Video | null>(null);
   const [activeTab, setActiveTab] = useState<"inicio" | "videos">("inicio");
-  const { user, isLoading: isLoadingAuth } = useAuth();
+  const { user, isAdmin, isLoading: isLoadingAuth } = useAuth();
   const { channels, isLoading: isLoadingChannels } = useChannels();
   const { videos, isLoading: isLoadingVideos } = useVideosDB();
+  const { assignedChannelIds, isLoading: isLoadingUserAccess } = useCurrentUserAccess();
   const { isSubscribed, toggleSubscription, isLoading: isLoadingSubscription } = useChannelSubscription(channelId || "", user?.id);
 
-  const channel = channels.find(c => c.id === channelId);
+  const rawChannel = channels.find(c => c.id === channelId);
+  const canAccessChannel = rawChannel
+    ? isAdmin || rawChannel.visibility !== 'user_specific' || assignedChannelIds.includes(rawChannel.id)
+    : false;
+  const channel = canAccessChannel ? rawChannel : undefined;
   
   // Filter videos that belong to this channel and sort ascending
   // (Aula 001, 002, 003, 004... da esquerda para a direita)
@@ -94,7 +100,7 @@ const ChannelPage = () => {
     );
   }
 
-  const isLoading = isLoadingAuth || isLoadingChannels || isLoadingVideos;
+  const isLoading = isLoadingAuth || isLoadingChannels || isLoadingVideos || isLoadingUserAccess;
 
   if (isLoading) {
     return (
@@ -128,7 +134,7 @@ const ChannelPage = () => {
             Canal não encontrado
           </p>
           <p className="text-sm text-muted-foreground mb-4">
-            O canal que você está procurando não existe ou foi removido.
+            O canal que você está procurando não existe, foi removido ou não está disponível para este usuário.
           </p>
           <Button onClick={() => navigate("/subscriptions")}>
             Voltar para Inscrições
