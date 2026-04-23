@@ -427,22 +427,24 @@ const AllUsersAdmin = () => {
                 <Settings className="w-4 h-4" />
               </Button>
             )}
-            <Button
-              size="sm"
-              variant="ghost"
-              className="text-destructive hover:bg-destructive/10"
-              onClick={(e) => {
-                e.stopPropagation();
-                setUserToDelete(userItem);
-              }}
-              disabled={deletingId === userItem.id}
-            >
-              {deletingId === userItem.id ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <Trash2 className="w-4 h-4" />
-              )}
-            </Button>
+            {userItem.email !== 'ospreparadores@gmail.com' && (
+              <Button
+                size="sm"
+                variant="ghost"
+                className="text-destructive hover:bg-destructive/10"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setUserToDelete(userItem);
+                }}
+                disabled={deletingId === userItem.id}
+              >
+                {deletingId === userItem.id ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <Trash2 className="w-4 h-4" />
+                )}
+              </Button>
+            )}
           </div>
         </div>
 
