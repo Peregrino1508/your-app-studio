@@ -612,7 +612,7 @@ const Index = () => {
                   }`}
                 >
                   <Lock className="w-4 h-4" />
-                  Minha Área
+                  Área Privada
                 </button>
                 <button
                   onClick={() => setClientViewMode('public')}
