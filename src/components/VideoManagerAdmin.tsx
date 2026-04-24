@@ -953,32 +953,6 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
                   </div>
                 </div>
 
-                {/* Visibility Options */}
-                <div className="space-y-3">
-                  <Label>Visibilidade do Canal</Label>
-                  <RadioGroup 
-                    value={newChannelVisibility} 
-                    onValueChange={(v) => setNewChannelVisibility(v as "public" | "private" | "both")}
-                    className="space-y-2"
-                  >
-                    <div className="flex items-start gap-3 p-3 rounded-lg border border-border hover:bg-accent/50 transition-colors">
-                      <RadioGroupItem value="public" id="visibility-public" className="mt-0.5" />
-                      <Label htmlFor="visibility-public" className="flex-1 cursor-pointer">
-                        <span className="font-medium">Área Pública</span>
-                        <p className="text-xs text-muted-foreground">
-                          O canal aparece apenas na área pública para todos os usuários.
-                        </p>
-                      </Label>
-                    </div>
-                    <div className="flex items-start gap-3 p-3 rounded-lg border border-border hover:bg-accent/50 transition-colors">
-                      <RadioGroupItem value="private" id="visibility-private" className="mt-0.5" />
-                      <Label htmlFor="visibility-private" className="flex-1 cursor-pointer">
-                        <span className="font-medium">Área Privada</span>
-                        <p className="text-xs text-muted-foreground">
-                          O canal aparece apenas na área privada dos clientes.
-                        </p>
-                      </Label>
-                    </div>
                 <div className="space-y-3">
                   <Label>Visibilidade do Canal (Selecione até 2)</Label>
                   <ToggleGroup 
