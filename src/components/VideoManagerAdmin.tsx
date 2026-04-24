@@ -708,15 +708,16 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
     if (!editingChannel || !newChannelName.trim()) return;
 
     setIsSubmitting(true);
+    const finalVisibility = mapVisibilitiesToDbValue(selectedVisibilities);
     const result = await updateChannel(editingChannel.id, {
       name: newChannelName.trim(),
       avatar_url: newChannelAvatar.trim() || undefined,
-      visibility: newChannelVisibility,
-      client_id: newChannelVisibility === 'user_specific' ? null : (newChannelClientId || null),
+      visibility: finalVisibility as any,
+      client_id: finalVisibility.includes('user_specific') ? null : (newChannelClientId || null),
     });
 
-    // Sync user_channels assignments when visibility is user_specific
-    if (result.success && newChannelVisibility === 'user_specific') {
+    // Sync user_channels assignments when visibility is user-specific
+    if (result.success && finalVisibility.startsWith('user_specific')) {
       try {
         const { supabase } = await import("@/integrations/supabase/client");
         // Replace existing assignments
