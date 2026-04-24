@@ -98,7 +98,7 @@ const Search = () => {
       if (accessMode === 'private_only') {
         if (userSpecificForMe) return true;
         const visibility = getEffectiveVisibility(video);
-        return !isFromUserSpecificChannel(video) && (v.clientId === currentClient.id || visibility === 'private' || visibility === 'both');
+        return !isFromUserSpecificChannel(video) && (video.clientId === currentClient.id || visibility === 'private' || visibility === 'both');
       }
       
       if (accessMode === 'public_only') {
