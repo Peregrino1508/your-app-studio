@@ -526,7 +526,11 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
       setSelectedUserId("");
       setIsChannelOpen(false);
     } else {
-...
+      toast({
+        title: "Erro ao criar canal",
+        description: result.error,
+        variant: "destructive",
+      });
     }
     setIsSubmitting(false);
   };
