@@ -507,10 +507,12 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
       }
     }
 
+    const finalVisibility = mapVisibilitiesToDbValue(selectedVisibilities);
+    
     const result = await addChannel({
       name: newChannelName.trim(),
       avatar_url: newChannelAvatar.trim() || undefined,
-      visibility: newChannelVisibility,
+      visibility: finalVisibility as any,
       client_id: resolvedClientId,
     });
 
@@ -519,15 +521,12 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
       setNewChannelName("");
       setNewChannelAvatar("");
       setNewChannelVisibility("public");
+      setSelectedVisibilities(["public"]);
       setNewChannelClientId("");
       setSelectedUserId("");
       setIsChannelOpen(false);
     } else {
-      toast({
-        title: "Erro ao criar canal",
-        description: result.error,
-        variant: "destructive",
-      });
+...
     }
     setIsSubmitting(false);
   };
