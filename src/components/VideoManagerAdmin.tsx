@@ -682,7 +682,9 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
     setEditingChannel(channel);
     setNewChannelName(channel.name);
     setNewChannelAvatar(channel.avatar_url || "");
-    setNewChannelVisibility(channel.visibility as "public" | "private" | "both" | "user_specific");
+    const visibilities = mapDbValueToVisibilities(channel.visibility);
+    setNewChannelVisibility(channel.visibility);
+    setSelectedVisibilities(visibilities);
     setNewChannelClientId(channel.client_id || "");
 
     // Load users currently assigned to this channel
