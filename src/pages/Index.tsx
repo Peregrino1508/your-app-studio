@@ -195,7 +195,7 @@ const Index = () => {
       
       // If client can only see private area
       if (accessMode === 'private_only') {
-        const own = videos.filter(v => v.clientId === currentClient.id && !isFromUserSpecificChannel(v));
+        const own = videos.filter(v => (v.clientId === currentClient.id || getEffectiveVisibility(v) === 'private' || getEffectiveVisibility(v) === 'both') && !isFromUserSpecificChannel(v));
         return [...own, ...userSpecificForMe];
       }
       
@@ -211,7 +211,7 @@ const Index = () => {
       
       // If client can see both (access_mode === 'both')
       if (clientViewMode === 'private') {
-        const own = videos.filter(v => v.clientId === currentClient.id && !isFromUserSpecificChannel(v));
+        const own = videos.filter(v => (v.clientId === currentClient.id || getEffectiveVisibility(v) === 'private' || getEffectiveVisibility(v) === 'both') && !isFromUserSpecificChannel(v));
         return [...own, ...userSpecificForMe];
       } else {
         const pub = videos.filter(v => {
