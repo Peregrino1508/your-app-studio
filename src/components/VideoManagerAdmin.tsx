@@ -8,7 +8,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Plus, Trash2, Edit2, Loader2, Tv, Film, Layers, Upload, ImageIcon, Tag, Globe, Lock, ArrowRightLeft, Search, ChevronsUpDown, Check, HardDrive } from "lucide-react";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { Plus, Trash2, Edit2, Loader2, Tv, Film, Layers, Upload, ImageIcon, Tag, Globe, Lock, ArrowRightLeft, Search, ChevronsUpDown, Check, HardDrive, Users } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useChannels, Channel } from "@/hooks/useChannels";
 import { useSeries, useSeasons, useAllSeries, Series, Season } from "@/hooks/useSeries";
