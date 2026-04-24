@@ -118,8 +118,13 @@ const Index = () => {
   // Helper to get effective video visibility (considers video's own visibility and channel's)
   const getEffectiveVisibility = (video: Video) => {
     const videoChannel = channels.find(c => c.id === video.channelId);
-    const channelVisibility = videoChannel?.visibility || 'public';
+    let channelVisibility = videoChannel?.visibility || 'public';
     
+    // Map complex visibility to simple area visibility for the UI logic
+    if (channelVisibility === 'user_specific_public') channelVisibility = 'public';
+    else if (channelVisibility === 'user_specific_private' || channelVisibility === 'user_specific') channelVisibility = 'private';
+    else if (channelVisibility === 'user_specific_both') channelVisibility = 'both';
+
     // If video has its own visibility set, use it; otherwise inherit from channel
     if (video.visibility && video.visibility !== 'channel') {
       return video.visibility;
@@ -131,7 +136,7 @@ const Index = () => {
   const isFromUserSpecificChannel = (video: Video) => {
     if (!video.channelId) return false;
     const ch = channels.find(c => c.id === video.channelId);
-    return ch?.visibility === 'user_specific';
+    return ch?.visibility?.startsWith('user_specific');
   };
 
   // Helper: is the current user assigned to this user_specific video's channel?
