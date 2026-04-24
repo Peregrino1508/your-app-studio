@@ -44,7 +44,7 @@ export const useCurrentUserAccess = () => {
           .eq("user_id", user.id),
         supabase
           .from("clients")
-          .select("access_mode")
+          .select("id, access_mode")
           .eq("user_id", user.id)
           .maybeSingle(),
       ]);
@@ -53,8 +53,24 @@ export const useCurrentUserAccess = () => {
         accessRes.data?.access_mode || clientRes.data?.access_mode
       );
       
+      let allAssignedChannelIds = (channelsRes.data ?? []).map((c) => c.channel_id);
+
+      // If user is a client, also fetch channels from client_channels
+      if (clientRes.data?.id) {
+        const { data: clientChannelsData } = await supabase
+          .from("client_channels")
+          .select("channel_id")
+          .eq("client_id", clientRes.data.id);
+        
+        if (clientChannelsData) {
+          const clientChannelIds = clientChannelsData.map((c) => c.channel_id);
+          // Merge and remove duplicates
+          allAssignedChannelIds = Array.from(new Set([...allAssignedChannelIds, ...clientChannelIds]));
+        }
+      }
+      
       setAccessMode(effectiveAccessMode);
-      setAssignedChannelIds((channelsRes.data ?? []).map((c) => c.channel_id));
+      setAssignedChannelIds(allAssignedChannelIds);
     } catch (error) {
       console.error("Error fetching user access:", error);
       setAccessMode('public_only');

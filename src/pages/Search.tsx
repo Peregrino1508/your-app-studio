@@ -46,8 +46,14 @@ const Search = () => {
   // Helper to get effective video visibility (same logic as Index.tsx)
   const getEffectiveVisibility = (video: Video) => {
     const videoChannel = channels.find(c => c.id === video.channelId);
-    const channelVisibility = videoChannel?.visibility || 'public';
+    let channelVisibility = videoChannel?.visibility || 'public';
     
+    // Map complex visibility to simple area visibility for the UI logic
+    if (channelVisibility === 'user_specific_public') channelVisibility = 'public';
+    else if (channelVisibility === 'user_specific_private' || channelVisibility === 'user_specific') channelVisibility = 'private';
+    else if (channelVisibility === 'user_specific_both') channelVisibility = 'both';
+
+    // If video has its own visibility set, use it; otherwise inherit from channel
     if (video.visibility && video.visibility !== 'channel') {
       return video.visibility;
     }
@@ -57,7 +63,7 @@ const Search = () => {
   const isFromUserSpecificChannel = (video: Video) => {
     if (!video.channelId) return false;
     const channel = channels.find(c => c.id === video.channelId);
-    return channel?.visibility === 'user_specific';
+    return channel?.visibility?.startsWith('user_specific');
   };
 
   const isAssignedToVideoChannel = (video: Video) => {
@@ -82,13 +88,17 @@ const Search = () => {
       }
     }
     
+    // Client or user specific assignments
+    const userSpecificForMe = isFromUserSpecificChannel(video) && isAssignedToVideoChannel(video);
+    
     // Client viewing
     if (currentClient) {
       const accessMode = currentClient.access_mode;
-      const userSpecificForMe = isFromUserSpecificChannel(video) && isAssignedToVideoChannel(video);
       
       if (accessMode === 'private_only') {
-        return video.clientId === currentClient.id || userSpecificForMe;
+        if (userSpecificForMe) return true;
+        const visibility = getEffectiveVisibility(video);
+        return !isFromUserSpecificChannel(video) && (video.clientId === currentClient.id || visibility === 'private' || visibility === 'both');
       }
       
       if (accessMode === 'public_only') {
@@ -98,7 +108,9 @@ const Search = () => {
       }
       
       if (clientViewMode === 'private') {
-        return video.clientId === currentClient.id || userSpecificForMe;
+        if (userSpecificForMe) return true;
+        const visibility = getEffectiveVisibility(video);
+        return !isFromUserSpecificChannel(video) && (video.clientId === currentClient.id || visibility === 'private' || visibility === 'both');
       } else {
         if (userSpecificForMe) return true;
         const visibility = getEffectiveVisibility(video);
@@ -106,12 +118,11 @@ const Search = () => {
       }
     }
     
-    if (isFromUserSpecificChannel(video)) {
-      return isAssignedToVideoChannel(video);
-    }
-
+    // Regular user
+    if (userSpecificForMe) return true;
+    
     const visibility = getEffectiveVisibility(video);
-    return visibility === 'public' || visibility === 'both';
+    return !isFromUserSpecificChannel(video) && (visibility === 'public' || visibility === 'both');
   });
 
   const filteredVideos = searchQuery.trim()
