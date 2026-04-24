@@ -160,9 +160,6 @@ const Index = () => {
     return visibility === 'both';
   });
   
-  const adminFilteredVideos = adminVideoViewMode === 'public' 
-    ? [...adminPublicVideos, ...adminBothVideos]
-    : adminPrivateVideos;
 
   // Filter videos for user view based on client access_mode, regular user access, or admin status
   const userFilteredVideos = (() => {
