@@ -979,16 +979,34 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
                         </p>
                       </Label>
                     </div>
-                    <div className="flex items-start gap-3 p-3 rounded-lg border border-border hover:bg-accent/50 transition-colors">
-                      <RadioGroupItem value="both" id="visibility-both" className="mt-0.5" />
-                      <Label htmlFor="visibility-both" className="flex-1 cursor-pointer">
-                        <span className="font-medium">Ambas as Áreas</span>
-                        <p className="text-xs text-muted-foreground">
-                          O canal aparece tanto na área pública quanto na privada.
-                        </p>
-                      </Label>
-                    </div>
-                  </RadioGroup>
+                <div className="space-y-3">
+                  <Label>Visibilidade do Canal (Selecione até 2)</Label>
+                  <ToggleGroup 
+                    type="multiple" 
+                    value={selectedVisibilities} 
+                    onValueChange={(vals) => {
+                      if (vals.length <= 2) {
+                        setSelectedVisibilities(vals);
+                        setNewChannelVisibility(mapVisibilitiesToDbValue(vals));
+                      }
+                    }}
+                    className="flex flex-wrap gap-2 justify-start"
+                  >
+                    <ToggleGroupItem value="public" aria-label="Área Pública" className="flex items-center gap-2 border border-border data-[state=on]:bg-primary data-[state=on]:text-primary-foreground">
+                      <Globe className="w-4 h-4" /> Pública
+                    </ToggleGroupItem>
+                    <ToggleGroupItem value="private" aria-label="Área Privada" className="flex items-center gap-2 border border-border data-[state=on]:bg-primary data-[state=on]:text-primary-foreground">
+                      <Lock className="w-4 h-4" /> Privada
+                    </ToggleGroupItem>
+                    <ToggleGroupItem value="user_specific" aria-label="Usuário Específico" className="flex items-center gap-2 border border-border data-[state=on]:bg-primary data-[state=on]:text-primary-foreground">
+                      <Users className="w-4 h-4" /> Específico
+                    </ToggleGroupItem>
+                  </ToggleGroup>
+                  <p className="text-[10px] text-muted-foreground italic">
+                    {selectedVisibilities.includes('user_specific') 
+                      ? "Restrito aos usuários selecionados." 
+                      : "Disponível para todos os usuários nas áreas selecionadas."}
+                  </p>
                 </div>
 
                 {/* Client/User Assignment (optional) */}
