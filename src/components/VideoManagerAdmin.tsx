@@ -1108,14 +1108,14 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
                               </div>
                             )}
                             <span>{channel.name}</span>
-                            {channel.visibility === 'private' && <Lock className="w-3 h-3 text-orange-500" />}
-                            {channel.visibility === 'public' && <Globe className="w-3 h-3 text-blue-500" />}
-                            {channel.visibility === 'both' && (
-                              <>
-                                <Globe className="w-3 h-3 text-blue-500" />
-                                <Lock className="w-3 h-3 text-orange-500 -ml-1" />
-                              </>
-                            )}
+                            {(() => {
+                              const vis = channel.visibility;
+                              if (vis === 'public') return <Globe className="w-3 h-3 text-blue-500" />;
+                              if (vis === 'private') return <Lock className="w-3 h-3 text-orange-500" />;
+                              if (vis === 'both') return <><Globe className="w-3 h-3 text-blue-500" /><Lock className="w-3 h-3 text-orange-500" /></>;
+                              if (vis?.startsWith('user_specific')) return <Users className="w-3 h-3 text-purple-500" />;
+                              return null;
+                            })()}
                           </div>
                           <Check
                             className={cn(
