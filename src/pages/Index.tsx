@@ -166,6 +166,10 @@ const Index = () => {
 
   // Filter videos for user view based on client access_mode, regular user access, or admin status
   const userFilteredVideos = (() => {
+    // Shared user specific videos helper
+    const userSpecificForMe = videos.filter(v =>
+      isFromUserSpecificChannel(v) && isAssignedToVideosChannel(v)
+    );
     
     // If user is admin (not viewing manager panel), allow toggle between public/private/both
     if (isAdmin && !showManager) {
@@ -180,7 +184,7 @@ const Index = () => {
           return visibility === 'private' || visibility === 'both';
         });
       } else {
-        // Show all public videos (user_specific channels never appear in public area)
+        // Show all public videos (user_specific channels never appear in public area unless assigned)
         return videos.filter(v => {
           if (isFromUserSpecificChannel(v)) return false;
           const visibility = getEffectiveVisibility(v);
@@ -192,11 +196,6 @@ const Index = () => {
     // If user is a special client (from clients table)
     if (currentClient) {
       const accessMode = currentClient.access_mode;
-      
-      // Helper: extra videos from user_specific channels assigned to this client's user
-      const userSpecificForMe = videos.filter(v =>
-        isFromUserSpecificChannel(v) && isAssignedToVideosChannel(v)
-      );
       
       // If client can only see private area
       if (accessMode === 'private_only') {
@@ -230,18 +229,10 @@ const Index = () => {
     
     // Regular user with access settings
     if (user && !currentClient && userAccessMode) {
-      // Videos from user_specific channels the user is assigned to (always visible)
-      const userSpecificForMe = videos.filter(v =>
-        isFromUserSpecificChannel(v) && isAssignedToVideosChannel(v)
-      );
-      
-      // If user can only see private area (videos from assigned channels or private visibility)
+      // If user can only see private area
       if (userAccessMode === 'private_only') {
-        return videos.filter(v => {
-          if (!v.channelId) return false;
-          const visibility = getEffectiveVisibility(v);
-          return userAssignedChannelIds.includes(v.channelId) || visibility === 'private' || visibility === 'both';
-        });
+        const own = videos.filter(v => (getEffectiveVisibility(v) === 'private' || getEffectiveVisibility(v) === 'both') && !isFromUserSpecificChannel(v));
+        return [...own, ...userSpecificForMe];
       }
       
       // If user can only see public area
@@ -257,11 +248,8 @@ const Index = () => {
       // If user can see both (access_mode === 'both')
       if (userAccessMode === 'both') {
         if (clientViewMode === 'private') {
-          return videos.filter(v => {
-            if (!v.channelId) return false;
-            const visibility = getEffectiveVisibility(v);
-            return userAssignedChannelIds.includes(v.channelId) || visibility === 'private' || visibility === 'both';
-          });
+          const own = videos.filter(v => (getEffectiveVisibility(v) === 'private' || getEffectiveVisibility(v) === 'both') && !isFromUserSpecificChannel(v));
+          return [...own, ...userSpecificForMe];
         } else {
           const pub = videos.filter(v => {
             if (isFromUserSpecificChannel(v)) return false;
@@ -273,12 +261,13 @@ const Index = () => {
       }
     }
     
-    // Default: Regular user - show only public videos (no user_specific)
-    return videos.filter(v => {
+    // Default: Regular user - show only public videos
+    const pub = videos.filter(v => {
       if (isFromUserSpecificChannel(v)) return false;
       const visibility = getEffectiveVisibility(v);
       return visibility === 'public' || visibility === 'both';
     });
+    return [...pub, ...userSpecificForMe];
   })();
 
   // Determine if user can toggle between views (clients with 'both', regular users with 'both', OR admins)
