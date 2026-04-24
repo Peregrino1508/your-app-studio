@@ -17,7 +17,7 @@ const Subscriptions = () => {
   const subscribedChannels = channels.filter((channel) => {
     if (!subscribedChannelIds.includes(channel.id)) return false;
     if (isAdmin) return true;
-    if (channel.visibility !== 'user_specific') return true;
+    if (!channel.visibility?.startsWith('user_specific')) return true;
     return assignedChannelIds.includes(channel.id);
   });
 

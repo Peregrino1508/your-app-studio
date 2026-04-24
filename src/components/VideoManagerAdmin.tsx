@@ -8,7 +8,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Plus, Trash2, Edit2, Loader2, Tv, Film, Layers, Upload, ImageIcon, Tag, Globe, Lock, ArrowRightLeft, Search, ChevronsUpDown, Check, HardDrive } from "lucide-react";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { Plus, Trash2, Edit2, Loader2, Tv, Film, Layers, Upload, ImageIcon, Tag, Globe, Lock, ArrowRightLeft, Search, ChevronsUpDown, Check, HardDrive, Users } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useChannels, Channel } from "@/hooks/useChannels";
 import { useSeries, useSeasons, useAllSeries, Series, Season } from "@/hooks/useSeries";
@@ -169,7 +170,8 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
 
   const [newChannelName, setNewChannelName] = useState("");
   const [newChannelAvatar, setNewChannelAvatar] = useState("");
-  const [newChannelVisibility, setNewChannelVisibility] = useState<"public" | "private" | "both" | "user_specific">("public");
+  const [newChannelVisibility, setNewChannelVisibility] = useState<string>("public");
+  const [selectedVisibilities, setSelectedVisibilities] = useState<string[]>(["public"]);
   const [newChannelClientId, setNewChannelClientId] = useState<string>("");
   const [selectedUserId, setSelectedUserId] = useState<string>("");
   const [selectedAssignedUserIds, setSelectedAssignedUserIds] = useState<string[]>([]);
@@ -191,6 +193,36 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
   const [selectedSeasonId, setSelectedSeasonId] = useState<string>("");
   const [recentSeasonIds, setRecentSeasonIds] = useState<string[]>([]);
   const [recentVideoIds, setRecentVideoIds] = useState<string[]>([]);
+
+  // Mapping functions for multi-select visibility
+  const mapVisibilitiesToDbValue = (visibilities: string[]) => {
+    const hasUser = visibilities.includes("user_specific");
+    const hasPublic = visibilities.includes("public");
+    const hasPrivate = visibilities.includes("private");
+
+    if (hasUser) {
+      if (hasPublic && hasPrivate) return "user_specific_both";
+      if (hasPublic) return "user_specific_public";
+      if (hasPrivate) return "user_specific_private";
+      return "user_specific";
+    }
+    
+    if (hasPublic && hasPrivate) return "both";
+    if (hasPublic) return "public";
+    if (hasPrivate) return "private";
+    return "public";
+  };
+
+  const mapDbValueToVisibilities = (value: string): string[] => {
+    switch (value) {
+      case 'both': return ['public', 'private'];
+      case 'user_specific_both': return ['user_specific', 'public', 'private'];
+      case 'user_specific_public': return ['user_specific', 'public'];
+      case 'user_specific_private': return ['user_specific', 'private'];
+      case 'user_specific': return ['user_specific', 'private'];
+      default: return [value];
+    }
+  };
 
   // Helper function to add item to recent list (max 3, most recent first)
   const addToRecent = (id: string, recentList: string[], setRecent: React.Dispatch<React.SetStateAction<string[]>>) => {
@@ -476,10 +508,12 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
       }
     }
 
+    const finalVisibility = mapVisibilitiesToDbValue(selectedVisibilities);
+    
     const result = await addChannel({
       name: newChannelName.trim(),
       avatar_url: newChannelAvatar.trim() || undefined,
-      visibility: newChannelVisibility,
+      visibility: finalVisibility as any,
       client_id: resolvedClientId,
     });
 
@@ -488,6 +522,7 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
       setNewChannelName("");
       setNewChannelAvatar("");
       setNewChannelVisibility("public");
+      setSelectedVisibilities(["public"]);
       setNewChannelClientId("");
       setSelectedUserId("");
       setIsChannelOpen(false);
@@ -569,24 +604,6 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
     setIsSubmitting(false);
   };
 
-  const handleToggleChannelVisibility = async (channel: Channel) => {
-    const nextVisibility = channel.visibility === 'public' ? 'private' : 
-                           channel.visibility === 'private' ? 'both' : 'public';
-    
-    const result = await updateChannel(channel.id, { visibility: nextVisibility });
-    if (result.success) {
-      toast({ 
-        title: "Visibilidade atualizada!", 
-        description: `Canal agora está na área ${nextVisibility === 'public' ? 'pública' : nextVisibility === 'private' ? 'privada' : 'pública e privada'}.` 
-      });
-    } else {
-      toast({
-        title: "Erro ao atualizar canal",
-        description: result.error,
-        variant: "destructive",
-      });
-    }
-  };
 
   const handleSetVideoVisibility = async (video: Video, newVisibility: 'public' | 'private' | 'both') => {
     const descriptions = {
@@ -648,7 +665,9 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
     setEditingChannel(channel);
     setNewChannelName(channel.name);
     setNewChannelAvatar(channel.avatar_url || "");
-    setNewChannelVisibility(channel.visibility as "public" | "private" | "both" | "user_specific");
+    const visibilities = mapDbValueToVisibilities(channel.visibility);
+    setNewChannelVisibility(channel.visibility);
+    setSelectedVisibilities(visibilities);
     setNewChannelClientId(channel.client_id || "");
 
     // Load users currently assigned to this channel
@@ -672,15 +691,16 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
     if (!editingChannel || !newChannelName.trim()) return;
 
     setIsSubmitting(true);
+    const finalVisibility = mapVisibilitiesToDbValue(selectedVisibilities);
     const result = await updateChannel(editingChannel.id, {
       name: newChannelName.trim(),
       avatar_url: newChannelAvatar.trim() || undefined,
-      visibility: newChannelVisibility,
-      client_id: newChannelVisibility === 'user_specific' ? null : (newChannelClientId || null),
+      visibility: finalVisibility as any,
+      client_id: finalVisibility.includes('user_specific') ? null : (newChannelClientId || null),
     });
 
-    // Sync user_channels assignments when visibility is user_specific
-    if (result.success && newChannelVisibility === 'user_specific') {
+    // Sync user_channels assignments when visibility is user-specific
+    if (result.success && finalVisibility.startsWith('user_specific')) {
       try {
         const { supabase } = await import("@/integrations/supabase/client");
         // Replace existing assignments
@@ -915,42 +935,34 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
                   </div>
                 </div>
 
-                {/* Visibility Options */}
                 <div className="space-y-3">
-                  <Label>Visibilidade do Canal</Label>
-                  <RadioGroup 
-                    value={newChannelVisibility} 
-                    onValueChange={(v) => setNewChannelVisibility(v as "public" | "private" | "both")}
-                    className="space-y-2"
+                  <Label>Visibilidade do Canal (Selecione até 2)</Label>
+                  <ToggleGroup 
+                    type="multiple" 
+                    value={selectedVisibilities} 
+                    onValueChange={(vals) => {
+                      if (vals.length <= 2) {
+                        setSelectedVisibilities(vals);
+                        setNewChannelVisibility(mapVisibilitiesToDbValue(vals));
+                      }
+                    }}
+                    className="flex flex-wrap gap-2 justify-start"
                   >
-                    <div className="flex items-start gap-3 p-3 rounded-lg border border-border hover:bg-accent/50 transition-colors">
-                      <RadioGroupItem value="public" id="visibility-public" className="mt-0.5" />
-                      <Label htmlFor="visibility-public" className="flex-1 cursor-pointer">
-                        <span className="font-medium">Área Pública</span>
-                        <p className="text-xs text-muted-foreground">
-                          O canal aparece apenas na área pública para todos os usuários.
-                        </p>
-                      </Label>
-                    </div>
-                    <div className="flex items-start gap-3 p-3 rounded-lg border border-border hover:bg-accent/50 transition-colors">
-                      <RadioGroupItem value="private" id="visibility-private" className="mt-0.5" />
-                      <Label htmlFor="visibility-private" className="flex-1 cursor-pointer">
-                        <span className="font-medium">Área Privada</span>
-                        <p className="text-xs text-muted-foreground">
-                          O canal aparece apenas na área privada dos clientes.
-                        </p>
-                      </Label>
-                    </div>
-                    <div className="flex items-start gap-3 p-3 rounded-lg border border-border hover:bg-accent/50 transition-colors">
-                      <RadioGroupItem value="both" id="visibility-both" className="mt-0.5" />
-                      <Label htmlFor="visibility-both" className="flex-1 cursor-pointer">
-                        <span className="font-medium">Ambas as Áreas</span>
-                        <p className="text-xs text-muted-foreground">
-                          O canal aparece tanto na área pública quanto na privada.
-                        </p>
-                      </Label>
-                    </div>
-                  </RadioGroup>
+                    <ToggleGroupItem value="public" aria-label="Área Pública" className="flex items-center gap-2 border border-border data-[state=on]:bg-primary data-[state=on]:text-primary-foreground">
+                      <Globe className="w-4 h-4" /> Pública
+                    </ToggleGroupItem>
+                    <ToggleGroupItem value="private" aria-label="Área Privada" className="flex items-center gap-2 border border-border data-[state=on]:bg-primary data-[state=on]:text-primary-foreground">
+                      <Lock className="w-4 h-4" /> Privada
+                    </ToggleGroupItem>
+                    <ToggleGroupItem value="user_specific" aria-label="Usuário Específico" className="flex items-center gap-2 border border-border data-[state=on]:bg-primary data-[state=on]:text-primary-foreground">
+                      <Users className="w-4 h-4" /> Específico
+                    </ToggleGroupItem>
+                  </ToggleGroup>
+                  <p className="text-[10px] text-muted-foreground italic">
+                    {selectedVisibilities.includes('user_specific') 
+                      ? "Restrito aos usuários selecionados." 
+                      : "Disponível para todos os usuários nas áreas selecionadas."}
+                  </p>
                 </div>
 
                 {/* Client/User Assignment (optional) */}
@@ -1078,14 +1090,14 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
                               </div>
                             )}
                             <span>{channel.name}</span>
-                            {channel.visibility === 'private' && <Lock className="w-3 h-3 text-orange-500" />}
-                            {channel.visibility === 'public' && <Globe className="w-3 h-3 text-blue-500" />}
-                            {channel.visibility === 'both' && (
-                              <>
-                                <Globe className="w-3 h-3 text-blue-500" />
-                                <Lock className="w-3 h-3 text-orange-500 -ml-1" />
-                              </>
-                            )}
+                            {(() => {
+                              const vis = channel.visibility;
+                              if (vis === 'public') return <Globe className="w-3 h-3 text-blue-500" />;
+                              if (vis === 'private') return <Lock className="w-3 h-3 text-orange-500" />;
+                              if (vis === 'both') return <><Globe className="w-3 h-3 text-blue-500" /><Lock className="w-3 h-3 text-orange-500" /></>;
+                              if (vis?.startsWith('user_specific')) return <Users className="w-3 h-3 text-purple-500" />;
+                              return null;
+                            })()}
                           </div>
                           <Check
                             className={cn(
@@ -1121,22 +1133,17 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
                         <img src={channel!.avatar_url} alt={channel!.name} className="w-5 h-5 rounded-full object-cover" />
                       )}
                       <span className="text-sm text-foreground">{channel!.name}</span>
-                      {channel!.visibility === 'private' && (
-                        <span title="Área Privada">
-                          <Lock className="w-3 h-3 text-orange-500" />
-                        </span>
-                      )}
-                      {channel!.visibility === 'public' && (
-                        <span title="Área Pública">
-                          <Globe className="w-3 h-3 text-blue-500" />
-                        </span>
-                      )}
-                      {channel!.visibility === 'both' && (
-                        <span className="flex items-center" title="Ambas as Áreas">
-                          <Globe className="w-3 h-3 text-blue-500" />
-                          <Lock className="w-3 h-3 text-orange-500 -ml-1" />
-                        </span>
-                      )}
+                      {(() => {
+                        const vis = channel!.visibility;
+                        if (vis === 'public') return <span title="Área Pública"><Globe className="w-3 h-3 text-blue-500" /></span>;
+                        if (vis === 'private') return <span title="Área Privada"><Lock className="w-3 h-3 text-orange-500" /></span>;
+                        if (vis === 'both') return <span className="flex items-center" title="Ambas as Áreas"><Globe className="w-3 h-3 text-blue-500" /><Lock className="w-3 h-3 text-orange-500 -ml-1" /></span>;
+                        if (vis === 'user_specific') return <span title="Usuário Específico (Privada)"><Users className="w-3 h-3 text-purple-500" /><Lock className="w-3 h-3 text-orange-500 -ml-1" /></span>;
+                        if (vis === 'user_specific_public') return <span title="Usuário Específico (Pública)"><Users className="w-3 h-3 text-purple-500" /><Globe className="w-3 h-3 text-blue-500 -ml-1" /></span>;
+                        if (vis === 'user_specific_private') return <span title="Usuário Específico (Privada)"><Users className="w-3 h-3 text-purple-500" /><Lock className="w-3 h-3 text-orange-500 -ml-1" /></span>;
+                        if (vis === 'user_specific_both') return <span title="Usuário Específico (Ambas)"><Users className="w-3 h-3 text-purple-500" /><Globe className="w-3 h-3 text-blue-500 -ml-1" /><Lock className="w-3 h-3 text-orange-500 -ml-1" /></span>;
+                        return null;
+                      })()}
                       <Button 
                         variant="ghost" 
                         size="icon" 
@@ -1146,15 +1153,73 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
                       >
                         <Edit2 className="w-3 h-3 text-muted-foreground" />
                       </Button>
-                      <Button 
-                        variant="ghost" 
-                        size="icon" 
-                        className="h-5 w-5" 
-                        onClick={(e) => { e.stopPropagation(); handleToggleChannelVisibility(channel!); }}
-                        title="Alternar visibilidade (Pública → Privada → Ambas)"
-                      >
-                        <ArrowRightLeft className="w-3 h-3 text-primary" />
-                      </Button>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="h-5 w-5" 
+                            onClick={(e) => e.stopPropagation()}
+                            title="Alterar visibilidade"
+                          >
+                            <ArrowRightLeft className="w-3 h-3 text-primary" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="bg-background border border-border z-50">
+                          {(() => {
+                            const currentVisibilities = mapDbValueToVisibilities(channel!.visibility);
+                            const toggleOption = async (option: string) => {
+                              let next;
+                              if (currentVisibilities.includes(option)) {
+                                next = currentVisibilities.filter(v => v !== option);
+                              } else {
+                                if (currentVisibilities.length >= 2) {
+                                  toast({ title: "Limite de 2 opções atingido", description: "Selecione no máximo 2 opções.", variant: "destructive" });
+                                  return;
+                                }
+                                next = [...currentVisibilities, option];
+                              }
+                              const finalValue = mapVisibilitiesToDbValue(next);
+                              await updateChannel(channel!.id, { visibility: finalValue });
+                            };
+
+                            return (
+                              <>
+                                <div 
+                                  className="flex items-center gap-2 p-2 cursor-pointer hover:bg-accent rounded-sm"
+                                  onClick={(e) => { e.stopPropagation(); toggleOption('public'); }}
+                                >
+                                  <div className={cn("w-4 h-4 border rounded flex items-center justify-center", currentVisibilities.includes('public') ? "bg-primary border-primary" : "border-muted-foreground")}>
+                                    {currentVisibilities.includes('public') && <Check className="w-3 h-3 text-primary-foreground" />}
+                                  </div>
+                                  <Globe className="w-4 h-4 text-blue-500" />
+                                  <span>Pública</span>
+                                </div>
+                                <div 
+                                  className="flex items-center gap-2 p-2 cursor-pointer hover:bg-accent rounded-sm"
+                                  onClick={(e) => { e.stopPropagation(); toggleOption('private'); }}
+                                >
+                                  <div className={cn("w-4 h-4 border rounded flex items-center justify-center", currentVisibilities.includes('private') ? "bg-primary border-primary" : "border-muted-foreground")}>
+                                    {currentVisibilities.includes('private') && <Check className="w-3 h-3 text-primary-foreground" />}
+                                  </div>
+                                  <Lock className="w-4 h-4 text-orange-500" />
+                                  <span>Privada</span>
+                                </div>
+                                <div 
+                                  className="flex items-center gap-2 p-2 cursor-pointer hover:bg-accent rounded-sm"
+                                  onClick={(e) => { e.stopPropagation(); toggleOption('user_specific'); }}
+                                >
+                                  <div className={cn("w-4 h-4 border rounded flex items-center justify-center", currentVisibilities.includes('user_specific') ? "bg-primary border-primary" : "border-muted-foreground")}>
+                                    {currentVisibilities.includes('user_specific') && <Check className="w-3 h-3 text-primary-foreground" />}
+                                  </div>
+                                  <Users className="w-4 h-4 text-purple-500" />
+                                  <span>Específico</span>
+                                </div>
+                              </>
+                            );
+                          })()}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                       <Button variant="ghost" size="icon" className="h-5 w-5" onClick={(e) => { e.stopPropagation(); handleDeleteChannel(channel!.id); }}>
                         <Trash2 className="w-3 h-3 text-destructive" />
                       </Button>
@@ -1906,37 +1971,30 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
               />
             </div>
             <div>
-              <Label>Visibilidade</Label>
-              <RadioGroup
-                value={newChannelVisibility}
-                onValueChange={(v) => setNewChannelVisibility(v as "public" | "private" | "both" | "user_specific")}
-                className="flex flex-wrap gap-4 mt-2"
+              <Label>Visibilidade (Selecione até 2)</Label>
+              <ToggleGroup 
+                type="multiple" 
+                value={selectedVisibilities} 
+                onValueChange={(vals) => {
+                  if (vals.length <= 2) {
+                    setSelectedVisibilities(vals);
+                    setNewChannelVisibility(mapVisibilitiesToDbValue(vals));
+                  }
+                }}
+                className="flex flex-wrap gap-2 justify-start mt-2"
               >
-                <div className="flex items-center gap-2">
-                  <RadioGroupItem value="public" id="edit-public" />
-                  <Label htmlFor="edit-public" className="flex items-center gap-1">
-                    <Globe className="w-3 h-3" /> Pública
-                  </Label>
-                </div>
-                <div className="flex items-center gap-2">
-                  <RadioGroupItem value="private" id="edit-private" />
-                  <Label htmlFor="edit-private" className="flex items-center gap-1">
-                    <Lock className="w-3 h-3" /> Privada
-                  </Label>
-                </div>
-                <div className="flex items-center gap-2">
-                  <RadioGroupItem value="both" id="edit-both" />
-                  <Label htmlFor="edit-both">Ambas</Label>
-                </div>
-                <div className="flex items-center gap-2">
-                  <RadioGroupItem value="user_specific" id="edit-user-specific" />
-                  <Label htmlFor="edit-user-specific" className="flex items-center gap-1">
-                    <Search className="w-3 h-3" /> Usuário específico
-                  </Label>
-                </div>
-              </RadioGroup>
+                <ToggleGroupItem value="public" aria-label="Área Pública" className="flex items-center gap-2 border border-border data-[state=on]:bg-primary data-[state=on]:text-primary-foreground">
+                  <Globe className="w-3 h-3" /> Pública
+                </ToggleGroupItem>
+                <ToggleGroupItem value="private" aria-label="Área Privada" className="flex items-center gap-2 border border-border data-[state=on]:bg-primary data-[state=on]:text-primary-foreground">
+                  <Lock className="w-3 h-3" /> Privada
+                </ToggleGroupItem>
+                <ToggleGroupItem value="user_specific" aria-label="Usuário Específico" className="flex items-center gap-2 border border-border data-[state=on]:bg-primary data-[state=on]:text-primary-foreground">
+                  <Users className="w-3 h-3" /> Específico
+                </ToggleGroupItem>
+              </ToggleGroup>
             </div>
-            {newChannelVisibility === 'user_specific' ? (
+            {selectedVisibilities.includes('user_specific') ? (
               <div>
                 <Label>Adicionar a usuários específicos</Label>
                 <p className="text-xs text-muted-foreground mb-2">

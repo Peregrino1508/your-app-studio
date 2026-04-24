@@ -29,7 +29,7 @@ const ChannelPage = () => {
 
   const rawChannel = channels.find(c => c.id === channelId);
   const canAccessChannel = rawChannel
-    ? isAdmin || rawChannel.visibility !== 'user_specific' || assignedChannelIds.includes(rawChannel.id)
+    ? isAdmin || !rawChannel.visibility?.startsWith('user_specific') || assignedChannelIds.includes(rawChannel.id)
     : false;
   const channel = canAccessChannel ? rawChannel : undefined;
   
