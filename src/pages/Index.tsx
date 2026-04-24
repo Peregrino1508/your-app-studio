@@ -93,7 +93,7 @@ const Index = () => {
     const channel = channels.find((c) => c.id === channelId);
     if (!channel) return false;
     if (isAdmin && !showManager) return true;
-    if (channel.visibility !== 'user_specific') return true;
+    if (!channel.visibility?.startsWith('user_specific')) return true;
     return userAssignedChannelIds.includes(channelId);
   };
 
