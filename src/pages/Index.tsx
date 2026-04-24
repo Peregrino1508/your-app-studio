@@ -230,12 +230,12 @@ const Index = () => {
         isFromUserSpecificChannel(v) && isAssignedToVideosChannel(v)
       );
       
-      // If user can only see private area (videos from assigned channels)
+      // If user can only see private area (videos from assigned channels or private visibility)
       if (userAccessMode === 'private_only') {
-        // Show videos from channels assigned to this user (includes user_specific)
         return videos.filter(v => {
           if (!v.channelId) return false;
-          return userAssignedChannelIds.includes(v.channelId);
+          const visibility = getEffectiveVisibility(v);
+          return userAssignedChannelIds.includes(v.channelId) || visibility === 'private' || visibility === 'both';
         });
       }
       
@@ -252,10 +252,10 @@ const Index = () => {
       // If user can see both (access_mode === 'both')
       if (userAccessMode === 'both') {
         if (clientViewMode === 'private') {
-          // Show videos from assigned channels (includes user_specific)
           return videos.filter(v => {
             if (!v.channelId) return false;
-            return userAssignedChannelIds.includes(v.channelId);
+            const visibility = getEffectiveVisibility(v);
+            return userAssignedChannelIds.includes(v.channelId) || visibility === 'private' || visibility === 'both';
           });
         } else {
           const pub = videos.filter(v => {
