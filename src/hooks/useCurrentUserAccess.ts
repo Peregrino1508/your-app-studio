@@ -32,7 +32,7 @@ export const useCurrentUserAccess = () => {
     setIsLoading(true);
 
     try {
-      const [accessRes, channelsRes] = await Promise.all([
+      const [accessRes, channelsRes, clientRes] = await Promise.all([
         supabase
           .from("user_access_settings")
           .select("access_mode")
@@ -42,9 +42,18 @@ export const useCurrentUserAccess = () => {
           .from("user_channels")
           .select("channel_id")
           .eq("user_id", user.id),
+        supabase
+          .from("clients")
+          .select("access_mode")
+          .eq("user_id", user.id)
+          .maybeSingle(),
       ]);
 
-      setAccessMode(normalizeAccessMode(accessRes.data?.access_mode));
+      const effectiveAccessMode = normalizeAccessMode(
+        accessRes.data?.access_mode || clientRes.data?.access_mode
+      );
+      
+      setAccessMode(effectiveAccessMode);
       setAssignedChannelIds((channelsRes.data ?? []).map((c) => c.channel_id));
     } catch (error) {
       console.error("Error fetching user access:", error);
