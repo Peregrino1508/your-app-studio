@@ -1936,37 +1936,30 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
               />
             </div>
             <div>
-              <Label>Visibilidade</Label>
-              <RadioGroup
-                value={newChannelVisibility}
-                onValueChange={(v) => setNewChannelVisibility(v as "public" | "private" | "both" | "user_specific")}
-                className="flex flex-wrap gap-4 mt-2"
+              <Label>Visibilidade (Selecione até 2)</Label>
+              <ToggleGroup 
+                type="multiple" 
+                value={selectedVisibilities} 
+                onValueChange={(vals) => {
+                  if (vals.length <= 2) {
+                    setSelectedVisibilities(vals);
+                    setNewChannelVisibility(mapVisibilitiesToDbValue(vals));
+                  }
+                }}
+                className="flex flex-wrap gap-2 justify-start mt-2"
               >
-                <div className="flex items-center gap-2">
-                  <RadioGroupItem value="public" id="edit-public" />
-                  <Label htmlFor="edit-public" className="flex items-center gap-1">
-                    <Globe className="w-3 h-3" /> Pública
-                  </Label>
-                </div>
-                <div className="flex items-center gap-2">
-                  <RadioGroupItem value="private" id="edit-private" />
-                  <Label htmlFor="edit-private" className="flex items-center gap-1">
-                    <Lock className="w-3 h-3" /> Privada
-                  </Label>
-                </div>
-                <div className="flex items-center gap-2">
-                  <RadioGroupItem value="both" id="edit-both" />
-                  <Label htmlFor="edit-both">Ambas</Label>
-                </div>
-                <div className="flex items-center gap-2">
-                  <RadioGroupItem value="user_specific" id="edit-user-specific" />
-                  <Label htmlFor="edit-user-specific" className="flex items-center gap-1">
-                    <Search className="w-3 h-3" /> Usuário específico
-                  </Label>
-                </div>
-              </RadioGroup>
+                <ToggleGroupItem value="public" aria-label="Área Pública" className="flex items-center gap-2 border border-border data-[state=on]:bg-primary data-[state=on]:text-primary-foreground">
+                  <Globe className="w-3 h-3" /> Pública
+                </ToggleGroupItem>
+                <ToggleGroupItem value="private" aria-label="Área Privada" className="flex items-center gap-2 border border-border data-[state=on]:bg-primary data-[state=on]:text-primary-foreground">
+                  <Lock className="w-3 h-3" /> Privada
+                </ToggleGroupItem>
+                <ToggleGroupItem value="user_specific" aria-label="Usuário Específico" className="flex items-center gap-2 border border-border data-[state=on]:bg-primary data-[state=on]:text-primary-foreground">
+                  <Users className="w-3 h-3" /> Específico
+                </ToggleGroupItem>
+              </ToggleGroup>
             </div>
-            {newChannelVisibility === 'user_specific' ? (
+            {selectedVisibilities.includes('user_specific') ? (
               <div>
                 <Label>Adicionar a usuários específicos</Label>
                 <p className="text-xs text-muted-foreground mb-2">
