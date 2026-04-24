@@ -1,3 +1,34 @@
+# R6 Tube Player
+
+Este projeto está configurado para ser compilado como um aplicativo desktop usando **Tauri**.
+
+## 🚀 Aplicativo Desktop (Tauri)
+
+### Atualizações Automáticas
+O aplicativo foi configurado para carregar a URL publicada (`https://r6tubeplayer.lovable.app`). Isso significa que **toda vez que você atualizar e publicar o projeto no Lovable, o aplicativo desktop mostrará as mudanças automaticamente** na próxima vez que for aberto, sem que você precise gerar um novo instalador.
+
+### Como Compilar para Desktop (Windows/Mac/Linux)
+
+Quando você baixar este projeto do GitHub, ele estará pronto para compilação. Siga os passos abaixo:
+
+1. **Pré-requisitos**: Certifique-se de ter o Rust instalado (https://www.rust-lang.org/tools/install).
+2. **Instale as dependências**:
+   ```bash
+   npm install
+   ```
+3. **Gere os ícones do aplicativo** (necessário para o primeiro build):
+   ```bash
+   npm run tauri icon ./public/app-icon.png
+   ```
+4. **Compile o aplicativo**:
+   ```bash
+   npm run tauri build
+   ```
+
+Os instaladores (.exe no Windows, .app no Mac, .deb no Linux) serão gerados na pasta `src-tauri/target/release/bundle/`.
+
+---
+
 # Welcome to your Lovable project
 
 ## Project info
