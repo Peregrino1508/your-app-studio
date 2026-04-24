@@ -193,6 +193,36 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
   const [recentSeasonIds, setRecentSeasonIds] = useState<string[]>([]);
   const [recentVideoIds, setRecentVideoIds] = useState<string[]>([]);
 
+  // Mapping functions for multi-select visibility
+  const mapVisibilitiesToDbValue = (visibilities: string[]) => {
+    const hasUser = visibilities.includes("user_specific");
+    const hasPublic = visibilities.includes("public");
+    const hasPrivate = visibilities.includes("private");
+
+    if (hasUser) {
+      if (hasPublic && hasPrivate) return "user_specific_both";
+      if (hasPublic) return "user_specific_public";
+      if (hasPrivate) return "user_specific_private";
+      return "user_specific";
+    }
+    
+    if (hasPublic && hasPrivate) return "both";
+    if (hasPublic) return "public";
+    if (hasPrivate) return "private";
+    return "public";
+  };
+
+  const mapDbValueToVisibilities = (value: string): string[] => {
+    switch (value) {
+      case 'both': return ['public', 'private'];
+      case 'user_specific_both': return ['user_specific', 'public', 'private'];
+      case 'user_specific_public': return ['user_specific', 'public'];
+      case 'user_specific_private': return ['user_specific', 'private'];
+      case 'user_specific': return ['user_specific', 'private'];
+      default: return [value];
+    }
+  };
+
   // Helper function to add item to recent list (max 3, most recent first)
   const addToRecent = (id: string, recentList: string[], setRecent: React.Dispatch<React.SetStateAction<string[]>>) => {
     setRecent(prev => {
