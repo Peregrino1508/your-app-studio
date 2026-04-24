@@ -359,11 +359,6 @@ const Index = () => {
     setSearchParams({});
   };
 
-  const handleChannelFilterClick = (channelId: string | null) => {
-    setSelectedChannelFilter(channelId);
-    setSelectedSeriesFilter(null);
-    setSelectedSeasonFilter(null);
-  };
 
   const handleSeriesFilterClick = (seriesId: string | null) => {
     setSelectedSeriesFilter(seriesId);
