@@ -1151,22 +1151,17 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
                         <img src={channel!.avatar_url} alt={channel!.name} className="w-5 h-5 rounded-full object-cover" />
                       )}
                       <span className="text-sm text-foreground">{channel!.name}</span>
-                      {channel!.visibility === 'private' && (
-                        <span title="Área Privada">
-                          <Lock className="w-3 h-3 text-orange-500" />
-                        </span>
-                      )}
-                      {channel!.visibility === 'public' && (
-                        <span title="Área Pública">
-                          <Globe className="w-3 h-3 text-blue-500" />
-                        </span>
-                      )}
-                      {channel!.visibility === 'both' && (
-                        <span className="flex items-center" title="Ambas as Áreas">
-                          <Globe className="w-3 h-3 text-blue-500" />
-                          <Lock className="w-3 h-3 text-orange-500 -ml-1" />
-                        </span>
-                      )}
+                      {(() => {
+                        const vis = channel!.visibility;
+                        if (vis === 'public') return <span title="Área Pública"><Globe className="w-3 h-3 text-blue-500" /></span>;
+                        if (vis === 'private') return <span title="Área Privada"><Lock className="w-3 h-3 text-orange-500" /></span>;
+                        if (vis === 'both') return <span className="flex items-center" title="Ambas as Áreas"><Globe className="w-3 h-3 text-blue-500" /><Lock className="w-3 h-3 text-orange-500 -ml-1" /></span>;
+                        if (vis === 'user_specific') return <span title="Usuário Específico (Privada)"><Users className="w-3 h-3 text-purple-500" /><Lock className="w-3 h-3 text-orange-500 -ml-1" /></span>;
+                        if (vis === 'user_specific_public') return <span title="Usuário Específico (Pública)"><Users className="w-3 h-3 text-purple-500" /><Globe className="w-3 h-3 text-blue-500 -ml-1" /></span>;
+                        if (vis === 'user_specific_private') return <span title="Usuário Específico (Privada)"><Users className="w-3 h-3 text-purple-500" /><Lock className="w-3 h-3 text-orange-500 -ml-1" /></span>;
+                        if (vis === 'user_specific_both') return <span title="Usuário Específico (Ambas)"><Users className="w-3 h-3 text-purple-500" /><Globe className="w-3 h-3 text-blue-500 -ml-1" /><Lock className="w-3 h-3 text-orange-500 -ml-1" /></span>;
+                        return null;
+                      })()}
                       <Button 
                         variant="ghost" 
                         size="icon" 
@@ -1176,15 +1171,73 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
                       >
                         <Edit2 className="w-3 h-3 text-muted-foreground" />
                       </Button>
-                      <Button 
-                        variant="ghost" 
-                        size="icon" 
-                        className="h-5 w-5" 
-                        onClick={(e) => { e.stopPropagation(); handleToggleChannelVisibility(channel!); }}
-                        title="Alternar visibilidade (Pública → Privada → Ambas)"
-                      >
-                        <ArrowRightLeft className="w-3 h-3 text-primary" />
-                      </Button>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="h-5 w-5" 
+                            onClick={(e) => e.stopPropagation()}
+                            title="Alterar visibilidade"
+                          >
+                            <ArrowRightLeft className="w-3 h-3 text-primary" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="bg-background border border-border z-50">
+                          {(() => {
+                            const currentVisibilities = mapDbValueToVisibilities(channel!.visibility);
+                            const toggleOption = async (option: string) => {
+                              let next;
+                              if (currentVisibilities.includes(option)) {
+                                next = currentVisibilities.filter(v => v !== option);
+                              } else {
+                                if (currentVisibilities.length >= 2) {
+                                  toast({ title: "Limite de 2 opções atingido", description: "Selecione no máximo 2 opções.", variant: "destructive" });
+                                  return;
+                                }
+                                next = [...currentVisibilities, option];
+                              }
+                              const finalValue = mapVisibilitiesToDbValue(next);
+                              await updateChannel(channel!.id, { visibility: finalValue });
+                            };
+
+                            return (
+                              <>
+                                <div 
+                                  className="flex items-center gap-2 p-2 cursor-pointer hover:bg-accent rounded-sm"
+                                  onClick={(e) => { e.stopPropagation(); toggleOption('public'); }}
+                                >
+                                  <div className={cn("w-4 h-4 border rounded flex items-center justify-center", currentVisibilities.includes('public') ? "bg-primary border-primary" : "border-muted-foreground")}>
+                                    {currentVisibilities.includes('public') && <Check className="w-3 h-3 text-primary-foreground" />}
+                                  </div>
+                                  <Globe className="w-4 h-4 text-blue-500" />
+                                  <span>Pública</span>
+                                </div>
+                                <div 
+                                  className="flex items-center gap-2 p-2 cursor-pointer hover:bg-accent rounded-sm"
+                                  onClick={(e) => { e.stopPropagation(); toggleOption('private'); }}
+                                >
+                                  <div className={cn("w-4 h-4 border rounded flex items-center justify-center", currentVisibilities.includes('private') ? "bg-primary border-primary" : "border-muted-foreground")}>
+                                    {currentVisibilities.includes('private') && <Check className="w-3 h-3 text-primary-foreground" />}
+                                  </div>
+                                  <Lock className="w-4 h-4 text-orange-500" />
+                                  <span>Privada</span>
+                                </div>
+                                <div 
+                                  className="flex items-center gap-2 p-2 cursor-pointer hover:bg-accent rounded-sm"
+                                  onClick={(e) => { e.stopPropagation(); toggleOption('user_specific'); }}
+                                >
+                                  <div className={cn("w-4 h-4 border rounded flex items-center justify-center", currentVisibilities.includes('user_specific') ? "bg-primary border-primary" : "border-muted-foreground")}>
+                                    {currentVisibilities.includes('user_specific') && <Check className="w-3 h-3 text-primary-foreground" />}
+                                  </div>
+                                  <Users className="w-4 h-4 text-purple-500" />
+                                  <span>Específico</span>
+                                </div>
+                              </>
+                            );
+                          })()}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                       <Button variant="ghost" size="icon" className="h-5 w-5" onClick={(e) => { e.stopPropagation(); handleDeleteChannel(channel!.id); }}>
                         <Trash2 className="w-3 h-3 text-destructive" />
                       </Button>
