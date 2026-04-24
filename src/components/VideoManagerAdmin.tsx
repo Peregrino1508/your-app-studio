@@ -604,24 +604,6 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
     setIsSubmitting(false);
   };
 
-  const handleToggleChannelVisibility = async (channel: Channel) => {
-    const nextVisibility = channel.visibility === 'public' ? 'private' : 
-                           channel.visibility === 'private' ? 'both' : 'public';
-    
-    const result = await updateChannel(channel.id, { visibility: nextVisibility });
-    if (result.success) {
-      toast({ 
-        title: "Visibilidade atualizada!", 
-        description: `Canal agora está na área ${nextVisibility === 'public' ? 'pública' : nextVisibility === 'private' ? 'privada' : 'pública e privada'}.` 
-      });
-    } else {
-      toast({
-        title: "Erro ao atualizar canal",
-        description: result.error,
-        variant: "destructive",
-      });
-    }
-  };
 
   const handleSetVideoVisibility = async (video: Video, newVisibility: 'public' | 'private' | 'both') => {
     const descriptions = {
