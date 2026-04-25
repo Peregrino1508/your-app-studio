@@ -328,14 +328,14 @@ const LiveStreamSetup = ({ onClose }: LiveStreamSetupProps) => {
                 <RadioGroupItem value="public" id="public" />
                 <Label htmlFor="public" className="flex items-center gap-2 cursor-pointer">
                   <Eye className="w-4 h-4" />
-                  Area Publica (usuários da área pública)
+                  Área Publica (usuários da área pública)
                 </Label>
               </div>
               <div className="flex items-center space-x-2">
                 <RadioGroupItem value="private" id="private" />
                 <Label htmlFor="private" className="flex items-center gap-2 cursor-pointer">
                   <EyeOff className="w-4 h-4" />
-                  Area Privada (usuários da área privada)
+                  Área Privada (usuários da área privada)
                 </Label>
               </div>
               <div className="flex items-center space-x-2">
@@ -343,7 +343,7 @@ const LiveStreamSetup = ({ onClose }: LiveStreamSetupProps) => {
                 <Label htmlFor="both" className="flex items-center gap-2 cursor-pointer">
                   <Eye className="w-4 h-4" />
                   <EyeOff className="w-4 h-4" />
-                  Ambas Areas (público e privado)
+                  Ambas Áreas (público e privado)
                 </Label>
               </div>
             </RadioGroup>

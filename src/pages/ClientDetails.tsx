@@ -326,7 +326,7 @@ const ClientDetails = () => {
             <div className="flex items-center gap-3">
               <Video className="w-5 h-5 text-muted-foreground" />
               <div>
-                <p className="text-xs text-muted-foreground">Vídeos na Area Privada</p>
+                <p className="text-xs text-muted-foreground">Vídeos na Área Privada</p>
                 <p className="text-sm font-medium text-foreground">{videoCount} vídeo{videoCount !== 1 ? 's' : ''}</p>
               </div>
             </div>
@@ -372,7 +372,7 @@ const ClientDetails = () => {
               <Label htmlFor="private_only" className="flex-1 cursor-pointer">
                 <div className="flex items-center gap-2 mb-1">
                   <Lock className="w-4 h-4 text-orange-500" />
-                  <span className="font-medium">Somente Area Privada</span>
+                  <span className="font-medium">Somente Área Privada</span>
                 </div>
                 <p className="text-xs text-muted-foreground">
                   O cliente só pode acessar os vídeos exclusivos da sua área privada.
@@ -385,7 +385,7 @@ const ClientDetails = () => {
               <Label htmlFor="public_only" className="flex-1 cursor-pointer">
                 <div className="flex items-center gap-2 mb-1">
                   <Globe className="w-4 h-4 text-blue-500" />
-                  <span className="font-medium">Somente Area Publica</span>
+                  <span className="font-medium">Somente Área Publica</span>
                 </div>
                 <p className="text-xs text-muted-foreground">
                   O cliente só pode acessar a área pública com todos os vídeos.

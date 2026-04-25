@@ -948,10 +948,10 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
                     }}
                     className="flex flex-wrap gap-2 justify-start"
                   >
-                    <ToggleGroupItem value="public" aria-label="Area Publica" className="flex items-center gap-2 border border-border data-[state=on]:bg-primary data-[state=on]:text-primary-foreground">
+                    <ToggleGroupItem value="public" aria-label="Área Publica" className="flex items-center gap-2 border border-border data-[state=on]:bg-primary data-[state=on]:text-primary-foreground">
                       <Globe className="w-4 h-4" /> Pública
                     </ToggleGroupItem>
-                    <ToggleGroupItem value="private" aria-label="Area Privada" className="flex items-center gap-2 border border-border data-[state=on]:bg-primary data-[state=on]:text-primary-foreground">
+                    <ToggleGroupItem value="private" aria-label="Área Privada" className="flex items-center gap-2 border border-border data-[state=on]:bg-primary data-[state=on]:text-primary-foreground">
                       <Lock className="w-4 h-4" /> Privada
                     </ToggleGroupItem>
                     <ToggleGroupItem value="user_specific" aria-label="Usuário Específico" className="flex items-center gap-2 border border-border data-[state=on]:bg-primary data-[state=on]:text-primary-foreground">
@@ -1135,8 +1135,8 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
                       <span className="text-sm text-foreground">{channel!.name}</span>
                       {(() => {
                         const vis = channel!.visibility;
-                        if (vis === 'public') return <span title="Area Publica"><Globe className="w-3 h-3 text-blue-500" /></span>;
-                        if (vis === 'private') return <span title="Area Privada"><Lock className="w-3 h-3 text-orange-500" /></span>;
+                        if (vis === 'public') return <span title="Área Publica"><Globe className="w-3 h-3 text-blue-500" /></span>;
+                        if (vis === 'private') return <span title="Área Privada"><Lock className="w-3 h-3 text-orange-500" /></span>;
                         if (vis === 'both') return <span className="flex items-center" title="Ambas as Áreas"><Globe className="w-3 h-3 text-blue-500" /><Lock className="w-3 h-3 text-orange-500 -ml-1" /></span>;
                         if (vis === 'user_specific') return <span title="Usuário Específico (Privada)"><Users className="w-3 h-3 text-purple-500" /><Lock className="w-3 h-3 text-orange-500 -ml-1" /></span>;
                         if (vis === 'user_specific_public') return <span title="Usuário Específico (Pública)"><Users className="w-3 h-3 text-purple-500" /><Globe className="w-3 h-3 text-blue-500 -ml-1" /></span>;
@@ -1573,8 +1573,8 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
         <h2 className="text-lg font-semibold text-foreground">
           {(() => {
             const areaLabels = {
-              public: "Gerenciar Vídeos (Area Publica)",
-              private: selectedClientId ? "Vídeos do Cliente (Area Privada)" : "Gerenciar Vídeos (Area Privada)",
+              public: "Gerenciar Vídeos (Área Publica)",
+              private: selectedClientId ? "Vídeos do Cliente (Área Privada)" : "Gerenciar Vídeos (Área Privada)",
               both: "Gerenciar Vídeos (Ambas as Áreas)"
             };
             return areaLabels[viewMode];
@@ -1841,13 +1841,13 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
                       
                       if (videoVisibility === 'private') {
                         return (
-                          <span title="Area Privada" className="flex-shrink-0">
+                          <span title="Área Privada" className="flex-shrink-0">
                             <Lock className="w-3 h-3 text-orange-500" />
                           </span>
                         );
                       } else if (videoVisibility === 'both') {
                         return (
-                          <span title="Area Publica e Privada" className="flex-shrink-0 flex items-center gap-0.5">
+                          <span title="Área Publica e Privada" className="flex-shrink-0 flex items-center gap-0.5">
                             <Globe className="w-3 h-3 text-blue-500" />
                             <Lock className="w-3 h-3 text-orange-500" />
                           </span>
@@ -1858,27 +1858,27 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
                         const channelVis = videoChannel?.visibility || 'public';
                         if (channelVis === 'private') {
                           return (
-                            <span title="Area Privada (do canal)" className="flex-shrink-0">
+                            <span title="Área Privada (do canal)" className="flex-shrink-0">
                               <Lock className="w-3 h-3 text-orange-500" />
                             </span>
                           );
                         } else if (channelVis === 'both') {
                           return (
-                            <span title="Area Publica e Privada (do canal)" className="flex-shrink-0 flex items-center gap-0.5">
+                            <span title="Área Publica e Privada (do canal)" className="flex-shrink-0 flex items-center gap-0.5">
                               <Globe className="w-3 h-3 text-blue-500" />
                               <Lock className="w-3 h-3 text-orange-500" />
                             </span>
                           );
                         } else {
                           return (
-                            <span title="Area Publica (do canal)" className="flex-shrink-0">
+                            <span title="Área Publica (do canal)" className="flex-shrink-0">
                               <Globe className="w-3 h-3 text-blue-500" />
                             </span>
                           );
                         }
                       } else {
                         return (
-                          <span title="Area Publica" className="flex-shrink-0">
+                          <span title="Área Publica" className="flex-shrink-0">
                             <Globe className="w-3 h-3 text-blue-500" />
                           </span>
                         );
@@ -1908,14 +1908,14 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
                         className="flex items-center gap-2 cursor-pointer"
                       >
                         <Globe className="w-4 h-4 text-blue-500" />
-                        <span>Area Publica</span>
+                        <span>Área Publica</span>
                       </DropdownMenuItem>
                       <DropdownMenuItem 
                         onClick={() => handleSetVideoVisibility(video!, 'private')}
                         className="flex items-center gap-2 cursor-pointer"
                       >
                         <Lock className="w-4 h-4 text-orange-500" />
-                        <span>Area Privada</span>
+                        <span>Área Privada</span>
                       </DropdownMenuItem>
                       <DropdownMenuItem 
                         onClick={() => handleSetVideoVisibility(video!, 'both')}
@@ -1983,10 +1983,10 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
                 }}
                 className="flex flex-wrap gap-2 justify-start mt-2"
               >
-                <ToggleGroupItem value="public" aria-label="Area Publica" className="flex items-center gap-2 border border-border data-[state=on]:bg-primary data-[state=on]:text-primary-foreground">
+                <ToggleGroupItem value="public" aria-label="Área Publica" className="flex items-center gap-2 border border-border data-[state=on]:bg-primary data-[state=on]:text-primary-foreground">
                   <Globe className="w-3 h-3" /> Pública
                 </ToggleGroupItem>
-                <ToggleGroupItem value="private" aria-label="Area Privada" className="flex items-center gap-2 border border-border data-[state=on]:bg-primary data-[state=on]:text-primary-foreground">
+                <ToggleGroupItem value="private" aria-label="Área Privada" className="flex items-center gap-2 border border-border data-[state=on]:bg-primary data-[state=on]:text-primary-foreground">
                   <Lock className="w-3 h-3" /> Privada
                 </ToggleGroupItem>
                 <ToggleGroupItem value="user_specific" aria-label="Usuário Específico" className="flex items-center gap-2 border border-border data-[state=on]:bg-primary data-[state=on]:text-primary-foreground">

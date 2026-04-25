@@ -59,7 +59,7 @@ const ClientManagerAdmin = ({ videos, onSelectClient, selectedClientId }: Client
           variant={selectedClientId === null ? "default" : "outline"}
           onClick={() => onSelectClient(null)}
         >
-          Area Publica
+          Área Publica
         </Button>
         {clients.map((client) => (
           <div key={client.id} className="flex items-center gap-1">
