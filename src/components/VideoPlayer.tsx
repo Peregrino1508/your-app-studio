@@ -387,8 +387,9 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
                     poster={video.thumbnail}
                     controls
                     preload="auto"
-                    className="w-full h-full object-contain"
+                    className="w-full h-full object-contain mb-1"
                     playsInline
+                    webkit-playsinline="true"
                     crossOrigin="anonymous"
                     onProgress={(e) => {
                       const video = e.currentTarget;
