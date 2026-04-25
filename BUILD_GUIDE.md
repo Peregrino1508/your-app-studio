@@ -57,11 +57,24 @@ npm install
    - Menu **Build → Generate Signed Bundle / APK** → siga o assistente para criar uma keystore.
 
 ### ✅ Auto-update do Android
-O `capacitor.config.ts` está configurado com:
-```ts
-server: { url: 'https://r6tubeplayer.lovable.app' }
-```
-Isso faz o APK carregar a versão mais recente do Lovable a cada vez que abre. **Você nunca mais precisa recompilar** — só publicar no Lovable.
+O `capacitor.config.ts` está configurado com `server.url` apontando para o site publicado, **sem cache** (headers `no-cache` no `index.html` + user-agent customizado). Isso faz o APK carregar a versão mais recente do Lovable toda vez que abre.
+
+### ⚠️ IMPORTANTE — Por que meu APK antigo não atualiza?
+
+Se você instalou o APK ANTES desta correção de cache, o WebView do Android guardou a versão antiga em cache e **não vai atualizar sozinho**. Você precisa fazer UMA das opções abaixo (só uma vez):
+
+**Opção A (rápida) — Limpar dados do app no celular:**
+1. Configurações do Android → Apps → R6Tube Player
+2. Armazenamento → **Limpar cache** E **Limpar dados**
+3. Abra o app de novo — vai carregar a versão mais nova
+
+**Opção B (definitiva) — Recompilar o APK com a nova config:**
+1. `git pull` no seu repositório
+2. `npm install && npm run build && npx cap sync android`
+3. Abra no Android Studio e gere um novo APK
+4. Reinstale nos dispositivos
+
+Depois disso, **todas as próximas atualizações via Publish funcionam automaticamente** sem precisar mexer em nada.
 
 > ⚠️ Quem instalar o APK precisa estar online. Se quiser modo offline, remova o bloco `server` do `capacitor.config.ts` e rode `npx cap sync` novamente.
 

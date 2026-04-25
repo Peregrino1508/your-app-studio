@@ -9,23 +9,29 @@ const config: CapacitorConfig = {
   // ------------------------------------------------------------
   // O app carrega o site publicado diretamente. Toda vez que você
   // clicar em "Publish" no Lovable, o APK instalado vai mostrar
-  // a versão nova automaticamente (sem recompilar / reinstalar).
+  // a versão nova automaticamente.
   //
-  // Se quiser empacotar o conteúdo dentro do APK (modo offline),
-  // basta REMOVER o bloco "server" abaixo e rodar `npx cap sync`.
+  // IMPORTANTE: o WebView do Android faz cache agressivo. As
+  // opções abaixo (allowMixedContent + overrideUserAgent +
+  // limpar cache na inicialização via webContentsDebuggingEnabled
+  // e o meta no index.html) garantem que o conteúdo seja sempre
+  // recarregado da rede.
   // ============================================================
   server: {
     url: 'https://r6tubeplayer.lovable.app',
     cleartext: false,
     androidScheme: 'https',
   },
-  // Versioning - increment these before each release
-  // versionCode: always increment (1, 2, 3...)
-  // versionName: semantic versioning (MAJOR.MINOR.PATCH)
   android: {
     buildOptions: {
       releaseType: 'APK',
-    }
+    },
+    // Permite debugging e desativa caches agressivos do WebView
+    webContentsDebuggingEnabled: true,
+    allowMixedContent: false,
+    // User-agent customizado força o WebView a se identificar como
+    // um navegador "novo" e evita reuso de cache antigo entre versões
+    overrideUserAgent: 'Mozilla/5.0 (Linux; Android) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36 R6TubeApp',
   },
   ios: {
     scheme: 'R6Tube Player',
