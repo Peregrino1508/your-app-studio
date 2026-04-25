@@ -21,11 +21,11 @@ const VideoNotification = () => {
   const getVisibilityInfo = (visibility: string) => {
     switch (visibility) {
       case 'private':
-        return { label: 'Área Privada', icon: Lock, color: 'text-amber-500' };
+        return { label: 'Area Privada', icon: Lock, color: 'text-amber-500' };
       case 'both':
         return { label: 'Ambas as Áreas', icon: Layers, color: 'text-purple-500' };
       default:
-        return { label: 'Área Pública', icon: Globe, color: 'text-green-500' };
+        return { label: 'Area Publica', icon: Globe, color: 'text-green-500' };
     }
   };
 

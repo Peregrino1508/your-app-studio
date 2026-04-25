@@ -489,7 +489,7 @@ const Index = () => {
                 }`}
               >
                 <Globe className="w-4 h-4" />
-                Área Pública
+                Area Publica
               </button>
               <button
                 onClick={() => setClientViewMode('private')}
@@ -500,7 +500,7 @@ const Index = () => {
                 }`}
               >
                 <Lock className="w-4 h-4" />
-                Área Privada
+                Area Privada
               </button>
               <button
                 onClick={() => setClientViewMode('both')}
@@ -511,7 +511,7 @@ const Index = () => {
                 }`}
               >
                 <Layers className="w-4 h-4" />
-                Ambas Áreas
+                Ambas Areas
               </button>
             </div>
           </div>
@@ -526,10 +526,10 @@ const Index = () => {
               <Lock className="w-4 h-4 text-primary" />
               <span className="font-medium text-foreground">Olá, {currentClient.name}!</span>
               {currentClient.access_mode === 'private_only' && (
-                <span className="text-xs text-muted-foreground">(Área Privada)</span>
+                <span className="text-xs text-muted-foreground">(Area Privada)</span>
               )}
               {currentClient.access_mode === 'public_only' && (
-                <span className="text-xs text-muted-foreground">(Área Pública)</span>
+                <span className="text-xs text-muted-foreground">(Area Publica)</span>
               )}
               <UserSettingsDialog userId={user?.id || ""} userEmail={user?.email || ""} userName={currentClient.name} />
             </div>
@@ -544,7 +544,7 @@ const Index = () => {
                   }`}
                 >
                   <Lock className="w-4 h-4" />
-                  Área Privada
+                  Area Privada
                 </button>
                 <button
                   onClick={() => setClientViewMode('public')}
@@ -555,7 +555,7 @@ const Index = () => {
                   }`}
                 >
                   <Globe className="w-4 h-4" />
-                  Área Pública
+                  Area Publica
                 </button>
               </div>
             )}
@@ -579,19 +579,19 @@ const Index = () => {
             {userAccessMode === 'private_only' && (
               <span className="ml-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
                 <Lock className="w-3 h-3" />
-                Área Privada
+                Area Privada
               </span>
             )}
             {userAccessMode === 'public_only' && (
               <span className="ml-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
                 <Globe className="w-3 h-3" />
-                Área Pública
+                Area Publica
               </span>
             )}
             {userAccessMode === 'both' && (
               <span className="ml-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/30">
                 <Layers className="w-3 h-3" />
-                {clientViewMode === 'private' ? 'Ambas (vendo Privada)' : clientViewMode === 'public' ? 'Ambas (vendo Pública)' : 'Área Pública e Área Privada'}
+                {clientViewMode === 'private' ? 'Ambas (vendo Privada)' : clientViewMode === 'public' ? 'Ambas (vendo Pública)' : 'Area Publica e Area Privada'}
               </span>
             )}
           </div>
@@ -606,7 +606,7 @@ const Index = () => {
                 }`}
               >
                 <Lock className="w-4 h-4" />
-                Área Privada
+                Area Privada
               </button>
               <button
                 onClick={() => setClientViewMode('public')}
@@ -617,7 +617,7 @@ const Index = () => {
                 }`}
               >
                 <Globe className="w-4 h-4" />
-                Área Pública
+                Area Publica
               </button>
             </div>
           )}
@@ -752,11 +752,11 @@ const Index = () => {
                 <TabsList className="grid w-full grid-cols-3 mb-4">
                   <TabsTrigger value="public" className="flex items-center gap-2">
                     <Globe className="w-4 h-4" />
-                    Área Pública ({adminPublicVideos.length})
+                    Area Publica ({adminPublicVideos.length})
                   </TabsTrigger>
                   <TabsTrigger value="private" className="flex items-center gap-2">
                     <Lock className="w-4 h-4" />
-                    Área Privada ({adminPrivateVideos.length})
+                    Area Privada ({adminPrivateVideos.length})
                   </TabsTrigger>
                   <TabsTrigger value="both" className="flex items-center gap-2">
                     <Layers className="w-4 h-4" />

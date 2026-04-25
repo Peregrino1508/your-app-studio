@@ -664,13 +664,13 @@ const AllUsersAdmin = () => {
                     <div className="flex items-center space-x-2">
                       <RadioGroupItem value="public_only" id="public_only" />
                       <Label htmlFor="public_only" className="cursor-pointer">
-                        Somente Área Pública
+                        Somente Area Publica
                       </Label>
                     </div>
                     <div className="flex items-center space-x-2">
                       <RadioGroupItem value="private_only" id="private_only" />
                       <Label htmlFor="private_only" className="cursor-pointer">
-                        Somente Área Privada
+                        Somente Area Privada
                       </Label>
                     </div>
                     <div className="flex items-center space-x-2">
@@ -701,7 +701,7 @@ const AllUsersAdmin = () => {
                     Canais específicos só podem ser atribuídos para usuários com acesso à área privada.
                   </p>
                   <p className="text-xs text-muted-foreground mt-1">
-                    Altere o modo de acesso para "Somente Área Privada" ou "Ambas as Áreas" para habilitar esta opção.
+                    Altere o modo de acesso para "Somente Area Privada" ou "Ambas as Áreas" para habilitar esta opção.
                   </p>
                 </div>
               ) : userChannelsLoading ? (
@@ -713,7 +713,7 @@ const AllUsersAdmin = () => {
                   {/* Assigned Private Channels Box */}
                   <div className="border border-purple-500/30 rounded-lg p-3 bg-purple-500/5">
                     <h5 className="text-sm font-medium text-purple-400 mb-2 flex items-center gap-2">
-                      🔒 Vídeos Área Privada
+                      🔒 Vídeos Area Privada
                     </h5>
                     {userChannels.length > 0 ? (
                       <div className="flex flex-wrap gap-2">
