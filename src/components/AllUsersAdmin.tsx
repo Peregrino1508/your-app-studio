@@ -664,7 +664,7 @@ const AllUsersAdmin = () => {
                     <div className="flex items-center space-x-2">
                       <RadioGroupItem value="public_only" id="public_only" />
                       <Label htmlFor="public_only" className="cursor-pointer">
-                        Somente Área Pública
+                        Somente Área Publica
                       </Label>
                     </div>
                     <div className="flex items-center space-x-2">

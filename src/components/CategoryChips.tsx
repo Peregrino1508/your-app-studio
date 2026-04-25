@@ -149,7 +149,7 @@ const CategoryChips = ({
   const getVisibilityLabel = (visibility: string) => {
     switch (visibility) {
       case 'public':
-        return 'Área Pública';
+        return 'Área Publica';
       case 'private':
         return 'Área Privada';
       case 'both':

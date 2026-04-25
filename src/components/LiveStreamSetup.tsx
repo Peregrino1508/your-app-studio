@@ -328,7 +328,7 @@ const LiveStreamSetup = ({ onClose }: LiveStreamSetupProps) => {
                 <RadioGroupItem value="public" id="public" />
                 <Label htmlFor="public" className="flex items-center gap-2 cursor-pointer">
                   <Eye className="w-4 h-4" />
-                  Área Pública (usuários da área pública)
+                  Área Publica (usuários da área pública)
                 </Label>
               </div>
               <div className="flex items-center space-x-2">

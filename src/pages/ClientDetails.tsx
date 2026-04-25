@@ -385,7 +385,7 @@ const ClientDetails = () => {
               <Label htmlFor="public_only" className="flex-1 cursor-pointer">
                 <div className="flex items-center gap-2 mb-1">
                   <Globe className="w-4 h-4 text-blue-500" />
-                  <span className="font-medium">Somente Área Pública</span>
+                  <span className="font-medium">Somente Área Publica</span>
                 </div>
                 <p className="text-xs text-muted-foreground">
                   O cliente só pode acessar a área pública com todos os vídeos.
