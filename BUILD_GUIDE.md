@@ -1,0 +1,127 @@
+# 📦 Guia de Compilação — R6 Tube Player
+
+Este guia explica como compilar o app para **Android (APK)** e **Desktop (Windows/Mac/Linux)** com **atualizações automáticas**.
+
+> ✅ **Como funciona o auto-update:** Tanto o APK quanto o app desktop carregam o conteúdo de `https://r6tubeplayer.lovable.app`. Toda vez que você clicar em **Publish** no Lovable, os apps já instalados pelos usuários vão mostrar a versão nova automaticamente — sem precisar recompilar nem reinstalar nada.
+
+---
+
+## 🚀 Passo 0 — Preparar o projeto (uma única vez)
+
+1. Clique em **GitHub → Connect to GitHub** no Lovable e exporte o projeto.
+2. No seu computador, clone o repositório:
+   ```bash
+   git clone <seu-repo>
+   cd <seu-repo>
+   npm install
+   ```
+
+Sempre que o Lovable atualizar algo importante (config nativa), faça:
+```bash
+git pull
+npm install
+```
+
+---
+
+## 🤖 ANDROID — Compilar APK pelo Android Studio
+
+### Pré-requisitos
+- [Android Studio](https://developer.android.com/studio) instalado
+- Java JDK 17+
+
+### Passos
+
+1. **Adicionar a plataforma Android (só na primeira vez):**
+   ```bash
+   npx cap add android
+   ```
+
+2. **Sincronizar a configuração:**
+   ```bash
+   npm run build
+   npx cap sync android
+   ```
+
+3. **Abrir no Android Studio:**
+   ```bash
+   npx cap open android
+   ```
+
+4. No Android Studio:
+   - Aguarde o Gradle terminar de sincronizar.
+   - Menu **Build → Build Bundle(s) / APK(s) → Build APK(s)**.
+   - O APK fica em: `android/app/build/outputs/apk/debug/app-debug.apk`.
+
+5. **Para gerar APK assinado (release / Play Store):**
+   - Menu **Build → Generate Signed Bundle / APK** → siga o assistente para criar uma keystore.
+
+### ✅ Auto-update do Android
+O `capacitor.config.ts` está configurado com:
+```ts
+server: { url: 'https://r6tubeplayer.lovable.app' }
+```
+Isso faz o APK carregar a versão mais recente do Lovable a cada vez que abre. **Você nunca mais precisa recompilar** — só publicar no Lovable.
+
+> ⚠️ Quem instalar o APK precisa estar online. Se quiser modo offline, remova o bloco `server` do `capacitor.config.ts` e rode `npx cap sync` novamente.
+
+---
+
+## 🖥️ DESKTOP — Compilar para Windows / Mac / Linux (Tauri)
+
+### Pré-requisitos
+- [Rust](https://www.rust-lang.org/tools/install) instalado
+- **Windows:** Microsoft C++ Build Tools
+- **Mac:** Xcode Command Line Tools (`xcode-select --install`)
+- **Linux:** `sudo apt install libwebkit2gtk-4.0-dev build-essential libssl-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev`
+
+### Passos
+
+1. **Instalar a CLI do Tauri (uma única vez):**
+   ```bash
+   npm install --save-dev @tauri-apps/cli
+   ```
+
+2. **Compilar o instalador:**
+   ```bash
+   npx tauri build
+   ```
+
+3. Os instaladores ficam em:
+   - **Windows:** `src-tauri/target/release/bundle/msi/*.msi` (ou `nsis/*.exe`)
+   - **Mac:** `src-tauri/target/release/bundle/dmg/*.dmg`
+   - **Linux:** `src-tauri/target/release/bundle/appimage/*.AppImage` (ou `.deb`)
+
+### ✅ Auto-update do Desktop
+O `src-tauri/tauri.conf.json` está configurado com:
+```json
+"url": "https://r6tubeplayer.lovable.app"
+```
+A janela do Tauri abre direto o site publicado. Toda atualização que você fizer no Lovable + Publish aparece imediatamente para todos os usuários do desktop. **Sem recompilar nada.**
+
+---
+
+## 🔁 Fluxo de trabalho diário
+
+1. Você edita o app no Lovable.
+2. Clica em **Publish** (canto superior direito).
+3. ✅ Pronto — todos os APKs Android e apps desktop instalados pelos usuários carregam a nova versão na próxima abertura.
+
+## 🛡️ Por que um não atrapalha o outro?
+
+- **Android (Capacitor):** usa as pastas `/android` e `capacitor.config.ts`.
+- **Desktop (Tauri):** usa a pasta `/src-tauri` e `tauri.conf.json`.
+- Eles são **totalmente independentes** — pastas, configs e ferramentas separadas. Compilar um não afeta o outro.
+
+---
+
+## ❓ Quando eu PRECISO recompilar?
+
+Você só precisa recompilar e redistribuir o APK/instalador desktop quando:
+- Mudar o ícone do app
+- Mudar o nome do app
+- Mudar a tela de splash
+- Mudar permissões nativas (câmera, notificações, etc.)
+- Atualizar o Capacitor ou Tauri para uma nova versão
+
+**Mudanças de UI, telas, lógica, banco, etc. → Apenas `Publish` no Lovable. Pronto.** 🎉

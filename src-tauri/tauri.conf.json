@@ -30,18 +30,22 @@
       ]
     },
     "security": {
-      "csp": null
+      "csp": null,
+      "dangerousRemoteDomainIpcAccess": []
     },
     "updater": {
       "active": false
     },
     "windows": [
       {
+        "label": "main",
         "fullscreen": false,
         "resizable": true,
         "title": "R6 Tube Player",
         "width": 1280,
         "height": 720,
+        "minWidth": 800,
+        "minHeight": 600,
         "url": "https://r6tubeplayer.lovable.app"
       }
     ]
