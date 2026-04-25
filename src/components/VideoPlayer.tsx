@@ -388,6 +388,7 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
                     controls
                     preload="auto"
                     className="w-full h-full object-contain"
+                    playsInline
                     crossOrigin="anonymous"
                     onProgress={(e) => {
                       const video = e.currentTarget;
