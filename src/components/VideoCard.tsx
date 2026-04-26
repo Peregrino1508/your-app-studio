@@ -24,13 +24,9 @@ const VideoCard = ({ video, onClick }: VideoCardProps) => {
     >
       {/* Thumbnail */}
       <div
-        className="relative aspect-video rounded-xl overflow-hidden bg-secondary mb-3"
+        className="neon-border relative aspect-video rounded-xl overflow-hidden bg-secondary mb-3"
         style={{
-          border: '1px solid transparent',
-          backgroundImage: 'linear-gradient(hsl(var(--secondary)), hsl(var(--secondary))), linear-gradient(135deg, #b026ff, #ffffff, #b026ff)',
-          backgroundOrigin: 'border-box',
-          backgroundClip: 'padding-box, border-box',
-          boxShadow: '0 0 6px rgba(176, 38, 255, 0.7), 0 0 12px rgba(255, 255, 255, 0.4)',
+          boxShadow: '0 0 8px rgba(176, 38, 255, 0.5), 0 0 16px rgba(255, 255, 255, 0.25)',
         }}
       >
         <img
