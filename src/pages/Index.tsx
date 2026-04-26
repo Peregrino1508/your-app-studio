@@ -596,28 +596,28 @@ const Index = () => {
             )}
           </div>
           {userAccessMode === 'both' && (
-            <div className="flex gap-2">
+            <div className="flex gap-2 overflow-x-auto hide-scrollbar -mx-1 px-1 w-full sm:w-auto">
               <button
                 onClick={() => setClientViewMode('private')}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all shadow-sm ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all shadow-sm shrink-0 ${
                   clientViewMode === 'private'
                     ? 'bg-primary text-primary-foreground shadow-md'
                     : 'bg-secondary text-foreground hover:bg-accent border border-border'
                 }`}
               >
-                <Lock className="w-4 h-4" />
-                Área Privada
+                <Lock className="w-3.5 h-3.5" />
+                Privada
               </button>
               <button
                 onClick={() => setClientViewMode('public')}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all shadow-sm ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all shadow-sm shrink-0 ${
                   clientViewMode === 'public'
                     ? 'bg-primary text-primary-foreground shadow-md'
                     : 'bg-secondary text-foreground hover:bg-accent border border-border'
                 }`}
               >
-                <Globe className="w-4 h-4" />
-                Área Pública
+                <Globe className="w-3.5 h-3.5" />
+                Pública
               </button>
             </div>
           )}
