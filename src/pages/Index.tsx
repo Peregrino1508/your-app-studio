@@ -474,44 +474,44 @@ const Index = () => {
       
       {/* Admin View Mode Toggle - For admins outside manager panel */}
       {isAdmin && !showManager && !currentClient && (
-        <div className="px-4 py-2 border-b border-border bg-muted/30">
-          <div className="flex items-center justify-between">
+        <div className="px-3 py-2 border-b border-border bg-muted/30">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div className="flex items-center gap-2 text-sm">
               <span className="font-medium text-foreground">Visualização Admin</span>
             </div>
-            <div className="flex gap-3">
+            <div className="flex gap-2 overflow-x-auto hide-scrollbar -mx-1 px-1">
               <button
                 onClick={() => setClientViewMode('public')}
-                className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold transition-all shadow-sm ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all shadow-sm shrink-0 ${
                   clientViewMode === 'public'
                     ? 'bg-primary text-primary-foreground shadow-md'
                     : 'bg-secondary text-foreground hover:bg-accent border border-border'
                 }`}
               >
-                <Globe className="w-4 h-4" />
-                Área Pública
+                <Globe className="w-3.5 h-3.5" />
+                Pública
               </button>
               <button
                 onClick={() => setClientViewMode('private')}
-                className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold transition-all shadow-sm ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all shadow-sm shrink-0 ${
                   clientViewMode === 'private'
                     ? 'bg-primary text-primary-foreground shadow-md'
                     : 'bg-secondary text-foreground hover:bg-accent border border-border'
                 }`}
               >
-                <Lock className="w-4 h-4" />
-                Área Privada
+                <Lock className="w-3.5 h-3.5" />
+                Privada
               </button>
               <button
                 onClick={() => setClientViewMode('both')}
-                className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold transition-all shadow-sm ${
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all shadow-sm shrink-0 ${
                   clientViewMode === 'both'
                     ? 'bg-primary text-primary-foreground shadow-md'
                     : 'bg-secondary text-foreground hover:bg-accent border border-border'
                 }`}
               >
-                <Layers className="w-4 h-4" />
-                Ambas Áreas
+                <Layers className="w-3.5 h-3.5" />
+                Ambas
               </button>
             </div>
           </div>
