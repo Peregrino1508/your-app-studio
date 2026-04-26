@@ -255,13 +255,11 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
                       if (overlay) overlay.classList.add('hidden');
                     }}
                   />
-                  {/* Overlay para bloquear o botão de pop-out do Google Drive */}
+                  {/* Faixa preta opaca cobrindo a barra superior do Google Drive
+                      (que mostrava tempo/pop-out invertidos sobre o vídeo) */}
                   <div 
-                    className="absolute top-0 right-0 w-20 h-14 z-20"
-                    style={{ 
-                      pointerEvents: 'all',
-                      background: 'transparent'
-                    }}
+                    className="absolute top-0 left-0 right-0 h-14 z-20 bg-black"
+                    style={{ pointerEvents: 'all' }}
                     onClick={(e) => {
                       e.preventDefault();
                       e.stopPropagation();
