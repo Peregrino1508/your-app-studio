@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, User, LogIn, LogOut, Shield, HelpCircle, Settings, Database } from "lucide-react";
+import { ArrowLeft, User, LogIn, LogOut, Shield, Settings, Database } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
