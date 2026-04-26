@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
+import { Capacitor } from "@capacitor/core";
 import { Video } from "@/types/video";
 import { ArrowLeft, ThumbsUp, ThumbsDown, Share2, MoreHorizontal, Bell, BellOff, Maximize, Minimize, Gauge } from "lucide-react";
 import {
@@ -51,9 +52,19 @@ const formatSubscriberCount = (count: number): string => {
   return `${count} inscritos`;
 };
 
-const getGoogleDrivePreviewUrl = (url: string): string => {
+const getGoogleDriveFileId = (url: string): string | null => {
   const fileId = url.match(/\/file\/d\/([^/]+)/)?.[1] || url.match(/[?&]id=([^&]+)/)?.[1];
+  return fileId || null;
+};
+
+const getGoogleDrivePreviewUrl = (url: string): string => {
+  const fileId = getGoogleDriveFileId(url);
   return fileId ? `https://drive.google.com/file/d/${fileId}/preview` : url;
+};
+
+const getGoogleDriveDirectUrl = (url: string): string => {
+  const fileId = getGoogleDriveFileId(url);
+  return fileId ? `https://drive.google.com/uc?export=download&id=${fileId}` : url;
 };
 
 // Converte duração "MM:SS" ou "HH:MM:SS" para segundos
@@ -91,11 +102,14 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
   const [isBuffering, setIsBuffering] = useState(true);
   const [bufferProgress, setBufferProgress] = useState(0);
   const [isVideoReady, setIsVideoReady] = useState(false);
+  const [driveDirectFailed, setDriveDirectFailed] = useState(false);
   const videoContainerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const overlayTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const playbackSpeeds = [0.5, 0.75, 1, 1.15, 1.25, 1.5, 1.65, 2];
+  const isDriveVideo = video.videoUrl.includes("drive.google.com");
+  const shouldUseNativeDrivePlayer = isDriveVideo && Capacitor.isNativePlatform() && !driveDirectFailed;
 
   const handleSpeedChange = (speed: number) => {
     setPlaybackSpeed(speed);
@@ -116,6 +130,10 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
   };
 
   // Limpar timeout ao desmontar e listener de ESC
+  useEffect(() => {
+    setDriveDirectFailed(false);
+  }, [video.id]);
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && isCustomFullscreen) {
@@ -246,7 +264,33 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
                 <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
               </div>
               
-              {video.videoUrl.includes("drive.google.com") ? (
+              {shouldUseNativeDrivePlayer ? (
+                <video
+                  ref={videoRef}
+                  src={getGoogleDriveDirectUrl(video.videoUrl)}
+                  poster={video.thumbnail}
+                  controls
+                  preload="metadata"
+                  playsInline
+                  webkit-playsinline="true"
+                  className="absolute inset-0 w-full h-full object-contain bg-background"
+                  onLoadedData={(e) => {
+                    const overlay = e.currentTarget.closest('.bg-secondary')?.querySelector('.video-loading-overlay');
+                    if (overlay) overlay.classList.add('hidden');
+                    if (videoRef.current) {
+                      videoRef.current.playbackRate = playbackSpeed;
+                    }
+                  }}
+                  onPlaying={startTracking}
+                  onPause={stopTracking}
+                  onEnded={stopTracking}
+                  onError={() => {
+                    setDriveDirectFailed(true);
+                    const overlay = videoContainerRef.current?.querySelector('.video-loading-overlay');
+                    if (overlay) overlay.classList.add('hidden');
+                  }}
+                />
+              ) : isDriveVideo ? (
                 <div className="relative w-full h-full overflow-hidden bg-background">
                   <iframe
                     src={getGoogleDrivePreviewUrl(video.videoUrl)}
