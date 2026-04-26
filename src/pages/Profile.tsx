@@ -19,7 +19,6 @@ const Profile = () => {
 
   const menuItems = [
     { icon: User, label: "Seu canal", onClick: () => {} },
-    { icon: HelpCircle, label: "Ajuda e feedback", onClick: () => {} },
   ];
 
   return (
