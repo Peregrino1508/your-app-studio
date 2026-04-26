@@ -243,15 +243,14 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
               
               {video.videoUrl.includes("drive.google.com") ? (
                 <div className="relative w-full h-full overflow-hidden">
-                  {/* Iframe deslocado para cima para esconder a barra superior do Drive
-                      (que mostrava tempo/pop-out invertidos sobre o vídeo).
-                      Aumentamos a altura proporcionalmente para não cortar o vídeo. */}
+                  {/* Iframe reposicionado para deixar o conteúdo do Drive mais baixo
+                      e manter a barra nativa fora da área útil do player. */}
                   <iframe
                     src={video.videoUrl}
                     className="absolute left-0 w-full"
                     style={{
-                      top: '-110px',
-                      height: 'calc(100% + 170px)',
+                      top: '-55px',
+                      height: 'calc(100% + 130px)',
                       border: 'none',
                     }}
                     allow="autoplay; encrypted-media; accelerometer; gyroscope"
