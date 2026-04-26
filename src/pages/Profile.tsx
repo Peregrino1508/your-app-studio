@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, User, LogIn, LogOut, Shield, HelpCircle, Settings, Database } from "lucide-react";
+import { ArrowLeft, User, LogIn, LogOut, Shield, Settings, Database } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -19,7 +19,6 @@ const Profile = () => {
 
   const menuItems = [
     { icon: User, label: "Seu canal", onClick: () => {} },
-    { icon: HelpCircle, label: "Ajuda e feedback", onClick: () => {} },
   ];
 
   return (
@@ -95,15 +94,6 @@ const Profile = () => {
               {/* Notificações */}
               <NotificationSettings />
 
-              {/* Ajuda e feedback */}
-              <button
-                onClick={() => {}}
-                className="w-full flex items-center gap-4 px-4 py-3 rounded-lg hover:bg-accent transition-colors text-left"
-              >
-                <HelpCircle className="w-5 h-5 text-muted-foreground" />
-                <span className="flex-1">Ajuda e feedback</span>
-              </button>
-              
               {/* Configurações com UserSettingsDialog */}
               <UserSettingsDialog 
                 userId={user.id} 
