@@ -23,7 +23,10 @@ const VideoCard = ({ video, onClick }: VideoCardProps) => {
       onClick={() => onClick(video)}
     >
       {/* Thumbnail */}
-      <div className="relative aspect-video rounded-xl overflow-hidden bg-secondary mb-3">
+      <div
+        className="relative aspect-video rounded-xl overflow-hidden bg-secondary mb-3 border border-primary/70"
+        style={{ boxShadow: '0 0 6px hsl(var(--primary) / 0.7), 0 0 12px hsl(var(--primary) / 0.4)' }}
+      >
         <img
           src={video.thumbnail}
           alt={video.title}
