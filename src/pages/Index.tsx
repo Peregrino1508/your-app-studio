@@ -489,7 +489,7 @@ const Index = () => {
                 }`}
               >
                 <Globe className="w-4 h-4" />
-                Área Publica
+                Área Pública
               </button>
               <button
                 onClick={() => setClientViewMode('private')}
@@ -529,7 +529,7 @@ const Index = () => {
                 <span className="text-xs text-muted-foreground">(Área Privada)</span>
               )}
               {currentClient.access_mode === 'public_only' && (
-                <span className="text-xs text-muted-foreground">(Área Publica)</span>
+                <span className="text-xs text-muted-foreground">(Área Pública)</span>
               )}
               <UserSettingsDialog userId={user?.id || ""} userEmail={user?.email || ""} userName={currentClient.name} />
             </div>
@@ -555,7 +555,7 @@ const Index = () => {
                   }`}
                 >
                   <Globe className="w-4 h-4" />
-                  Área Publica
+                  Área Pública
                 </button>
               </div>
             )}
@@ -585,7 +585,7 @@ const Index = () => {
             {userAccessMode === 'public_only' && (
               <span className="ml-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
                 <Globe className="w-3 h-3" />
-                Área Publica
+                Área Pública
               </span>
             )}
             {userAccessMode === 'both' && (
@@ -617,7 +617,7 @@ const Index = () => {
                 }`}
               >
                 <Globe className="w-4 h-4" />
-                Área Publica
+                Área Pública
               </button>
             </div>
           )}
@@ -752,7 +752,7 @@ const Index = () => {
                 <TabsList className="grid w-full grid-cols-3 mb-4">
                   <TabsTrigger value="public" className="flex items-center gap-2">
                     <Globe className="w-4 h-4" />
-                    Área Publica ({adminPublicVideos.length})
+                    Área Pública ({adminPublicVideos.length})
                   </TabsTrigger>
                   <TabsTrigger value="private" className="flex items-center gap-2">
                     <Lock className="w-4 h-4" />

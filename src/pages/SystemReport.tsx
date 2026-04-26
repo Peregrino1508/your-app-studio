@@ -37,7 +37,7 @@ const SystemReport = () => {
         { label: "Editar vídeo", desc: "Alterar título, descrição, canal, série, temporada, episódio" },
         { label: "Excluir vídeo", desc: "Remover permanentemente" },
         { label: "Categorias", desc: "Classificar vídeos por categoria" },
-        { label: "Área Publica/Privada", desc: "Mover vídeos entre áreas" },
+        { label: "Área Pública/Privada", desc: "Mover vídeos entre áreas" },
         { label: "Visualizar por área", desc: "Tabs separadas para vídeos públicos e privados" },
       ]
     },
