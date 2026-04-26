@@ -250,8 +250,8 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
                     src={video.videoUrl}
                     className="absolute left-0 w-full"
                     style={{
-                      top: '-56px',
-                      height: 'calc(100% + 56px)',
+                      top: '-110px',
+                      height: 'calc(100% + 170px)',
                       border: 'none',
                     }}
                     allow="autoplay; encrypted-media; accelerometer; gyroscope"
