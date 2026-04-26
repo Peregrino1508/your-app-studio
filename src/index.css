@@ -129,4 +129,59 @@
   .chip-active {
     @apply bg-foreground text-background;
   }
+
+  /* Neon border that travels around the thumbnail */
+  .neon-border {
+    position: relative;
+    border-radius: 0.75rem;
+    isolation: isolate;
+  }
+  .neon-border::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    padding: 1.5px;
+    border-radius: inherit;
+    background: conic-gradient(
+      from var(--neon-angle, 0deg),
+      transparent 0deg,
+      #ffffff 60deg,
+      #b026ff 120deg,
+      #ffffff 180deg,
+      #b026ff 240deg,
+      transparent 360deg
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+            mask-composite: exclude;
+    pointer-events: none;
+    animation: neon-spin 3s linear infinite;
+    filter: drop-shadow(0 0 4px rgba(176, 38, 255, 0.8))
+            drop-shadow(0 0 6px rgba(255, 255, 255, 0.5));
+  }
 }
+
+@property --neon-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes neon-spin {
+  to {
+    --neon-angle: 360deg;
+  }
+}
+
+/* Fallback for browsers without @property: rotate the pseudo-element */
+@supports not (background: conic-gradient(from 0deg, red, blue)) {
+  .neon-border::before {
+    animation: neon-rotate 3s linear infinite;
+  }
+}
+@keyframes neon-rotate {
+  to { transform: rotate(360deg); }
+}
+
