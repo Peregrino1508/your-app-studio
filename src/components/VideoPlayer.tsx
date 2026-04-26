@@ -249,7 +249,7 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
                     src={video.videoUrl}
                     className="absolute left-0 w-full"
                     style={{
-                      top: '-55px',
+                      top: '-70px',
                       height: 'calc(100% + 130px)',
                       border: 'none',
                     }}
