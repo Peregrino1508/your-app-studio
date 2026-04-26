@@ -51,6 +51,11 @@ const formatSubscriberCount = (count: number): string => {
   return `${count} inscritos`;
 };
 
+const getGoogleDrivePreviewUrl = (url: string): string => {
+  const fileId = url.match(/\/file\/d\/([^/]+)/)?.[1] || url.match(/[?&]id=([^&]+)/)?.[1];
+  return fileId ? `https://drive.google.com/file/d/${fileId}/preview` : url;
+};
+
 // Converte duração "MM:SS" ou "HH:MM:SS" para segundos
 const parseDurationToSeconds = (duration: string): number => {
   if (!duration) return 0;
@@ -243,15 +248,14 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
               
               {video.videoUrl.includes("drive.google.com") ? (
                 <div className="relative w-full h-full overflow-hidden bg-background">
-                  {/* Mantém o iframe no eixo original para preservar enquadramento e controles.
-                      A faixa superior apenas mascara a UI do Drive sem deslocar o vídeo. */}
                   <iframe
-                    src={video.videoUrl}
+                    src={getGoogleDrivePreviewUrl(video.videoUrl)}
+                    title={video.title}
                     className="absolute inset-0 w-full h-full"
                     style={{
                       border: 'none',
                     }}
-                    allow="autoplay; encrypted-media; accelerometer; gyroscope"
+                    allow="autoplay; fullscreen; encrypted-media; accelerometer; gyroscope; picture-in-picture"
                     allowFullScreen
                     loading="eager"
                     referrerPolicy="no-referrer-when-downgrade"
@@ -259,15 +263,6 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
                       const overlay = e.currentTarget.closest('.bg-secondary')?.querySelector('.video-loading-overlay');
                       if (overlay) overlay.classList.add('hidden');
                     }}
-                  />
-                  <div className="absolute inset-x-0 top-0 h-8 bg-background z-20 pointer-events-none" />
-                  {/* Bloqueia cliques no canto superior direito (botão pop-out do Drive). */}
-                  <div
-                    className="absolute top-0 right-0 w-20 h-10 z-30"
-                    style={{ pointerEvents: 'all', background: 'transparent' }}
-                    onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
-                    onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); }}
-                    onTouchStart={(e) => { e.preventDefault(); e.stopPropagation(); }}
                   />
                 </div>
               ) : video.videoUrl.includes("mega.nz/embed") ? (
