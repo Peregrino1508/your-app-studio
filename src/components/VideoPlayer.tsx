@@ -242,15 +242,13 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
               </div>
               
               {video.videoUrl.includes("drive.google.com") ? (
-                <div className="relative w-full h-full overflow-hidden">
-                  {/* Iframe reposicionado para deixar o conteúdo do Drive mais baixo
-                      e manter a barra nativa fora da área útil do player. */}
+                <div className="relative w-full h-full overflow-hidden bg-background">
+                  {/* Mantém o iframe no eixo original para preservar enquadramento e controles.
+                      A faixa superior apenas mascara a UI do Drive sem deslocar o vídeo. */}
                   <iframe
                     src={video.videoUrl}
-                    className="absolute left-0 w-full"
+                    className="absolute inset-0 w-full h-full"
                     style={{
-                      top: '-65px',
-                      height: 'calc(100% + 65px)',
                       border: 'none',
                     }}
                     allow="autoplay; encrypted-media; accelerometer; gyroscope"
@@ -262,10 +260,10 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
                       if (overlay) overlay.classList.add('hidden');
                     }}
                   />
-                  {/* Bloqueia cliques no canto superior direito (botão pop-out do Drive,
-                      caso ainda fique parcialmente visível) */}
+                  <div className="absolute inset-x-0 top-0 h-8 bg-background z-20 pointer-events-none" />
+                  {/* Bloqueia cliques no canto superior direito (botão pop-out do Drive). */}
                   <div
-                    className="absolute top-0 right-0 w-20 h-10 z-20"
+                    className="absolute top-0 right-0 w-20 h-10 z-30"
                     style={{ pointerEvents: 'all', background: 'transparent' }}
                     onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
                     onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); }}
