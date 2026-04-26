@@ -520,42 +520,42 @@ const Index = () => {
 
       {/* Client View Mode Toggle - Only for clients */}
       {currentClient && !isLoadingClient && (
-        <div className="px-4 py-2 border-b border-border bg-muted/30">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-sm">
-              <Lock className="w-4 h-4 text-primary" />
-              <span className="font-medium text-foreground">Olá, {currentClient.name}!</span>
+        <div className="px-3 py-2 border-b border-border bg-muted/30">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div className="flex items-center gap-2 text-sm flex-wrap">
+              <Lock className="w-4 h-4 text-primary shrink-0" />
+              <span className="font-medium text-foreground truncate">Olá, {currentClient.name}!</span>
               {currentClient.access_mode === 'private_only' && (
-                <span className="text-xs text-muted-foreground">(Área Privada)</span>
+                <span className="text-xs text-muted-foreground">(Privada)</span>
               )}
               {currentClient.access_mode === 'public_only' && (
-                <span className="text-xs text-muted-foreground">(Área Pública)</span>
+                <span className="text-xs text-muted-foreground">(Pública)</span>
               )}
               <UserSettingsDialog userId={user?.id || ""} userEmail={user?.email || ""} userName={currentClient.name} />
             </div>
             {canToggleViews && (
-              <div className="flex gap-3">
+              <div className="flex gap-2 overflow-x-auto hide-scrollbar -mx-1 px-1">
                 <button
                   onClick={() => setClientViewMode('private')}
-                  className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold transition-all shadow-sm ${
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all shadow-sm shrink-0 ${
                     clientViewMode === 'private'
                       ? 'bg-primary text-primary-foreground shadow-md'
                       : 'bg-secondary text-foreground hover:bg-accent border border-border'
                   }`}
                 >
-                  <Lock className="w-4 h-4" />
-                  Área Privada
+                  <Lock className="w-3.5 h-3.5" />
+                  Privada
                 </button>
                 <button
                   onClick={() => setClientViewMode('public')}
-                  className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold transition-all shadow-sm ${
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition-all shadow-sm shrink-0 ${
                     clientViewMode === 'public'
                       ? 'bg-primary text-primary-foreground shadow-md'
                       : 'bg-secondary text-foreground hover:bg-accent border border-border'
                   }`}
                 >
-                  <Globe className="w-4 h-4" />
-                  Área Pública
+                  <Globe className="w-3.5 h-3.5" />
+                  Pública
                 </button>
               </div>
             )}
