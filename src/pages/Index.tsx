@@ -480,7 +480,7 @@ const Index = () => {
         <div className="w-full bg-background px-3 sm:px-4 lg:px-6 py-3">
           <div
             className="w-full overflow-hidden rounded-2xl bg-muted"
-            style={{ aspectRatio: "6.2 / 1" }}
+            style={{ aspectRatio: "2048 / 360" }}
           >
             <img
               src={appSettings.platform_banner}
