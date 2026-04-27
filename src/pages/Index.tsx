@@ -835,6 +835,10 @@ const Index = () => {
                     viewMode="both"
                   />
                 </TabsContent>
+
+                <TabsContent value="banner">
+                  <BannerSettings />
+                </TabsContent>
               </Tabs>
             </div>
           </>
