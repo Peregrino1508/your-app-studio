@@ -9,7 +9,7 @@ import UserRegistrationAdmin from "@/components/UserRegistrationAdmin";
 import ClientRegistrationAdmin from "@/components/ClientRegistrationAdmin";
 import AllUsersAdmin from "@/components/AllUsersAdmin";
 import UserSettingsDialog from "@/components/UserSettingsDialog";
-
+import MercadoPagoSettings from "@/components/MercadoPagoSettings";
 
 interface AppSidebarProps {
   isOpen: boolean;
@@ -162,9 +162,16 @@ const AppSidebar = ({ isOpen, onClose, showManager, onToggleManager, onGoHome }:
             {/* 2cm space */}
             <div className="h-8" />
 
-            {/* Cadastrar Cliente */}
+            {/* Cadastrar Cliente — oculto, mantido no código para preservar fluxo */}
+            {false && (
+              <div className="px-2">
+                <ClientRegistrationAdmin />
+              </div>
+            )}
+
+            {/* Mercado Pago */}
             <div className="px-2">
-              <ClientRegistrationAdmin />
+              <MercadoPagoSettings />
             </div>
 
             {/* Todos os Usuários */}
