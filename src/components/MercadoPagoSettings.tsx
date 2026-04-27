@@ -6,8 +6,16 @@ import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { toast } from "sonner";
-import { CreditCard, Copy, Globe, Lock, Layers, Eye, EyeOff, ShieldCheck } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { CreditCard, Copy, Globe, Lock, Layers, Eye, EyeOff, ShieldCheck, CheckCircle2, XCircle, AlertTriangle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type AccessMode = "public_only" | "private_only" | "both";
@@ -24,6 +32,14 @@ const ACCESS_OPTIONS: { value: AccessMode; label: string; icon: any }[] = [
   { value: "both", label: "Ambas", icon: Layers },
 ];
 
+type PopupKind = "success" | "error" | "warning";
+interface PopupState {
+  open: boolean;
+  kind: PopupKind;
+  title: string;
+  message: string;
+}
+
 const MercadoPagoSettings = () => {
   const [open, setOpen] = useState(false);
   const [plans, setPlans] = useState<Plan[]>([]);
@@ -31,6 +47,12 @@ const MercadoPagoSettings = () => {
   const [userId, setUserId] = useState("");
   const [accessToken, setAccessToken] = useState("");
   const [showToken, setShowToken] = useState(false);
+  const [popup, setPopup] = useState<PopupState>({
+    open: false, kind: "success", title: "", message: "",
+  });
+
+  const showPopup = (kind: PopupKind, title: string, message: string) =>
+    setPopup({ open: true, kind, title, message });
 
   const projectRef = import.meta.env.VITE_SUPABASE_PROJECT_ID;
   const webhookUrl = `https://${projectRef}.supabase.co/functions/v1/mp-webhook`;
@@ -49,13 +71,23 @@ const MercadoPagoSettings = () => {
 
   useEffect(() => { if (open) load(); }, [open]);
 
+  const labelFor = (key: string) =>
+    key === "mp_access_token" ? "Access Token"
+    : key === "mp_public_key" ? "Public Key"
+    : key === "mp_user_id" ? "User ID"
+    : key;
+
   const saveSetting = async (key: string, value: string) => {
     const trimmed = (value || "").trim();
+    const label = labelFor(key);
     if (!trimmed) {
-      toast.error("Preencha o valor antes de salvar");
+      showPopup(
+        "warning",
+        "Mercado Pago não cadastrado",
+        `O campo "${label}" está vazio. Preencha o valor antes de salvar.`,
+      );
       return;
     }
-    // Verifica se já existe
     const { data: existing, error: selErr } = await supabase
       .from("app_settings")
       .select("id")
@@ -63,7 +95,7 @@ const MercadoPagoSettings = () => {
       .maybeSingle();
     if (selErr) {
       console.error("[mp settings] select error:", selErr);
-      toast.error(`Erro ao consultar: ${selErr.message}`);
+      showPopup("error", "Erro ao consultar credenciais", selErr.message);
       return;
     }
     if (existing?.id) {
@@ -73,7 +105,7 @@ const MercadoPagoSettings = () => {
         .eq("id", existing.id);
       if (updErr) {
         console.error("[mp settings] update error:", updErr);
-        toast.error(`Erro ao salvar: ${updErr.message}`);
+        showPopup("error", `Erro ao salvar ${label}`, updErr.message);
         return;
       }
     } else {
@@ -82,18 +114,24 @@ const MercadoPagoSettings = () => {
         .insert({ key, value: trimmed });
       if (insErr) {
         console.error("[mp settings] insert error:", insErr);
-        toast.error(`Erro ao salvar: ${insErr.message}`);
+        showPopup("error", `Erro ao salvar ${label}`, insErr.message);
         return;
       }
     }
-    // Recarrega para confirmar persistência
     await load();
-    toast.success("Salvo com sucesso!");
+    showPopup(
+      "success",
+      "Credencial salva!",
+      `${label} foi gravado com sucesso no Mercado Pago.`,
+    );
   };
 
   const updatePlan = async (id: string, patch: Partial<Plan>) => {
     const { error } = await supabase.from("mp_plans").update(patch).eq("id", id);
-    if (error) return toast.error(error.message);
+    if (error) {
+      showPopup("error", "Erro ao atualizar plano", error.message);
+      return;
+    }
     setPlans((prev) => prev.map((p) => (p.id === id ? { ...p, ...patch } : p)));
   };
 
@@ -114,7 +152,7 @@ const MercadoPagoSettings = () => {
               <Input readOnly value={webhookUrl} />
               <Button size="icon" variant="outline" onClick={() => {
                 navigator.clipboard.writeText(webhookUrl);
-                toast.success("Copiado!");
+                showPopup("success", "URL copiada", "A URL do webhook foi copiada para a área de transferência.");
               }}><Copy className="w-4 h-4" /></Button>
             </div>
             <p className="text-xs text-muted-foreground mt-2">
@@ -237,6 +275,27 @@ const MercadoPagoSettings = () => {
           <p className="text-sm">Link público para clientes: <code>/assinar</code></p>
         </Card>
       </DialogContent>
+
+      <AlertDialog open={popup.open} onOpenChange={(o) => setPopup((p) => ({ ...p, open: o }))}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2">
+              {popup.kind === "success" && <CheckCircle2 className="w-5 h-5 text-green-500" />}
+              {popup.kind === "error" && <XCircle className="w-5 h-5 text-destructive" />}
+              {popup.kind === "warning" && <AlertTriangle className="w-5 h-5 text-amber-500" />}
+              {popup.title}
+            </AlertDialogTitle>
+            <AlertDialogDescription className="whitespace-pre-line">
+              {popup.message}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogAction onClick={() => setPopup((p) => ({ ...p, open: false }))}>
+              OK
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Dialog>
   );
 };
