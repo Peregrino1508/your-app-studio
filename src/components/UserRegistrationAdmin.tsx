@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { UserPlus, Eye, EyeOff, Loader2 } from "lucide-react";
+import { UserPlus, Eye, EyeOff, Loader2, Copy, Check, Link2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -38,6 +38,26 @@ const UserRegistrationAdmin = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
+  const signupLink = `${window.location.origin}/auth?mode=signup`;
+
+  const handleCopyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(signupLink);
+      setLinkCopied(true);
+      toast({
+        title: "Link copiado!",
+        description: "Envie este link para o novo usuário se cadastrar.",
+      });
+      setTimeout(() => setLinkCopied(false), 2500);
+    } catch {
+      toast({
+        title: "Não foi possível copiar",
+        description: signupLink,
+        variant: "destructive",
+      });
+    }
+  };
   const [formData, setFormData] = useState<UserFormData>({
     firstName: "",
     lastName: "",
@@ -390,6 +410,34 @@ const UserRegistrationAdmin = () => {
             {errors.confirmPassword && (
               <p className="text-xs text-destructive">{errors.confirmPassword}</p>
             )}
+          </div>
+
+          {/* Link de auto-cadastro */}
+          <div className="pt-4 border-t border-border space-y-2">
+            <Label className="flex items-center gap-2 text-sm">
+              <Link2 className="w-4 h-4" />
+              Link de auto-cadastro
+            </Label>
+            <p className="text-xs text-muted-foreground">
+              Envie este link para que o usuário se cadastre. O cadastro entrará no fluxo normal de aprovação.
+            </p>
+            <div className="flex gap-2">
+              <Input
+                value={signupLink}
+                readOnly
+                onFocus={(e) => e.target.select()}
+                className="text-xs"
+              />
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                onClick={handleCopyLink}
+                title="Copiar link"
+              >
+                {linkCopied ? <Check className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />}
+              </Button>
+            </div>
           </div>
 
           {/* Submit Button */}
