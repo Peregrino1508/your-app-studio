@@ -331,44 +331,9 @@ export type Database = {
         }
         Relationships: []
       }
-      mp_plan_channels: {
-        Row: {
-          channel_id: string
-          created_at: string
-          id: string
-          plan_id: string
-        }
-        Insert: {
-          channel_id: string
-          created_at?: string
-          id?: string
-          plan_id: string
-        }
-        Update: {
-          channel_id?: string
-          created_at?: string
-          id?: string
-          plan_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "mp_plan_channels_channel_id_fkey"
-            columns: ["channel_id"]
-            isOneToOne: false
-            referencedRelation: "channels"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "mp_plan_channels_plan_id_fkey"
-            columns: ["plan_id"]
-            isOneToOne: false
-            referencedRelation: "mp_plans"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       mp_plans: {
         Row: {
+          access_mode: string
           created_at: string
           duration_days: number
           id: string
@@ -379,6 +344,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          access_mode?: string
           created_at?: string
           duration_days?: number
           id?: string
@@ -389,6 +355,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          access_mode?: string
           created_at?: string
           duration_days?: number
           id?: string
