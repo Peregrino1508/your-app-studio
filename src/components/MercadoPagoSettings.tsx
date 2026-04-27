@@ -58,10 +58,20 @@ const MercadoPagoSettings = () => {
   const webhookUrl = `https://${projectRef}.supabase.co/functions/v1/mp-webhook`;
 
   const load = async () => {
-    const [{ data: pData }, { data: sData }] = await Promise.all([
+    const [{ data: pData, error: pError }, { data: sData, error: sError }] = await Promise.all([
       supabase.from("mp_plans").select("*").order("price_cents"),
       supabase.from("app_settings").select("key,value").in("key", ["mp_public_key", "mp_user_id", "mp_access_token"]),
     ]);
+    if (pError) {
+      console.error("[mp settings] plans load error:", pError);
+      showPopup("error", "Erro ao carregar planos", pError.message);
+      return;
+    }
+    if (sError) {
+      console.error("[mp settings] credentials load error:", sError);
+      showPopup("error", "Erro ao carregar credenciais", sError.message);
+      return;
+    }
     setPlans((pData || []) as Plan[]);
     const map = Object.fromEntries((sData || []).map((r: any) => [r.key, r.value]));
     setPublicKey(map.mp_public_key || "");
