@@ -170,6 +170,12 @@ const Auth = () => {
           if (error.message.includes("already registered")) {
             throw new Error("Este email já está cadastrado");
           }
+          if (error.message.toLowerCase().includes("weak") || error.message.toLowerCase().includes("known to be")) {
+            throw new Error("Esta senha é muito fraca ou já foi vazada em outros sites. Por favor, escolha uma senha mais forte (use letras maiúsculas, minúsculas, números e símbolos).");
+          }
+          if (error.message.toLowerCase().includes("password should be at least")) {
+            throw new Error("A senha deve ter no mínimo 6 caracteres.");
+          }
           throw error;
         }
 
