@@ -52,7 +52,7 @@ const BannerSettings = () => {
     } else {
       toast({
         title: "Erro ao enviar banner",
-        description: result.error,
+        description: "error" in result ? result.error : undefined,
         variant: "destructive",
       });
     }
