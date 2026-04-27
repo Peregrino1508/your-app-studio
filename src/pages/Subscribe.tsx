@@ -170,20 +170,6 @@ const Subscribe = () => {
     );
   }
 
-  if (status === "success") {
-    return (
-      <div className="min-h-screen flex items-center justify-center p-4">
-        <Card className="p-8 max-w-md text-center">
-          <Check className="w-16 h-16 mx-auto text-green-500 mb-4" />
-          <h1 className="text-2xl font-bold mb-2">Pagamento recebido!</h1>
-          <p className="text-muted-foreground mb-4">
-            Sua conta foi criada. Aguarde a aprovação do administrador para acessar a plataforma com o e-mail e senha que você cadastrou.
-          </p>
-          <Button onClick={() => (window.location.href = "/auth")}>Ir para login</Button>
-        </Card>
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-screen p-4 md:p-8">
