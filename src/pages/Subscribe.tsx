@@ -67,6 +67,7 @@ const Subscribe = () => {
   const [confirmPassword, setConfirmPassword] = useState("");
 
   const status = params.get("status");
+  const [redirectCountdown, setRedirectCountdown] = useState(5);
 
   useEffect(() => {
     supabase.from("mp_plans").select("*").eq("is_active", true).order("price_cents")
@@ -76,6 +77,23 @@ const Subscribe = () => {
         if (list[0]) setSelected(list[0].tier);
       });
   }, []);
+
+  // Redireciona para login quando pagamento foi recebido (success ou pending)
+  useEffect(() => {
+    if (status === "success" || status === "pending") {
+      const interval = setInterval(() => {
+        setRedirectCountdown((prev) => {
+          if (prev <= 1) {
+            clearInterval(interval);
+            window.location.href = "/auth";
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+      return () => clearInterval(interval);
+    }
+  }, [status]);
 
   const handlePay = async () => {
     const validation = signupSchema.safeParse({
@@ -134,33 +152,24 @@ const Subscribe = () => {
     );
   }
 
-  if (status === "pending") {
+  if (status === "pending" || status === "success") {
     return (
       <div className="min-h-screen flex items-center justify-center p-4">
         <Card className="p-8 max-w-md text-center">
-          <h1 className="text-2xl font-bold mb-2">Pagamento em análise</h1>
-          <p className="text-muted-foreground">
-            Assim que for aprovado, o administrador será notificado e seu acesso será liberado.
+          <Check className="w-16 h-16 mx-auto text-green-500 mb-4" />
+          <h1 className="text-2xl font-bold mb-2">Pagamento efetuado com sucesso!</h1>
+          <p className="text-muted-foreground mb-4">
+            Sua conta foi criada. Aguarde a aprovação do administrador para acessar a plataforma com o e-mail e senha que você cadastrou.
           </p>
+          <p className="text-sm text-muted-foreground mb-4">
+            Redirecionando para a tela de login em <span className="font-bold text-primary">{redirectCountdown}</span> segundos...
+          </p>
+          <Button onClick={() => (window.location.href = "/auth")}>Ir para login agora</Button>
         </Card>
       </div>
     );
   }
 
-  if (status === "success") {
-    return (
-      <div className="min-h-screen flex items-center justify-center p-4">
-        <Card className="p-8 max-w-md text-center">
-          <Check className="w-16 h-16 mx-auto text-green-500 mb-4" />
-          <h1 className="text-2xl font-bold mb-2">Pagamento recebido!</h1>
-          <p className="text-muted-foreground mb-4">
-            Sua conta foi criada. Aguarde a aprovação do administrador para acessar a plataforma com o e-mail e senha que você cadastrou.
-          </p>
-          <Button onClick={() => (window.location.href = "/auth")}>Ir para login</Button>
-        </Card>
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-screen p-4 md:p-8">
