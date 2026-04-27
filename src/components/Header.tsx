@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useAppSettings } from "@/hooks/useAppSettings";
 import { useTheme } from "@/hooks/useTheme";
 import AppSidebar from "./AppSidebar";
+import AdminNotificationBell from "./AdminNotificationBell";
 import r6tubeLogo from "@/assets/r6tube-logo.png";
 
 interface HeaderProps {
@@ -88,6 +89,7 @@ const Header = ({ onSearch, showManager, onToggleManager, onGoHome, hideSearch }
 
           {/* Actions */}
           <div className="flex items-center gap-2">
+            <AdminNotificationBell />
             <button 
               className="p-2 hover:bg-accent rounded-full transition-colors"
               onClick={toggleTheme}
