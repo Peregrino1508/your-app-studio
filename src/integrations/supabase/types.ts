@@ -283,6 +283,123 @@ export type Database = {
         }
         Relationships: []
       }
+      mp_payments: {
+        Row: {
+          amount_cents: number
+          created_at: string
+          email: string
+          expires_at: string | null
+          id: string
+          mp_payment_id: string | null
+          mp_preference_id: string | null
+          name: string
+          paid_at: string | null
+          plan_tier: string
+          status: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          amount_cents: number
+          created_at?: string
+          email: string
+          expires_at?: string | null
+          id?: string
+          mp_payment_id?: string | null
+          mp_preference_id?: string | null
+          name: string
+          paid_at?: string | null
+          plan_tier: string
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          amount_cents?: number
+          created_at?: string
+          email?: string
+          expires_at?: string | null
+          id?: string
+          mp_payment_id?: string | null
+          mp_preference_id?: string | null
+          name?: string
+          paid_at?: string | null
+          plan_tier?: string
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      mp_plan_channels: {
+        Row: {
+          channel_id: string
+          created_at: string
+          id: string
+          plan_id: string
+        }
+        Insert: {
+          channel_id: string
+          created_at?: string
+          id?: string
+          plan_id: string
+        }
+        Update: {
+          channel_id?: string
+          created_at?: string
+          id?: string
+          plan_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mp_plan_channels_channel_id_fkey"
+            columns: ["channel_id"]
+            isOneToOne: false
+            referencedRelation: "channels"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mp_plan_channels_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "mp_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mp_plans: {
+        Row: {
+          created_at: string
+          duration_days: number
+          id: string
+          is_active: boolean
+          name: string
+          price_cents: number
+          tier: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          duration_days?: number
+          id?: string
+          is_active?: boolean
+          name: string
+          price_cents?: number
+          tier: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          duration_days?: number
+          id?: string
+          is_active?: boolean
+          name?: string
+          price_cents?: number
+          tier?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       notification_settings: {
         Row: {
           created_at: string
