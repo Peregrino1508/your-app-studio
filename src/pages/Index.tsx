@@ -6,12 +6,14 @@ import CategoryChips from "@/components/CategoryChips";
 import VideoCard from "@/components/VideoCard";
 import VideoPlayer from "@/components/VideoPlayer";
 import VideoManagerAdmin from "@/components/VideoManagerAdmin";
+import BannerSettings from "@/components/BannerSettings";
 import UserSettingsDialog from "@/components/UserSettingsDialog";
 import { MfaSetup } from "@/components/MfaSetup";
 import { MfaVerify } from "@/components/MfaVerify";
 
 import { categories } from "@/data/mockVideos";
 import { useVideosDB } from "@/hooks/useVideosDB";
+import { useAppSettings } from "@/hooks/useAppSettings";
 import { useAuth } from "@/hooks/useAuth";
 import { useChannels } from "@/hooks/useChannels";
 import { useUserSubscriptions } from "@/hooks/useUserSubscriptions";
@@ -21,7 +23,7 @@ import { useCurrentClient } from "@/hooks/useClients";
 import { useCurrentUserAccess } from "@/hooks/useCurrentUserAccess";
 import { Video } from "@/types/video";
 import { toast } from "@/hooks/use-toast";
-import { Loader2, Tv, Film, ChevronLeft, ChevronRight, Lock, Globe, Layers } from "lucide-react";
+import { Loader2, Tv, Film, ChevronLeft, ChevronRight, Lock, Globe, Layers, ImageIcon } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import PendingApproval from "@/pages/PendingApproval";
 
@@ -71,6 +73,7 @@ const Index = () => {
   }, [searchParams, setSearchParams]);
 
   const { videos, isLoading: isLoadingVideos, addVideo, updateVideo, deleteVideo } = useVideosDB();
+  const { settings: appSettings } = useAppSettings();
   const { user, isAdmin, isApproved, isLoading: isAuthLoading, mfaEnrolled, mfaVerified, refreshMfaStatus, setMfaAsVerified } = useAuth();
   const { channels } = useChannels();
   const { subscribedChannelIds } = useUserSubscriptions(user?.id);
@@ -113,7 +116,7 @@ const Index = () => {
     : [];
 
   // State for admin video view mode (public vs private vs both)
-  const [adminVideoViewMode, setAdminVideoViewMode] = useState<'public' | 'private' | 'both'>('public');
+  const [adminVideoViewMode, setAdminVideoViewMode] = useState<'public' | 'private' | 'both' | 'banner'>('public');
 
   // Helper to get effective video visibility (considers video's own visibility and channel's)
   const getEffectiveVisibility = (video: Video) => {
@@ -471,7 +474,20 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-secondary/30">
       <Header onSearch={handleSearch} showManager={showManager} onToggleManager={() => setShowManager(!showManager)} onGoHome={handleGoHome} />
-      
+
+      {/* Homepage Banner - full width, YouTube-style. Hidden in admin manager view. */}
+      {appSettings.platform_banner && !showManager && (
+        <div className="w-full bg-background">
+          <img
+            src={appSettings.platform_banner}
+            alt="Banner da plataforma"
+            className="w-full h-auto object-cover block"
+            style={{ aspectRatio: "2560 / 423" }}
+            loading="eager"
+          />
+        </div>
+      )}
+
       {/* Admin View Mode Toggle - For admins outside manager panel */}
       {isAdmin && !showManager && !currentClient && (
         <div className="px-3 py-2 border-b border-border bg-muted/30">
@@ -748,8 +764,8 @@ const Index = () => {
           <>
             
             <div className="bg-card rounded-lg border border-border p-4 mb-4">
-              <Tabs value={adminVideoViewMode} onValueChange={(v) => setAdminVideoViewMode(v as 'public' | 'private' | 'both')}>
-                <TabsList className="grid w-full grid-cols-3 mb-4">
+              <Tabs value={adminVideoViewMode} onValueChange={(v) => setAdminVideoViewMode(v as 'public' | 'private' | 'both' | 'banner')}>
+                <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 mb-4">
                   <TabsTrigger value="public" className="flex items-center gap-2">
                     <Globe className="w-4 h-4" />
                     Área Pública ({adminPublicVideos.length})
@@ -761,6 +777,10 @@ const Index = () => {
                   <TabsTrigger value="both" className="flex items-center gap-2">
                     <Layers className="w-4 h-4" />
                     Ambas ({adminBothVideos.length})
+                  </TabsTrigger>
+                  <TabsTrigger value="banner" className="flex items-center gap-2">
+                    <ImageIcon className="w-4 h-4" />
+                    Banner
                   </TabsTrigger>
                 </TabsList>
                 
@@ -814,6 +834,10 @@ const Index = () => {
                     selectedClientId={null}
                     viewMode="both"
                   />
+                </TabsContent>
+
+                <TabsContent value="banner">
+                  <BannerSettings />
                 </TabsContent>
               </Tabs>
             </div>

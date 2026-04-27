@@ -1,0 +1,1 @@
+INSERT INTO public.app_settings (key, value) VALUES ('platform_banner', NULL) ON CONFLICT (key) DO NOTHING;
