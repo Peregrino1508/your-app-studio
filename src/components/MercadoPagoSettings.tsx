@@ -7,7 +7,7 @@ import { Card } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { CreditCard, Copy, Globe, Lock, Layers } from "lucide-react";
+import { CreditCard, Copy, Globe, Lock, Layers, Eye, EyeOff, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type AccessMode = "public_only" | "private_only" | "both";
@@ -27,16 +27,33 @@ const ACCESS_OPTIONS: { value: AccessMode; label: string; icon: any }[] = [
 const MercadoPagoSettings = () => {
   const [open, setOpen] = useState(false);
   const [plans, setPlans] = useState<Plan[]>([]);
+  const [publicKey, setPublicKey] = useState("");
+  const [userId, setUserId] = useState("");
+  const [accessToken, setAccessToken] = useState("");
+  const [showToken, setShowToken] = useState(false);
 
   const projectRef = import.meta.env.VITE_SUPABASE_PROJECT_ID;
   const webhookUrl = `https://${projectRef}.supabase.co/functions/v1/mp-webhook`;
 
   const load = async () => {
-    const { data } = await supabase.from("mp_plans").select("*").order("price_cents");
-    setPlans((data || []) as Plan[]);
+    const [{ data: pData }, { data: sData }] = await Promise.all([
+      supabase.from("mp_plans").select("*").order("price_cents"),
+      supabase.from("app_settings").select("key,value").in("key", ["mp_public_key", "mp_user_id", "mp_access_token"]),
+    ]);
+    setPlans((pData || []) as Plan[]);
+    const map = Object.fromEntries((sData || []).map((r: any) => [r.key, r.value]));
+    setPublicKey(map.mp_public_key || "");
+    setUserId(map.mp_user_id || "");
+    setAccessToken(map.mp_access_token || "");
   };
 
   useEffect(() => { if (open) load(); }, [open]);
+
+  const saveSetting = async (key: string, value: string) => {
+    const { error } = await supabase.from("app_settings").upsert({ key, value }, { onConflict: "key" });
+    if (error) return toast.error(error.message);
+    toast.success("Salvo!");
+  };
 
   const updatePlan = async (id: string, patch: Partial<Plan>) => {
     const { error } = await supabase.from("mp_plans").update(patch).eq("id", id);
@@ -54,21 +71,70 @@ const MercadoPagoSettings = () => {
       <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
         <DialogHeader><DialogTitle>Configurações do Mercado Pago</DialogTitle></DialogHeader>
 
-        <Card className="p-4">
-          <Label className="text-sm font-semibold">URL do Webhook (cole no painel do Mercado Pago)</Label>
-          <div className="flex gap-2 mt-2">
-            <Input readOnly value={webhookUrl} />
-            <Button size="icon" variant="outline" onClick={() => {
-              navigator.clipboard.writeText(webhookUrl);
-              toast.success("Copiado!");
-            }}><Copy className="w-4 h-4" /></Button>
+        <Card className="p-4 space-y-4">
+          <div>
+            <Label className="text-sm font-semibold">URL do Webhook (cole no painel do Mercado Pago)</Label>
+            <div className="flex gap-2 mt-2">
+              <Input readOnly value={webhookUrl} />
+              <Button size="icon" variant="outline" onClick={() => {
+                navigator.clipboard.writeText(webhookUrl);
+                toast.success("Copiado!");
+              }}><Copy className="w-4 h-4" /></Button>
+            </div>
+            <p className="text-xs text-muted-foreground mt-2">
+              Mercado Pago → Suas integrações → Webhooks. Eventos: <code>payment</code>.
+            </p>
           </div>
-          <p className="text-xs text-muted-foreground mt-2">
-            Configure no Mercado Pago → Suas integrações → Webhooks. Eventos: <code>payment</code>.
-          </p>
-          <p className="text-xs text-muted-foreground mt-1">
-            As chaves <code>MERCADO_PAGO_ACCESS_TOKEN</code> e <code>MERCADO_PAGO_PUBLIC_KEY</code> devem ser adicionadas como segredos no painel da plataforma.
-          </p>
+
+          <div className="border-t pt-4 space-y-3">
+            <div className="flex items-center gap-2 text-sm font-semibold">
+              <ShieldCheck className="w-4 h-4 text-primary" />
+              Credenciais da sua conta Mercado Pago
+            </div>
+
+            <div>
+              <Label className="text-xs">Access Token (privado)</Label>
+              <div className="flex gap-2 mt-1">
+                <Input
+                  type={showToken ? "text" : "password"}
+                  placeholder="APP_USR-..."
+                  value={accessToken}
+                  onChange={(e) => setAccessToken(e.target.value)}
+                />
+                <Button size="icon" variant="outline" onClick={() => setShowToken((v) => !v)}>
+                  {showToken ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </Button>
+                <Button onClick={() => saveSetting("mp_access_token", accessToken)}>Salvar</Button>
+              </div>
+              <p className="text-xs text-amber-500 mt-1">
+                ⚠️ Chave secreta. Não compartilhe. Use sempre o token de produção quando for cobrar de verdade.
+              </p>
+            </div>
+
+            <div>
+              <Label className="text-xs">Public Key</Label>
+              <div className="flex gap-2 mt-1">
+                <Input
+                  placeholder="APP_USR-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+                  value={publicKey}
+                  onChange={(e) => setPublicKey(e.target.value)}
+                />
+                <Button onClick={() => saveSetting("mp_public_key", publicKey)}>Salvar</Button>
+              </div>
+            </div>
+
+            <div>
+              <Label className="text-xs">User ID (número da conta MP)</Label>
+              <div className="flex gap-2 mt-1">
+                <Input
+                  placeholder="123456789"
+                  value={userId}
+                  onChange={(e) => setUserId(e.target.value)}
+                />
+                <Button onClick={() => saveSetting("mp_user_id", userId)}>Salvar</Button>
+              </div>
+            </div>
+          </div>
         </Card>
 
         <div className="space-y-4">

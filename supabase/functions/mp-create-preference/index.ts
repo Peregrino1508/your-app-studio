@@ -22,15 +22,18 @@ Deno.serve(async (req) => {
 
     const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
     const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const MP_TOKEN = Deno.env.get("MERCADO_PAGO_ACCESS_TOKEN");
+    const admin = createClient(SUPABASE_URL, SERVICE_ROLE);
+
+    // Token: prioriza o que o admin colou no painel; cai pro segredo se vazio
+    const { data: tokenRow } = await admin
+      .from("app_settings").select("value").eq("key", "mp_access_token").maybeSingle();
+    const MP_TOKEN = (tokenRow?.value && tokenRow.value.trim()) || Deno.env.get("MERCADO_PAGO_ACCESS_TOKEN");
 
     if (!MP_TOKEN) {
-      return new Response(JSON.stringify({ error: "Mercado Pago não configurado. O administrador precisa adicionar o Access Token." }), {
+      return new Response(JSON.stringify({ error: "Mercado Pago não configurado. Configure o Access Token no painel." }), {
         status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
-
-    const admin = createClient(SUPABASE_URL, SERVICE_ROLE);
 
     // Buscar plano
     const { data: plan, error: planErr } = await admin
