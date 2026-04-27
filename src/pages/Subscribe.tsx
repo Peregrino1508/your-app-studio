@@ -67,6 +67,7 @@ const Subscribe = () => {
   const [confirmPassword, setConfirmPassword] = useState("");
 
   const status = params.get("status");
+  const [redirectCountdown, setRedirectCountdown] = useState(5);
 
   useEffect(() => {
     supabase.from("mp_plans").select("*").eq("is_active", true).order("price_cents")
@@ -76,6 +77,23 @@ const Subscribe = () => {
         if (list[0]) setSelected(list[0].tier);
       });
   }, []);
+
+  // Redireciona para login quando pagamento foi recebido (success ou pending)
+  useEffect(() => {
+    if (status === "success" || status === "pending") {
+      const interval = setInterval(() => {
+        setRedirectCountdown((prev) => {
+          if (prev <= 1) {
+            clearInterval(interval);
+            window.location.href = "/auth";
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+      return () => clearInterval(interval);
+    }
+  }, [status]);
 
   const handlePay = async () => {
     const validation = signupSchema.safeParse({
