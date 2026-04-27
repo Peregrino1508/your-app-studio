@@ -163,6 +163,15 @@ const Auth = () => {
           password,
           options: {
             emailRedirectTo: `${window.location.origin}/`,
+            data: {
+              first_name: firstName.trim(),
+              last_name: lastName.trim(),
+              address: address.trim(),
+              cep: cep.trim(),
+              neighborhood: neighborhood.trim(),
+              state: state.trim().toUpperCase(),
+              phone: phone || "",
+            },
           },
         });
         
@@ -179,12 +188,12 @@ const Auth = () => {
           throw error;
         }
 
-        // Create profile after signup
-        // Note: user_status is automatically created as 'pending' by database trigger
-        if (data.user) {
-          const { error: profileError } = await supabase
+        // Profile is automatically created by the database trigger from signup metadata.
+        // Fallback: try to insert profile if a session was established (e.g. auto-confirm enabled).
+        if (data.user && data.session) {
+          await supabase
             .from("profiles")
-            .insert({
+            .upsert({
               user_id: data.user.id,
               first_name: firstName.trim(),
               last_name: lastName.trim(),
@@ -193,11 +202,7 @@ const Auth = () => {
               neighborhood: neighborhood.trim() || null,
               state: state.trim().toUpperCase() || null,
               phone: phone || null,
-            });
-
-          if (profileError) {
-            console.error("Error creating profile:", profileError);
-          }
+            }, { onConflict: 'user_id' });
         }
         
         toast({ 
