@@ -55,15 +55,12 @@ Deno.serve(async (req) => {
     }).eq("user_id", userId).eq("status", "pending");
 
     if (status === "approved" && plan) {
-      // Vincula canais do plano ao usuário
-      const { data: planChannels } = await admin
-        .from("mp_plan_channels").select("channel_id").eq("plan_id", plan.id);
-      if (planChannels?.length) {
-        const rows = planChannels.map((c) => ({ user_id: userId, channel_id: c.channel_id }));
-        await admin.from("user_channels").upsert(rows, { onConflict: "user_id,channel_id", ignoreDuplicates: true });
-      }
+      // Define a área de acesso do usuário conforme o plano (pública / privada / ambas)
+      await admin.from("user_access_settings").upsert(
+        { user_id: userId, access_mode: plan.access_mode },
+        { onConflict: "user_id" }
+      );
       // Mantém status pending para cair no fluxo de aprovação do admin
-      // (não muda user_status — admin aprova manualmente como hoje)
     }
 
     return new Response("ok", { status: 200, headers: corsHeaders });
