@@ -32,6 +32,7 @@ const App = () => (
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/auth" element={<Auth />} />
+          <Route path="/assinar" element={<Subscribe />} />
           <Route path="/pending-approval" element={<PendingApproval />} />
           <Route path="/search" element={<Search />} />
           <Route path="/create" element={<Create />} />
