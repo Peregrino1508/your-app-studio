@@ -155,6 +155,11 @@ const Auth = () => {
           if (error.message.includes("Invalid login credentials")) {
             throw new Error("Email ou senha incorretos");
           }
+          if (error.message.toLowerCase().includes("email not confirmed")) {
+            setShowEmailConfirmDialog(true);
+            setIsLoading(false);
+            return;
+          }
           throw error;
         }
         
