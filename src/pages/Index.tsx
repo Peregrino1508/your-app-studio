@@ -764,8 +764,8 @@ const Index = () => {
           <>
             
             <div className="bg-card rounded-lg border border-border p-4 mb-4">
-              <Tabs value={adminVideoViewMode} onValueChange={(v) => setAdminVideoViewMode(v as 'public' | 'private' | 'both')}>
-                <TabsList className="grid w-full grid-cols-3 mb-4">
+              <Tabs value={adminVideoViewMode} onValueChange={(v) => setAdminVideoViewMode(v as 'public' | 'private' | 'both' | 'banner')}>
+                <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 mb-4">
                   <TabsTrigger value="public" className="flex items-center gap-2">
                     <Globe className="w-4 h-4" />
                     Área Pública ({adminPublicVideos.length})
@@ -777,6 +777,10 @@ const Index = () => {
                   <TabsTrigger value="both" className="flex items-center gap-2">
                     <Layers className="w-4 h-4" />
                     Ambas ({adminBothVideos.length})
+                  </TabsTrigger>
+                  <TabsTrigger value="banner" className="flex items-center gap-2">
+                    <ImageIcon className="w-4 h-4" />
+                    Banner
                   </TabsTrigger>
                 </TabsList>
                 
