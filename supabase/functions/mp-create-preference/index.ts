@@ -12,7 +12,11 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    const { name, email, password, plan_tier } = await req.json();
+    const body = await req.json();
+    const {
+      name, email, password, plan_tier,
+      first_name, last_name, phone, address, cep, neighborhood, state,
+    } = body;
 
     if (!name || !email || !password || !plan_tier) {
       return new Response(JSON.stringify({ error: "Campos obrigatórios faltando" }), {
@@ -47,7 +51,17 @@ Deno.serve(async (req) => {
     // Criar usuário (ainda sem aprovação — o webhook libera)
     const { data: created, error: createErr } = await admin.auth.admin.createUser({
       email, password, email_confirm: true,
-      user_metadata: { name, pending_payment: true },
+      user_metadata: {
+        name,
+        first_name: first_name || name,
+        last_name: last_name || "",
+        phone: phone || "",
+        address: address || "",
+        cep: cep || "",
+        neighborhood: neighborhood || "",
+        state: state || "",
+        pending_payment: true,
+      },
     });
     if (createErr || !created.user) {
       return new Response(JSON.stringify({ error: createErr?.message || "Erro ao criar usuário" }), {
@@ -55,6 +69,18 @@ Deno.serve(async (req) => {
       });
     }
     const userId = created.user.id;
+
+    // Upsert profile com todos os dados (caso o trigger não preencha tudo)
+    await admin.from("profiles").upsert({
+      user_id: userId,
+      first_name: (first_name || name)?.toString().trim() || null,
+      last_name: last_name?.toString().trim() || null,
+      phone: phone || null,
+      address: address?.toString().trim() || null,
+      cep: cep?.toString().trim() || null,
+      neighborhood: neighborhood?.toString().trim() || null,
+      state: (state ? state.toString().trim().toUpperCase() : null) || null,
+    }, { onConflict: "user_id" });
 
     // Define status como pending (não aprovado até o pagamento)
     await admin.from("user_status").insert({ user_id: userId, status: "pending" });
