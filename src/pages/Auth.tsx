@@ -430,6 +430,27 @@ const Auth = () => {
           </div>
         </CardContent>
       </Card>
+
+      <Dialog open={showEmailConfirmDialog} onOpenChange={setShowEmailConfirmDialog}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
+              <Mail className="h-7 w-7 text-primary" />
+            </div>
+            <DialogTitle className="text-center text-xl">Confirme seu e-mail</DialogTitle>
+            <DialogDescription className="text-center text-base pt-2">
+              Por favor, enviamos um e-mail de confirmação para o e-mail cadastrado. Acesse o seu e-mail e confirme o seu cadastro.
+              <br /><br />
+              Obrigado!
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="sm:justify-center">
+            <Button onClick={() => setShowEmailConfirmDialog(false)} className="w-full sm:w-auto">
+              Entendi
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
