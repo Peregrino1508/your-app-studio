@@ -22,7 +22,7 @@ import { useCurrentClient } from "@/hooks/useClients";
 import { useCurrentUserAccess } from "@/hooks/useCurrentUserAccess";
 import { Video } from "@/types/video";
 import { toast } from "@/hooks/use-toast";
-import { Loader2, Tv, Film, ChevronLeft, ChevronRight, Lock, Globe, Layers } from "lucide-react";
+import { Loader2, Tv, Film, ChevronLeft, ChevronRight, Lock, Globe, Layers, ImageIcon } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import PendingApproval from "@/pages/PendingApproval";
 
