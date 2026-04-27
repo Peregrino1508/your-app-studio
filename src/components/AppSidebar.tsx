@@ -169,6 +169,11 @@ const AppSidebar = ({ isOpen, onClose, showManager, onToggleManager, onGoHome }:
               </div>
             )}
 
+            {/* Mercado Pago */}
+            <div className="px-2">
+              <MercadoPagoSettings />
+            </div>
+
             {/* Todos os Usuários */}
             <div className="px-2 mt-1">
               <AllUsersAdmin />
