@@ -144,77 +144,44 @@ const UserRegistrationAdmin = () => {
     setIsLoading(true);
 
     try {
-      // Create user via Supabase Auth
-      const { data: authData, error: authError } = await supabase.auth.signUp({
-        email: formData.email,
-        password: formData.password,
-        options: {
-          emailRedirectTo: `${window.location.origin}/`,
-          data: {
-            first_name: formData.firstName,
-            last_name: formData.lastName,
-          },
+      // Use admin edge function so the admin's session is preserved
+      // and the profile/status are written with service-role privileges.
+      const { data, error } = await supabase.functions.invoke("admin-create-user", {
+        body: {
+          email: formData.email,
+          password: formData.password,
+          firstName: formData.firstName,
+          lastName: formData.lastName,
+          phone: formData.phone || null,
+          address: formData.address || null,
+          cep: formData.cep || null,
+          neighborhood: formData.neighborhood || null,
+          state: formData.state ? formData.state.toUpperCase() : null,
         },
       });
 
-      if (authError) {
-        if (authError.message.includes("already registered")) {
-          toast({
-            title: "Email já cadastrado",
-            description: "Este email já está sendo usado por outro usuário.",
-            variant: "destructive",
-          });
-        } else {
-          throw authError;
-        }
+      if (error) throw error;
+      if (data?.error) {
+        toast({
+          title: "Erro ao cadastrar usuário",
+          description: data.error,
+          variant: "destructive",
+        });
         return;
       }
 
-      if (authData.user) {
-        // Create profile for the user
-        const { error: profileError } = await supabase
-          .from("profiles")
-          .insert({
-            user_id: authData.user.id,
-            first_name: formData.firstName,
-            last_name: formData.lastName,
-            phone: formData.phone || null,
-            address: formData.address || null,
-            cep: formData.cep || null,
-            neighborhood: formData.neighborhood || null,
-            state: formData.state?.toUpperCase() || null,
-          });
+      toast({
+        title: "Usuário cadastrado!",
+        description: `${formData.firstName} ${formData.lastName} foi cadastrado e aprovado automaticamente.`,
+      });
 
-        if (profileError) {
-          console.error("Error creating profile:", profileError);
-        }
-
-        // Update user_status to APPROVED (trigger creates as 'pending', admin registration = auto-approved)
-        const { error: statusError } = await supabase
-          .from("user_status")
-          .update({
-            status: "approved",
-            approved_at: new Date().toISOString(),
-          })
-          .eq("user_id", authData.user.id);
-
-        if (statusError) {
-          console.error("Error updating user status:", statusError);
-        }
-
-        toast({
-          title: "Usuário cadastrado!",
-          description: `${formData.firstName} ${formData.lastName} foi cadastrado e aprovado automaticamente.`,
-        });
-
-        resetForm();
-        setOpen(false);
-      }
-    } catch (error) {
+      resetForm();
+      setOpen(false);
+    } catch (error: any) {
       console.error("Error registering user:", error);
       toast({
         title: "Erro ao cadastrar usuário",
-        description: "Ocorreu um erro ao criar o usuário. Tente novamente.",
+        description: error?.message || "Ocorreu um erro ao criar o usuário. Tente novamente.",
         variant: "destructive",
       });
     } finally {
