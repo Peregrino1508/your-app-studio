@@ -412,6 +412,34 @@ const UserRegistrationAdmin = () => {
             )}
           </div>
 
+          {/* Link de auto-cadastro */}
+          <div className="pt-4 border-t border-border space-y-2">
+            <Label className="flex items-center gap-2 text-sm">
+              <Link2 className="w-4 h-4" />
+              Link de auto-cadastro
+            </Label>
+            <p className="text-xs text-muted-foreground">
+              Envie este link para que o usuário se cadastre. O cadastro entrará no fluxo normal de aprovação.
+            </p>
+            <div className="flex gap-2">
+              <Input
+                value={signupLink}
+                readOnly
+                onFocus={(e) => e.target.select()}
+                className="text-xs"
+              />
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                onClick={handleCopyLink}
+                title="Copiar link"
+              >
+                {linkCopied ? <Check className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />}
+              </Button>
+            </div>
+          </div>
+
           {/* Submit Button */}
           <div className="flex gap-2 pt-4">
             <Button
