@@ -46,7 +46,6 @@ Deno.serve(async (req) => {
 
     if (!userId) return new Response("no user", { status: 200 });
 
-    const admin = createClient(SUPABASE_URL, SERVICE_ROLE);
 
     // Atualiza pagamento
     const { data: plan } = await admin.from("mp_plans").select("*").eq("tier", planTier).single();
