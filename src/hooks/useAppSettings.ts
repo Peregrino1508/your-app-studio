@@ -5,12 +5,14 @@ import { toast } from "@/hooks/use-toast";
 export interface AppSettings {
   platform_name: string;
   platform_logo: string | null;
+  platform_banner: string | null;
 }
 
 export const useAppSettings = () => {
   const [settings, setSettings] = useState<AppSettings>({
     platform_name: "MeuTube",
     platform_logo: null,
+    platform_banner: null,
   });
   const [isLoading, setIsLoading] = useState(true);
 
