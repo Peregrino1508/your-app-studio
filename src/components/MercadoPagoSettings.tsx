@@ -5,40 +5,35 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { CreditCard, Copy } from "lucide-react";
+import { CreditCard, Copy, Globe, Lock, Layers } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+type AccessMode = "public_only" | "private_only" | "both";
 
 interface Plan {
   id: string; tier: string; name: string;
   price_cents: number; duration_days: number; is_active: boolean;
+  access_mode: AccessMode;
 }
-interface Channel { id: string; name: string }
+
+const ACCESS_OPTIONS: { value: AccessMode; label: string; icon: any }[] = [
+  { value: "public_only", label: "Pública", icon: Globe },
+  { value: "private_only", label: "Privada", icon: Lock },
+  { value: "both", label: "Ambas", icon: Layers },
+];
 
 const MercadoPagoSettings = () => {
   const [open, setOpen] = useState(false);
   const [plans, setPlans] = useState<Plan[]>([]);
-  const [channels, setChannels] = useState<Channel[]>([]);
-  const [planChannels, setPlanChannels] = useState<Record<string, Set<string>>>({});
 
   const projectRef = import.meta.env.VITE_SUPABASE_PROJECT_ID;
   const webhookUrl = `https://${projectRef}.supabase.co/functions/v1/mp-webhook`;
 
   const load = async () => {
-    const [{ data: p }, { data: c }, { data: pc }] = await Promise.all([
-      supabase.from("mp_plans").select("*").order("price_cents"),
-      supabase.from("channels").select("id,name").order("name"),
-      supabase.from("mp_plan_channels").select("plan_id,channel_id"),
-    ]);
-    setPlans((p || []) as Plan[]);
-    setChannels((c || []) as Channel[]);
-    const map: Record<string, Set<string>> = {};
-    (pc || []).forEach((r: any) => {
-      if (!map[r.plan_id]) map[r.plan_id] = new Set();
-      map[r.plan_id].add(r.channel_id);
-    });
-    setPlanChannels(map);
+    const { data } = await supabase.from("mp_plans").select("*").order("price_cents");
+    setPlans((data || []) as Plan[]);
   };
 
   useEffect(() => { if (open) load(); }, [open]);
@@ -47,22 +42,6 @@ const MercadoPagoSettings = () => {
     const { error } = await supabase.from("mp_plans").update(patch).eq("id", id);
     if (error) return toast.error(error.message);
     setPlans((prev) => prev.map((p) => (p.id === id ? { ...p, ...patch } : p)));
-  };
-
-  const toggleChannel = async (planId: string, channelId: string, checked: boolean) => {
-    if (checked) {
-      await supabase.from("mp_plan_channels").insert({ plan_id: planId, channel_id: channelId });
-    } else {
-      await supabase.from("mp_plan_channels").delete().match({ plan_id: planId, channel_id: channelId });
-    }
-    setPlanChannels((prev) => {
-      const next = { ...prev };
-      if (!next[planId]) next[planId] = new Set();
-      const s = new Set(next[planId]);
-      checked ? s.add(channelId) : s.delete(channelId);
-      next[planId] = s;
-      return next;
-    });
   };
 
   return (
@@ -124,18 +103,28 @@ const MercadoPagoSettings = () => {
               </div>
 
               <div>
-                <Label className="text-xs mb-2 block">Canais incluídos neste plano</Label>
-                <div className="grid grid-cols-2 gap-2 max-h-40 overflow-y-auto border rounded p-2">
-                  {channels.map((ch) => {
-                    const checked = planChannels[plan.id]?.has(ch.id) || false;
+                <Label className="text-xs mb-2 block">Área de acesso liberada por este plano</Label>
+                <div className="flex gap-2 flex-wrap">
+                  {ACCESS_OPTIONS.map((opt) => {
+                    const Icon = opt.icon;
+                    const active = plan.access_mode === opt.value;
                     return (
-                      <label key={ch.id} className="flex items-center gap-2 text-sm cursor-pointer">
-                        <Checkbox checked={checked} onCheckedChange={(v) => toggleChannel(plan.id, ch.id, !!v)} />
-                        {ch.name}
-                      </label>
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => updatePlan(plan.id, { access_mode: opt.value })}
+                        className={cn(
+                          "flex items-center gap-2 px-4 py-2 rounded-md border text-sm transition-colors",
+                          active
+                            ? "bg-primary text-primary-foreground border-primary"
+                            : "bg-background hover:bg-muted border-border"
+                        )}
+                      >
+                        <Icon className="w-4 h-4" />
+                        {opt.label}
+                      </button>
                     );
                   })}
-                  {channels.length === 0 && <span className="text-xs text-muted-foreground">Nenhum canal cadastrado.</span>}
                 </div>
               </div>
             </Card>
