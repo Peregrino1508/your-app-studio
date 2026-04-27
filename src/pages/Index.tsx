@@ -13,6 +13,7 @@ import { MfaVerify } from "@/components/MfaVerify";
 
 import { categories } from "@/data/mockVideos";
 import { useVideosDB } from "@/hooks/useVideosDB";
+import { useAppSettings } from "@/hooks/useAppSettings";
 import { useAuth } from "@/hooks/useAuth";
 import { useChannels } from "@/hooks/useChannels";
 import { useUserSubscriptions } from "@/hooks/useUserSubscriptions";
