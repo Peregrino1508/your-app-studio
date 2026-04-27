@@ -152,7 +152,7 @@ const MercadoPagoSettings = () => {
               <Input readOnly value={webhookUrl} />
               <Button size="icon" variant="outline" onClick={() => {
                 navigator.clipboard.writeText(webhookUrl);
-                toast.success("Copiado!");
+                showPopup("success", "URL copiada", "A URL do webhook foi copiada para a área de transferência.");
               }}><Copy className="w-4 h-4" /></Button>
             </div>
             <p className="text-xs text-muted-foreground mt-2">
