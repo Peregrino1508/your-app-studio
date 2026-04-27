@@ -74,20 +74,29 @@ export const useAppSettings = () => {
   };
 
   const uploadLogo = async (file: File) => {
+    return uploadAsset(file, 'logo', 'platform_logo');
+  };
+
+  const uploadBanner = async (file: File) => {
+    return uploadAsset(file, 'banner', 'platform_banner');
+  };
+
+  const uploadAsset = async (file: File, prefix: string, settingKey: 'platform_logo' | 'platform_banner') => {
     try {
       const fileExt = file.name.split('.').pop()?.toLowerCase();
-      
-      if (fileExt !== 'png' && fileExt !== 'jpg' && fileExt !== 'jpeg') {
-        throw new Error("Formato inválido. Use PNG ou JPEG.");
+
+      if (fileExt !== 'png' && fileExt !== 'jpg' && fileExt !== 'jpeg' && fileExt !== 'webp') {
+        throw new Error("Formato inválido. Use PNG, JPEG ou WEBP.");
       }
 
-      if (file.size > 2 * 1024 * 1024) {
-        throw new Error("Arquivo muito grande. Máximo 2MB.");
+      const maxSize = prefix === 'banner' ? 5 * 1024 * 1024 : 2 * 1024 * 1024;
+      if (file.size > maxSize) {
+        throw new Error(`Arquivo muito grande. Máximo ${maxSize / 1024 / 1024}MB.`);
       }
 
-      const fileName = `logo-${Date.now()}.${fileExt}`;
+      const fileName = `${prefix}-${Date.now()}.${fileExt}`;
 
-      const { data, error } = await supabase.storage
+      const { error } = await supabase.storage
         .from('platform-assets')
         .upload(fileName, file, { upsert: true });
 
@@ -97,11 +106,11 @@ export const useAppSettings = () => {
         .from('platform-assets')
         .getPublicUrl(fileName);
 
-      await updateSetting('platform_logo', publicUrl);
+      await updateSetting(settingKey, publicUrl);
 
       return { success: true, url: publicUrl };
     } catch (error: any) {
-      console.error("Error uploading logo:", error);
+      console.error("Error uploading asset:", error);
       return { success: false, error: error.message };
     }
   };
@@ -111,6 +120,7 @@ export const useAppSettings = () => {
     isLoading,
     updateSetting,
     uploadLogo,
+    uploadBanner,
     refetch: fetchSettings,
   };
 };
