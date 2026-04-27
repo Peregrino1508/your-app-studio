@@ -194,43 +194,43 @@ const Subscribe = () => {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <Label>Nome *</Label>
-                <Input value={firstName} onChange={(e) => setFirstName(e.target.value)} placeholder="João" maxLength={50} />
+                <Input value={firstName} onChange={(e) => setFirstName(e.target.value)} placeholder="João" maxLength={50} autoComplete="off" />
               </div>
               <div>
                 <Label>Sobrenome *</Label>
-                <Input value={lastName} onChange={(e) => setLastName(e.target.value)} placeholder="Silva" maxLength={50} />
+                <Input value={lastName} onChange={(e) => setLastName(e.target.value)} placeholder="Silva" maxLength={50} autoComplete="off" />
               </div>
             </div>
 
             <div>
               <Label>E-mail *</Label>
-              <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="seu@email.com" />
+              <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="seu@email.com" autoComplete="off" />
             </div>
 
             <div>
               <Label>Telefone com DDD</Label>
-              <Input value={phone} onChange={(e) => setPhone(formatPhone(e.target.value))} placeholder="(11) 99999-9999" maxLength={15} />
+              <Input value={phone} onChange={(e) => setPhone(formatPhone(e.target.value))} placeholder="(11) 99999-9999" maxLength={15} autoComplete="off" />
             </div>
 
             <div>
               <Label>Endereço</Label>
-              <Input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Rua, número" maxLength={200} />
+              <Input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Rua, número" maxLength={200} autoComplete="off" />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <Label>CEP</Label>
-                <Input value={cep} onChange={(e) => setCep(formatCep(e.target.value))} placeholder="00000-000" maxLength={9} />
+                <Input value={cep} onChange={(e) => setCep(formatCep(e.target.value))} placeholder="00000-000" maxLength={9} autoComplete="off" />
               </div>
               <div>
                 <Label>Bairro</Label>
-                <Input value={neighborhood} onChange={(e) => setNeighborhood(e.target.value)} placeholder="Centro" maxLength={100} />
+                <Input value={neighborhood} onChange={(e) => setNeighborhood(e.target.value)} placeholder="Centro" maxLength={100} autoComplete="off" />
               </div>
             </div>
 
             <div>
               <Label>Estado (UF)</Label>
-              <Input value={state} onChange={(e) => setState(e.target.value.toUpperCase())} placeholder="SP" maxLength={2} />
+              <Input value={state} onChange={(e) => setState(e.target.value.toUpperCase())} placeholder="SP" maxLength={2} autoComplete="off" />
             </div>
 
             <div>
@@ -242,6 +242,7 @@ const Subscribe = () => {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Mínimo 6 caracteres"
                   className="pr-10"
+                  autoComplete="new-password"
                 />
                 <button type="button" onClick={() => setShowPwd(!showPwd)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground" tabIndex={-1}>
                   {showPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -258,6 +259,7 @@ const Subscribe = () => {
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Repita a senha"
                   className="pr-10"
+                  autoComplete="new-password"
                 />
                 <button type="button" onClick={() => setShowPwd2(!showPwd2)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground" tabIndex={-1}>
                   {showPwd2 ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
