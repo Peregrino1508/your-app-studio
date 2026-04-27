@@ -6,7 +6,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { toast } from "sonner";
-import { Check, Loader2 } from "lucide-react";
+import { Check, Loader2, Eye, EyeOff } from "lucide-react";
+import { z } from "zod";
 
 interface Plan {
   id: string;
@@ -16,14 +17,54 @@ interface Plan {
   duration_days: number;
 }
 
+const formatPhone = (value: string) => {
+  const numbers = value.replace(/\D/g, "");
+  if (numbers.length <= 2) return numbers.length ? `(${numbers}` : "";
+  if (numbers.length <= 7) return `(${numbers.slice(0, 2)}) ${numbers.slice(2)}`;
+  if (numbers.length <= 11) return `(${numbers.slice(0, 2)}) ${numbers.slice(2, 7)}-${numbers.slice(7)}`;
+  return `(${numbers.slice(0, 2)}) ${numbers.slice(2, 7)}-${numbers.slice(7, 11)}`;
+};
+
+const formatCep = (value: string) => {
+  const numbers = value.replace(/\D/g, "");
+  if (numbers.length <= 5) return numbers;
+  return `${numbers.slice(0, 5)}-${numbers.slice(5, 8)}`;
+};
+
+const signupSchema = z.object({
+  firstName: z.string().trim().min(2, "Nome deve ter no mínimo 2 caracteres").max(50),
+  lastName: z.string().trim().min(2, "Sobrenome deve ter no mínimo 2 caracteres").max(50),
+  email: z.string().trim().email("Email inválido"),
+  phone: z.string().regex(/^\(\d{2}\)\s?\d{4,5}-?\d{4}$/, "Telefone inválido. Use (XX) XXXXX-XXXX").optional().or(z.literal("")),
+  address: z.string().max(200).optional().or(z.literal("")),
+  cep: z.string().regex(/^\d{5}-?\d{3}$/, "CEP inválido. Use 00000-000").optional().or(z.literal("")),
+  neighborhood: z.string().max(100).optional().or(z.literal("")),
+  state: z.string().max(2).optional().or(z.literal("")),
+  password: z.string().min(6, "Senha deve ter no mínimo 6 caracteres"),
+  confirmPassword: z.string().min(6, "Confirme a senha"),
+}).refine((d) => d.password === d.confirmPassword, {
+  message: "As senhas não coincidem",
+  path: ["confirmPassword"],
+});
+
 const Subscribe = () => {
   const [params] = useSearchParams();
   const [plans, setPlans] = useState<Plan[]>([]);
   const [selected, setSelected] = useState<string>("");
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showPwd, setShowPwd] = useState(false);
+  const [showPwd2, setShowPwd2] = useState(false);
+
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [address, setAddress] = useState("");
+  const [cep, setCep] = useState("");
+  const [neighborhood, setNeighborhood] = useState("");
+  const [state, setState] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
 
   const status = params.get("status");
 
@@ -37,18 +78,33 @@ const Subscribe = () => {
   }, []);
 
   const handlePay = async () => {
-    if (!name || !email || !password || !selected) {
-      toast.error("Preencha todos os campos");
+    const validation = signupSchema.safeParse({
+      firstName, lastName, email, phone, address, cep, neighborhood, state, password, confirmPassword,
+    });
+    if (!validation.success) {
+      toast.error(validation.error.errors[0].message);
       return;
     }
-    if (password.length < 6) {
-      toast.error("Senha deve ter no mínimo 6 caracteres");
+    if (!selected) {
+      toast.error("Selecione um plano");
       return;
     }
     setLoading(true);
     try {
       const { data, error } = await supabase.functions.invoke("mp-create-preference", {
-        body: { name, email, password, plan_tier: selected },
+        body: {
+          name: `${firstName.trim()} ${lastName.trim()}`,
+          first_name: firstName.trim(),
+          last_name: lastName.trim(),
+          email: email.trim(),
+          password,
+          phone: phone || "",
+          address: address.trim(),
+          cep: cep.trim(),
+          neighborhood: neighborhood.trim(),
+          state: state.trim().toUpperCase(),
+          plan_tier: selected,
+        },
       });
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
@@ -132,26 +188,83 @@ const Subscribe = () => {
           ))}
         </div>
 
-        <Card className="p-6 max-w-lg mx-auto">
-          <h2 className="text-xl font-semibold mb-4">Seus dados de acesso</h2>
+        <Card className="p-6 max-w-2xl mx-auto">
+          <h2 className="text-xl font-semibold mb-4">Seus dados de cadastro</h2>
           <div className="space-y-4">
-            <div>
-              <Label>Nome completo</Label>
-              <Input value={name} onChange={(e) => setName(e.target.value)} />
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label>Nome *</Label>
+                <Input value={firstName} onChange={(e) => setFirstName(e.target.value)} placeholder="João" maxLength={50} />
+              </div>
+              <div>
+                <Label>Sobrenome *</Label>
+                <Input value={lastName} onChange={(e) => setLastName(e.target.value)} placeholder="Silva" maxLength={50} />
+              </div>
             </div>
+
             <div>
-              <Label>E-mail</Label>
-              <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+              <Label>E-mail *</Label>
+              <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="seu@email.com" />
             </div>
+
             <div>
-              <Label>Senha (você usará para fazer login)</Label>
-              <Input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Mínimo 6 caracteres"
-              />
+              <Label>Telefone com DDD</Label>
+              <Input value={phone} onChange={(e) => setPhone(formatPhone(e.target.value))} placeholder="(11) 99999-9999" maxLength={15} />
             </div>
+
+            <div>
+              <Label>Endereço</Label>
+              <Input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Rua, número" maxLength={200} />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label>CEP</Label>
+                <Input value={cep} onChange={(e) => setCep(formatCep(e.target.value))} placeholder="00000-000" maxLength={9} />
+              </div>
+              <div>
+                <Label>Bairro</Label>
+                <Input value={neighborhood} onChange={(e) => setNeighborhood(e.target.value)} placeholder="Centro" maxLength={100} />
+              </div>
+            </div>
+
+            <div>
+              <Label>Estado (UF)</Label>
+              <Input value={state} onChange={(e) => setState(e.target.value.toUpperCase())} placeholder="SP" maxLength={2} />
+            </div>
+
+            <div>
+              <Label>Senha * (você usará para fazer login)</Label>
+              <div className="relative">
+                <Input
+                  type={showPwd ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Mínimo 6 caracteres"
+                  className="pr-10"
+                />
+                <button type="button" onClick={() => setShowPwd(!showPwd)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground" tabIndex={-1}>
+                  {showPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <Label>Confirmar senha *</Label>
+              <div className="relative">
+                <Input
+                  type={showPwd2 ? "text" : "password"}
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="Repita a senha"
+                  className="pr-10"
+                />
+                <button type="button" onClick={() => setShowPwd2(!showPwd2)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground" tabIndex={-1}>
+                  {showPwd2 ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
+
             <Button onClick={handlePay} disabled={loading} className="w-full" size="lg">
               {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Pagar com Mercado Pago"}
             </Button>
