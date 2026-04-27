@@ -41,11 +41,18 @@ const formatPhone = (value: string) => {
 
 const Auth = () => {
   const navigate = useNavigate();
-  const [isLogin, setIsLogin] = useState(() => {
-    if (typeof window === "undefined") return true;
+
+  // Cadastro de cliente sempre passa pelo fluxo de pagamento (/assinar).
+  // /auth?mode=signup é redirecionado automaticamente.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
-    return params.get("mode") !== "signup";
-  });
+    if (params.get("mode") === "signup") {
+      navigate("/assinar", { replace: true });
+    }
+  }, [navigate]);
+
+  const [isLogin, setIsLogin] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -417,14 +424,18 @@ const Auth = () => {
             <button
               type="button"
               onClick={() => {
-                setIsLogin(!isLogin);
-                resetForm();
+                if (isLogin) {
+                  navigate("/assinar");
+                } else {
+                  setIsLogin(true);
+                  resetForm();
+                }
               }}
               className="text-sm text-muted-foreground hover:text-primary"
               disabled={isLoading}
             >
               {isLogin 
-                ? "Não tem conta? Criar uma" 
+                ? "Não tem conta? Assinar agora" 
                 : "Já tem conta? Entrar"}
             </button>
           </div>
