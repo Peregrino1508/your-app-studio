@@ -38,6 +38,26 @@ const UserRegistrationAdmin = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
+  const signupLink = `${window.location.origin}/auth?mode=signup`;
+
+  const handleCopyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(signupLink);
+      setLinkCopied(true);
+      toast({
+        title: "Link copiado!",
+        description: "Envie este link para o novo usuário se cadastrar.",
+      });
+      setTimeout(() => setLinkCopied(false), 2500);
+    } catch {
+      toast({
+        title: "Não foi possível copiar",
+        description: signupLink,
+        variant: "destructive",
+      });
+    }
+  };
   const [formData, setFormData] = useState<UserFormData>({
     firstName: "",
     lastName: "",
