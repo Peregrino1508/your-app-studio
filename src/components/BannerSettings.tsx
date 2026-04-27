@@ -118,8 +118,8 @@ const BannerSettings = () => {
         </div>
 
         <div className="text-xs text-muted-foreground space-y-1">
-          <p><strong>Tamanho recomendado (padrão YouTube):</strong> 2560 x 423 pixels</p>
-          <p><strong>Proporção:</strong> ~6:1 (banner panorâmico de ponta a ponta)</p>
+          <p><strong>Tamanho recomendado (padrão YouTube canal):</strong> 2048 x 330 pixels</p>
+          <p><strong>Proporção:</strong> 6.2:1 (banner panorâmico com bordas arredondadas)</p>
           <p><strong>Formatos aceitos:</strong> PNG, JPEG ou WEBP</p>
           <p><strong>Tamanho máximo:</strong> 5MB</p>
         </div>
