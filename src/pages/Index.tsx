@@ -7,6 +7,7 @@ import VideoCard from "@/components/VideoCard";
 import VideoPlayer from "@/components/VideoPlayer";
 import VideoManagerAdmin from "@/components/VideoManagerAdmin";
 import BannerSettings from "@/components/BannerSettings";
+import BannerCarousel from "@/components/BannerCarousel";
 import UserSettingsDialog from "@/components/UserSettingsDialog";
 import { MfaSetup } from "@/components/MfaSetup";
 import { MfaVerify } from "@/components/MfaVerify";
@@ -475,21 +476,13 @@ const Index = () => {
     <div className="min-h-screen bg-secondary/30">
       <Header onSearch={handleSearch} showManager={showManager} onToggleManager={() => setShowManager(!showManager)} onGoHome={handleGoHome} />
 
-      {/* Homepage Banner - YouTube channel-style with rounded corners. Hidden in admin manager view. */}
-      {appSettings.platform_banner && !showManager && (
-        <div className="w-full bg-background px-3 sm:px-4 lg:px-6 py-3">
-          <div
-            className="w-full overflow-hidden rounded-2xl bg-muted"
-            style={{ aspectRatio: "2048 / 360" }}
-          >
-            <img
-              src={appSettings.platform_banner}
-              alt="Banner da plataforma"
-              className="w-full h-full object-cover block"
-              loading="eager"
-            />
-          </div>
-        </div>
+      {/* Homepage Banner Carousel - hidden in admin manager view. */}
+      {!showManager && appSettings.platform_banners.length > 0 && (
+        <BannerCarousel
+          banners={appSettings.platform_banners}
+          intervalSeconds={appSettings.banner_interval_seconds}
+          effect={appSettings.banner_effect}
+        />
       )}
 
       {/* Admin View Mode Toggle - For admins outside manager panel */}
