@@ -275,6 +275,27 @@ const MercadoPagoSettings = () => {
           <p className="text-sm">Link público para clientes: <code>/assinar</code></p>
         </Card>
       </DialogContent>
+
+      <AlertDialog open={popup.open} onOpenChange={(o) => setPopup((p) => ({ ...p, open: o }))}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2">
+              {popup.kind === "success" && <CheckCircle2 className="w-5 h-5 text-green-500" />}
+              {popup.kind === "error" && <XCircle className="w-5 h-5 text-destructive" />}
+              {popup.kind === "warning" && <AlertTriangle className="w-5 h-5 text-amber-500" />}
+              {popup.title}
+            </AlertDialogTitle>
+            <AlertDialogDescription className="whitespace-pre-line">
+              {popup.message}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogAction onClick={() => setPopup((p) => ({ ...p, open: false }))}>
+              OK
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Dialog>
   );
 };
