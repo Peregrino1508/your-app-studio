@@ -7,6 +7,7 @@ import VideoCard from "@/components/VideoCard";
 import VideoPlayer from "@/components/VideoPlayer";
 import VideoManagerAdmin from "@/components/VideoManagerAdmin";
 import BannerSettings from "@/components/BannerSettings";
+import BannerCarousel from "@/components/BannerCarousel";
 import UserSettingsDialog from "@/components/UserSettingsDialog";
 import { MfaSetup } from "@/components/MfaSetup";
 import { MfaVerify } from "@/components/MfaVerify";
