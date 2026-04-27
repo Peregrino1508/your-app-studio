@@ -116,7 +116,7 @@ const Index = () => {
     : [];
 
   // State for admin video view mode (public vs private vs both)
-  const [adminVideoViewMode, setAdminVideoViewMode] = useState<'public' | 'private' | 'both'>('public');
+  const [adminVideoViewMode, setAdminVideoViewMode] = useState<'public' | 'private' | 'both' | 'banner'>('public');
 
   // Helper to get effective video visibility (considers video's own visibility and channel's)
   const getEffectiveVisibility = (video: Video) => {
