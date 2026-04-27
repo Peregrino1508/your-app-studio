@@ -152,14 +152,19 @@ const Subscribe = () => {
     );
   }
 
-  if (status === "pending") {
+  if (status === "pending" || status === "success") {
     return (
       <div className="min-h-screen flex items-center justify-center p-4">
         <Card className="p-8 max-w-md text-center">
-          <h1 className="text-2xl font-bold mb-2">Pagamento em análise</h1>
-          <p className="text-muted-foreground">
-            Assim que for aprovado, o administrador será notificado e seu acesso será liberado.
+          <Check className="w-16 h-16 mx-auto text-green-500 mb-4" />
+          <h1 className="text-2xl font-bold mb-2">Pagamento efetuado com sucesso!</h1>
+          <p className="text-muted-foreground mb-4">
+            Sua conta foi criada. Aguarde a aprovação do administrador para acessar a plataforma com o e-mail e senha que você cadastrou.
           </p>
+          <p className="text-sm text-muted-foreground mb-4">
+            Redirecionando para a tela de login em <span className="font-bold text-primary">{redirectCountdown}</span> segundos...
+          </p>
+          <Button onClick={() => (window.location.href = "/auth")}>Ir para login agora</Button>
         </Card>
       </div>
     );
