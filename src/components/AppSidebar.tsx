@@ -162,10 +162,12 @@ const AppSidebar = ({ isOpen, onClose, showManager, onToggleManager, onGoHome }:
             {/* 2cm space */}
             <div className="h-8" />
 
-            {/* Cadastrar Cliente */}
-            <div className="px-2">
-              <ClientRegistrationAdmin />
-            </div>
+            {/* Cadastrar Cliente — oculto, mantido no código para preservar fluxo */}
+            {false && (
+              <div className="px-2">
+                <ClientRegistrationAdmin />
+              </div>
+            )}
 
             {/* Todos os Usuários */}
             <div className="px-2 mt-1">
