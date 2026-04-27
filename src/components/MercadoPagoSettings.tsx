@@ -50,9 +50,45 @@ const MercadoPagoSettings = () => {
   useEffect(() => { if (open) load(); }, [open]);
 
   const saveSetting = async (key: string, value: string) => {
-    const { error } = await supabase.from("app_settings").upsert({ key, value }, { onConflict: "key" });
-    if (error) return toast.error(error.message);
-    toast.success("Salvo!");
+    const trimmed = (value || "").trim();
+    if (!trimmed) {
+      toast.error("Preencha o valor antes de salvar");
+      return;
+    }
+    // Verifica se já existe
+    const { data: existing, error: selErr } = await supabase
+      .from("app_settings")
+      .select("id")
+      .eq("key", key)
+      .maybeSingle();
+    if (selErr) {
+      console.error("[mp settings] select error:", selErr);
+      toast.error(`Erro ao consultar: ${selErr.message}`);
+      return;
+    }
+    if (existing?.id) {
+      const { error: updErr } = await supabase
+        .from("app_settings")
+        .update({ value: trimmed, updated_at: new Date().toISOString() })
+        .eq("id", existing.id);
+      if (updErr) {
+        console.error("[mp settings] update error:", updErr);
+        toast.error(`Erro ao salvar: ${updErr.message}`);
+        return;
+      }
+    } else {
+      const { error: insErr } = await supabase
+        .from("app_settings")
+        .insert({ key, value: trimmed });
+      if (insErr) {
+        console.error("[mp settings] insert error:", insErr);
+        toast.error(`Erro ao salvar: ${insErr.message}`);
+        return;
+      }
+    }
+    // Recarrega para confirmar persistência
+    await load();
+    toast.success("Salvo com sucesso!");
   };
 
   const updatePlan = async (id: string, patch: Partial<Plan>) => {
