@@ -57,7 +57,7 @@ const BannerSettings = () => {
 
       <div className="p-4 bg-secondary/30 rounded-lg space-y-4">
         {/* Preview */}
-        <div className="w-full aspect-[2560/423] bg-muted rounded-lg overflow-hidden border border-border flex items-center justify-center">
+        <div className="w-full aspect-[6.2/1] bg-muted rounded-2xl overflow-hidden border border-border flex items-center justify-center">
           {settings.platform_banner ? (
             <img
               src={settings.platform_banner}
