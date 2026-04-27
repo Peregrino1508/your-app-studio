@@ -27,6 +27,7 @@ export const useAppSettings = () => {
       const settingsMap: AppSettings = {
         platform_name: "MeuTube",
         platform_logo: null,
+        platform_banner: null,
       };
 
       data?.forEach((row) => {
@@ -34,6 +35,8 @@ export const useAppSettings = () => {
           settingsMap.platform_name = row.value || "MeuTube";
         } else if (row.key === "platform_logo") {
           settingsMap.platform_logo = row.value;
+        } else if (row.key === "platform_banner") {
+          settingsMap.platform_banner = row.value;
         }
       });
 
