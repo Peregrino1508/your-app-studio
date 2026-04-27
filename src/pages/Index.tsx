@@ -474,7 +474,20 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-secondary/30">
       <Header onSearch={handleSearch} showManager={showManager} onToggleManager={() => setShowManager(!showManager)} onGoHome={handleGoHome} />
-      
+
+      {/* Homepage Banner - full width, YouTube-style. Hidden in admin manager view. */}
+      {appSettings.platform_banner && !showManager && (
+        <div className="w-full bg-background">
+          <img
+            src={appSettings.platform_banner}
+            alt="Banner da plataforma"
+            className="w-full h-auto object-cover block"
+            style={{ aspectRatio: "2560 / 423" }}
+            loading="eager"
+          />
+        </div>
+      )}
+
       {/* Admin View Mode Toggle - For admins outside manager panel */}
       {isAdmin && !showManager && !currentClient && (
         <div className="px-3 py-2 border-b border-border bg-muted/30">
