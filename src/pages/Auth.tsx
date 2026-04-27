@@ -5,8 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "@/hooks/use-toast";
-import { ArrowLeft, Loader2, Eye, EyeOff } from "lucide-react";
+import { ArrowLeft, Loader2, Eye, EyeOff, Mail } from "lucide-react";
 import { z } from "zod";
 
 const loginSchema = z.object({
@@ -48,6 +49,7 @@ const Auth = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [showEmailConfirmDialog, setShowEmailConfirmDialog] = useState(false);
   
   // Form fields
   const [firstName, setFirstName] = useState("");
@@ -152,6 +154,11 @@ const Auth = () => {
         if (error) {
           if (error.message.includes("Invalid login credentials")) {
             throw new Error("Email ou senha incorretos");
+          }
+          if (error.message.toLowerCase().includes("email not confirmed")) {
+            setShowEmailConfirmDialog(true);
+            setIsLoading(false);
+            return;
           }
           throw error;
         }
@@ -423,6 +430,27 @@ const Auth = () => {
           </div>
         </CardContent>
       </Card>
+
+      <Dialog open={showEmailConfirmDialog} onOpenChange={setShowEmailConfirmDialog}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
+              <Mail className="h-7 w-7 text-primary" />
+            </div>
+            <DialogTitle className="text-center text-xl">Confirme seu e-mail</DialogTitle>
+            <DialogDescription className="text-center text-base pt-2">
+              Por favor, enviamos um e-mail de confirmação para o e-mail cadastrado. Acesse o seu e-mail e confirme o seu cadastro.
+              <br /><br />
+              Obrigado!
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="sm:justify-center">
+            <Button onClick={() => setShowEmailConfirmDialog(false)} className="w-full sm:w-auto">
+              Entendi
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
