@@ -424,14 +424,18 @@ const Auth = () => {
             <button
               type="button"
               onClick={() => {
-                setIsLogin(!isLogin);
-                resetForm();
+                if (isLogin) {
+                  navigate("/assinar");
+                } else {
+                  setIsLogin(true);
+                  resetForm();
+                }
               }}
               className="text-sm text-muted-foreground hover:text-primary"
               disabled={isLoading}
             >
               {isLogin 
-                ? "Não tem conta? Criar uma" 
+                ? "Não tem conta? Assinar agora" 
                 : "Já tem conta? Entrar"}
             </button>
           </div>
