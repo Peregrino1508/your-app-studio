@@ -368,6 +368,8 @@ const AllUsersAdmin = () => {
       setIsRenewing(false);
     }
   };
+
+  const toggleUserExpanded = (userId: string) => {
     setExpandedUsers(prev => {
       const newSet = new Set(prev);
       if (newSet.has(userId)) {
