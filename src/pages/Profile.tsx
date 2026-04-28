@@ -1,11 +1,13 @@
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, User, LogIn, LogOut, Shield, Settings, Database } from "lucide-react";
+import { ArrowLeft, User, LogIn, LogOut, Shield, Settings, Database, CalendarClock } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import UserSettingsDialog from "@/components/UserSettingsDialog";
 import NotificationSettings from "@/components/NotificationSettings";
 import DataTransferStats from "@/components/DataTransferStats";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 
 const Profile = () => {
   const navigate = useNavigate();
