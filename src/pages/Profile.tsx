@@ -13,6 +13,22 @@ const Profile = () => {
   const navigate = useNavigate();
   const { user, isAdmin, isLoading, signOut } = useAuth();
 
+  const { data: subscription } = useQuery({
+    queryKey: ["my-subscription", user?.id],
+    enabled: !!user && !isAdmin,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("mp_payments")
+        .select("expires_at, plan_tier, paid_at")
+        .eq("user_id", user!.id)
+        .eq("status", "approved")
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      return data;
+    },
+  });
+
   const getUserDisplayName = () => {
     if (!user?.email) return "Usuário";
     const emailName = user.email.split("@")[0];
