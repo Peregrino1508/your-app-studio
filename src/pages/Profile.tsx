@@ -96,6 +96,35 @@ const Profile = () => {
               </div>
             </div>
 
+            {!isAdmin && subscription?.expires_at && (() => {
+              const exp = new Date(subscription.expires_at);
+              const now = new Date();
+              const expired = exp < now;
+              const daysLeft = Math.ceil((exp.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+              return (
+                <div className={`rounded-xl border p-4 flex items-start gap-3 ${expired ? 'border-destructive/40 bg-destructive/5' : 'border-primary/30 bg-primary/5'}`}>
+                  <CalendarClock className={`w-5 h-5 mt-0.5 ${expired ? 'text-destructive' : 'text-primary'}`} />
+                  <div className="flex-1">
+                    <p className="text-sm font-semibold">
+                      {expired ? 'Sua assinatura expirou' : 'Sua assinatura está ativa'}
+                    </p>
+                    <p className={`text-sm ${expired ? 'text-destructive' : 'text-foreground/80'}`}>
+                      {expired ? 'Expirou em ' : 'Vence em '}
+                      <span className="font-medium">{exp.toLocaleDateString('pt-BR')}</span>
+                      {!expired && daysLeft >= 0 && (
+                        <span className="text-muted-foreground"> • {daysLeft} {daysLeft === 1 ? 'dia restante' : 'dias restantes'}</span>
+                      )}
+                    </p>
+                    {expired && (
+                      <Button size="sm" className="mt-3" onClick={() => navigate('/subscribe')}>
+                        Renovar agora
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              );
+            })()}
+
             <Separator />
 
             {/* Menu Items */}
