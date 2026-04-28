@@ -217,7 +217,7 @@ const Subscribe = () => {
             </div>
 
             <div>
-              <Label>Telefone com DDD</Label>
+              <Label>Número de telefone com DDD/WhatsApp</Label>
               <Input value={phone} onChange={(e) => setPhone(formatPhone(e.target.value))} placeholder="(11) 99999-9999" maxLength={15} autoComplete="off" />
             </div>
 
