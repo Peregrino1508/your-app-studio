@@ -83,8 +83,8 @@ const MercadoPagoSettings = () => {
 
   const labelFor = (key: string) =>
     key === "mp_access_token" ? "Access Token"
-    : key === "mp_public_key" ? "Public Key"
-    : key === "mp_user_id" ? "User ID"
+    : key === "mp_public_key" ? "Public Key (Ao adicionar fica oculto)"
+    : key === "mp_user_id" ? "User ID (número da conta MP - fica oculto)"
     : key;
 
   const saveSetting = async (key: string, value: string) => {
@@ -196,7 +196,7 @@ const MercadoPagoSettings = () => {
             </div>
 
             <div>
-              <Label className="text-xs">Public Key</Label>
+              <Label className="text-xs">Public Key (Ao adicionar fica oculto)</Label>
               <div className="flex gap-2 mt-1">
                 <Input
                   placeholder="APP_USR-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
@@ -208,7 +208,7 @@ const MercadoPagoSettings = () => {
             </div>
 
             <div>
-              <Label className="text-xs">User ID (número da conta MP)</Label>
+              <Label className="text-xs">User ID (número da conta MP - fica oculto)</Label>
               <div className="flex gap-2 mt-1">
                 <Input
                   placeholder="123456789"
