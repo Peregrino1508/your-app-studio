@@ -51,6 +51,8 @@ interface UserWithDetails {
   created_at: string;
   approved_at: string | null;
   accessMode?: AccessMode;
+  expires_at?: string | null;
+  plan_tier?: string | null;
   profile?: {
     first_name: string;
     last_name: string;
@@ -62,6 +64,8 @@ interface UserWithDetails {
   } | null;
   email?: string;
 }
+
+type RenewUnit = "days" | "months" | "years";
 
 const AllUsersAdmin = () => {
   const [open, setOpen] = useState(false);
