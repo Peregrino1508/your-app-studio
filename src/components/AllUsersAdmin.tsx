@@ -353,12 +353,24 @@ const AllUsersAdmin = () => {
           .eq("id", renewUser.id);
       }
 
+      // Insert admin notification about manual renewal
+      const userName = renewUser.profile
+        ? `${renewUser.profile.first_name} ${renewUser.profile.last_name}`
+        : renewUser.email || "Usuário";
+      await supabase.from("admin_notifications").insert({
+        type: "payment",
+        title: "Usuário renovado pelo admin",
+        message: `${userName} teve o acesso renovado manualmente até ${newExpiry.toLocaleDateString("pt-BR")}.`,
+        user_id: renewUser.user_id,
+      });
+
       toast({
         title: "Usuário renovado!",
         description: `Acesso válido até ${newExpiry.toLocaleDateString("pt-BR")}.`,
       });
 
       queryClient.invalidateQueries({ queryKey: ["all-users-admin"] });
+      queryClient.invalidateQueries({ queryKey: ["admin-notifications"] });
       setRenewUser(null);
       setRenewDate(undefined);
     } catch (error: any) {
