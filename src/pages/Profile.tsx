@@ -1,15 +1,33 @@
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, User, LogIn, LogOut, Shield, Settings, Database } from "lucide-react";
+import { ArrowLeft, User, LogIn, LogOut, Shield, Settings, Database, CalendarClock } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import UserSettingsDialog from "@/components/UserSettingsDialog";
 import NotificationSettings from "@/components/NotificationSettings";
 import DataTransferStats from "@/components/DataTransferStats";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 
 const Profile = () => {
   const navigate = useNavigate();
   const { user, isAdmin, isLoading, signOut } = useAuth();
+
+  const { data: subscription } = useQuery({
+    queryKey: ["my-subscription", user?.id],
+    enabled: !!user && !isAdmin,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("mp_payments")
+        .select("expires_at, plan_tier, paid_at")
+        .eq("user_id", user!.id)
+        .eq("status", "approved")
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      return data;
+    },
+  });
 
   const getUserDisplayName = () => {
     if (!user?.email) return "Usuário";
@@ -77,6 +95,35 @@ const Profile = () => {
                 )}
               </div>
             </div>
+
+            {!isAdmin && subscription?.expires_at && (() => {
+              const exp = new Date(subscription.expires_at);
+              const now = new Date();
+              const expired = exp < now;
+              const daysLeft = Math.ceil((exp.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+              return (
+                <div className={`rounded-xl border p-4 flex items-start gap-3 ${expired ? 'border-destructive/40 bg-destructive/5' : 'border-primary/30 bg-primary/5'}`}>
+                  <CalendarClock className={`w-5 h-5 mt-0.5 ${expired ? 'text-destructive' : 'text-primary'}`} />
+                  <div className="flex-1">
+                    <p className="text-sm font-semibold">
+                      {expired ? 'Sua assinatura expirou' : 'Sua assinatura está ativa'}
+                    </p>
+                    <p className={`text-sm ${expired ? 'text-destructive' : 'text-foreground/80'}`}>
+                      {expired ? 'Expirou em ' : 'Vence em '}
+                      <span className="font-medium">{exp.toLocaleDateString('pt-BR')}</span>
+                      {!expired && daysLeft >= 0 && (
+                        <span className="text-muted-foreground"> • {daysLeft} {daysLeft === 1 ? 'dia restante' : 'dias restantes'}</span>
+                      )}
+                    </p>
+                    {expired && (
+                      <Button size="sm" className="mt-3" onClick={() => navigate('/subscribe')}>
+                        Renovar agora
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              );
+            })()}
 
             <Separator />
 
