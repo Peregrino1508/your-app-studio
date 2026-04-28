@@ -497,10 +497,10 @@ const AllUsersAdmin = () => {
                   variant="outline" 
                   className={`text-xs ${
                     userItem.accessMode === 'both' 
-                      ? 'border-green-500 text-green-600' 
+                      ? 'border-blue-500 text-blue-600' 
                       : userItem.accessMode === 'private_only' 
                         ? 'border-purple-500 text-purple-600' 
-                        : 'border-blue-500 text-blue-600'
+                        : 'border-green-500 text-green-600'
                   }`}
                 >
                   {userItem.accessMode === 'both' 
