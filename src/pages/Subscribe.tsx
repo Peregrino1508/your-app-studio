@@ -179,22 +179,65 @@ const Subscribe = () => {
           Acesso por {plans[0]?.duration_days || 30} dias após confirmação do pagamento
         </p>
 
-        <div className="grid md:grid-cols-3 gap-4 mb-8">
-          {plans.map((p) => (
-            <Card
-              key={p.id}
-              onClick={() => setSelected(p.tier)}
-              className={`p-6 cursor-pointer transition-all ${
-                selected === p.tier ? "ring-2 ring-primary scale-105" : "hover:scale-102"
-              }`}
-            >
-              <h3 className="text-xl font-bold mb-2">{p.name}</h3>
-              <div className="text-3xl font-bold mb-1">
-                R$ {(p.price_cents / 100).toFixed(2).replace(".", ",")}
-              </div>
-              <p className="text-sm text-muted-foreground">{p.duration_days} dias de acesso</p>
-            </Card>
-          ))}
+        <div className="grid md:grid-cols-3 gap-4 mb-8 items-stretch">
+          {plans.map((p) => {
+            const tierKey = (p.tier || "").toLowerCase();
+            const nameKey = (p.name || "").toLowerCase();
+            const isBasic = tierKey.includes("basic") || nameKey.includes("básic") || nameKey.includes("basic");
+            const isInter = tierKey.includes("inter") || nameKey.includes("inter") || nameKey.includes("médi") || nameKey.includes("medi");
+            const features = isBasic
+              ? [
+                  "Crie uma área de membros com vídeos de baixo custo financeiro para o seu cliente",
+                  "Migre os seus clientes para a área pública, privada, ambas as áreas ou vídeos exclusivos por preços mais altos.",
+                  "Monte canais personalizados, movimente os canais para o cliente que você quiser.",
+                  "Link de cadastro para o seu cliente com checkout embutido. Sino de notificação para saber se o cliente efetuou o pagamento.",
+                  "Crie banners personalizados para divulgar seus produtos, ou parceiros.",
+                  "Painel para renovar o seu cliente",
+                  "Painel de tráfego de dados, e videoaula para você aprender a mexer em todo o sistema.",
+                ]
+              : isInter
+              ? [
+                  "Crie uma área de membros com vídeos de médio custo financeiro para o seu cliente.",
+                  "Migre os seus clientes para a área pública, privada, ambas as áreas ou vídeos exclusivos por preços mais altos.",
+                  "Monte canais personalizados, movimente os canais para o cliente que você quiser.",
+                  "Link de cadastro para o seu cliente com checkout embutido. Sino de notificação para saber se o cliente efetuou o pagamento.",
+                  "Crie banners personalizados para divulgar seus produtos, ou parceiros.",
+                  "Painel para renovar o seu cliente",
+                  "Painel de tráfego de dados, e videoaula para você aprender a mexer em todo o sistema.",
+                ]
+              : [
+                  "Crie uma área de membros com vídeos de alto custo financeiro para o seu cliente.",
+                  "Migre os seus clientes para a área pública, privada, ambas as áreas ou vídeos exclusivos por preços mais altos.",
+                  "Monte canais personalizados, movimente os canais para o cliente que você quiser.",
+                  "Link de cadastro para o seu cliente com checkout embutido. Sino de notificação para saber se o cliente efetuou o pagamento.",
+                  "Crie banners personalizados para divulgar seus produtos, ou parceiros.",
+                  "Painel para renovar o seu cliente.",
+                  "Painel de tráfego de dados, e videoaula para você aprender a mexer em todo o sistema.",
+                ];
+            return (
+              <Card
+                key={p.id}
+                onClick={() => setSelected(p.tier)}
+                className={`p-6 cursor-pointer transition-all flex flex-col ${
+                  selected === p.tier ? "ring-2 ring-primary scale-105" : "hover:scale-102"
+                }`}
+              >
+                <h3 className="text-xl font-bold mb-2">{p.name}</h3>
+                <div className="text-3xl font-bold mb-1">
+                  R$ {(p.price_cents / 100).toFixed(2).replace(".", ",")}
+                </div>
+                <p className="text-sm text-muted-foreground mb-4">{p.duration_days} dias de acesso</p>
+                <ul className="space-y-2 text-sm text-left mt-2">
+                  {features.map((f, i) => (
+                    <li key={i} className="flex gap-2">
+                      <Check className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                      <span className="text-muted-foreground">{f}</span>
+                    </li>
+                  ))}
+                </ul>
+              </Card>
+            );
+          })}
         </div>
 
         <Card className="p-6 max-w-2xl mx-auto">
