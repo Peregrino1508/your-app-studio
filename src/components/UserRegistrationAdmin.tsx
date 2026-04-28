@@ -190,7 +190,7 @@ const UserRegistrationAdmin = () => {
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={(isOpen) => { setOpen(isOpen); if (isOpen) resetForm(); }}>
       <DialogTrigger asChild>
         <Button
           variant="outline"
@@ -211,7 +211,10 @@ const UserRegistrationAdmin = () => {
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4 mt-4">
+        <form onSubmit={handleSubmit} className="space-y-4 mt-4" autoComplete="off">
+          {/* Honeypot fields to prevent browser autofill of email/password */}
+          <input type="text" name="fakeusernameremembered" autoComplete="username" style={{ display: "none" }} tabIndex={-1} aria-hidden="true" />
+          <input type="password" name="fakepasswordremembered" autoComplete="new-password" style={{ display: "none" }} tabIndex={-1} aria-hidden="true" />
           {/* Nome */}
           <div className="space-y-2">
             <Label htmlFor="firstName">Nome *</Label>
@@ -254,6 +257,7 @@ const UserRegistrationAdmin = () => {
               value={formData.email}
               onChange={handleChange}
               placeholder="joao@email.com"
+              autoComplete="off"
               className={errors.email ? "border-destructive" : ""}
             />
             {errors.email && (
@@ -338,6 +342,7 @@ const UserRegistrationAdmin = () => {
                 value={formData.password}
                 onChange={handleChange}
                 placeholder="Mínimo 6 caracteres"
+                autoComplete="new-password"
                 className={errors.password ? "border-destructive pr-10" : "pr-10"}
               />
               <button
@@ -364,6 +369,7 @@ const UserRegistrationAdmin = () => {
                 value={formData.confirmPassword}
                 onChange={handleChange}
                 placeholder="Repita a senha"
+                autoComplete="new-password"
                 className={errors.confirmPassword ? "border-destructive pr-10" : "pr-10"}
               />
               <button
