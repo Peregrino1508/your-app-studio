@@ -1,6 +1,9 @@
 import { useState, useMemo, useEffect } from "react";
-import { Users, Clock, Check, X, Loader2, RefreshCw, UserCheck, UserX, ChevronDown, Trash2, Search, Settings, Plus, Minus, CalendarClock, RotateCw } from "lucide-react";
+import { Users, Clock, Check, X, Loader2, RefreshCw, UserCheck, UserX, ChevronDown, Trash2, Search, Settings, CalendarClock, RotateCw, CalendarIcon } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
@@ -65,7 +68,7 @@ interface UserWithDetails {
   email?: string;
 }
 
-type RenewUnit = "days" | "months" | "years";
+
 
 const AllUsersAdmin = () => {
   const [open, setOpen] = useState(false);
@@ -77,8 +80,7 @@ const AllUsersAdmin = () => {
   const [settingsUser, setSettingsUser] = useState<UserWithDetails | null>(null);
   const [channelSearchQuery, setChannelSearchQuery] = useState("");
   const [renewUser, setRenewUser] = useState<UserWithDetails | null>(null);
-  const [renewAmount, setRenewAmount] = useState<number>(30);
-  const [renewUnit, setRenewUnit] = useState<RenewUnit>("days");
+  const [renewDate, setRenewDate] = useState<Date | undefined>(undefined);
   const [isRenewing, setIsRenewing] = useState(false);
   const { user } = useAuth();
   const queryClient = useQueryClient();
@@ -108,6 +110,17 @@ const AllUsersAdmin = () => {
       setLocalAccessMode('public_only');
     }
   }, [accessSettings]);
+
+  // Pre-fill renew date with current expiry (or tomorrow if none/expired)
+  useEffect(() => {
+    if (renewUser) {
+      const cur = renewUser.expires_at ? new Date(renewUser.expires_at) : null;
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      tomorrow.setHours(0, 0, 0, 0);
+      setRenewDate(cur && cur > new Date() ? cur : tomorrow);
+    }
+  }, [renewUser]);
 
   const { data: allUsers, isLoading, refetch } = useQuery({
     queryKey: ["all-users-admin"],
@@ -285,9 +298,13 @@ const AllUsersAdmin = () => {
   };
 
   const handleRenewUser = async () => {
-    if (!renewUser || renewAmount <= 0) return;
+    if (!renewUser || !renewDate) return;
     setIsRenewing(true);
     try {
+      // New expiry: end of selected day (23:59:59)
+      const newExpiry = new Date(renewDate);
+      newExpiry.setHours(23, 59, 59, 999);
+
       // Find latest approved payment for this user
       const { data: latest, error: fetchError } = await supabase
         .from("mp_payments")
@@ -300,25 +317,13 @@ const AllUsersAdmin = () => {
 
       if (fetchError) throw fetchError;
 
-      // Base date: max(now, current expires_at)
-      const now = new Date();
-      const currentExpiry = latest?.expires_at ? new Date(latest.expires_at) : null;
-      const base = currentExpiry && currentExpiry > now ? currentExpiry : now;
-      const newExpiry = new Date(base);
-
-      if (renewUnit === "days") newExpiry.setDate(newExpiry.getDate() + renewAmount);
-      else if (renewUnit === "months") newExpiry.setMonth(newExpiry.getMonth() + renewAmount);
-      else if (renewUnit === "years") newExpiry.setFullYear(newExpiry.getFullYear() + renewAmount);
-
       if (latest) {
-        // Update existing payment expiry
         const { error: updErr } = await supabase
           .from("mp_payments")
           .update({ expires_at: newExpiry.toISOString() })
           .eq("id", latest.id);
         if (updErr) throw updErr;
       } else {
-        // Create a manual renewal record
         const { error: insErr } = await supabase
           .from("mp_payments")
           .insert({
@@ -330,7 +335,7 @@ const AllUsersAdmin = () => {
             plan_tier: "manual",
             amount_cents: 0,
             status: "approved",
-            paid_at: now.toISOString(),
+            paid_at: new Date().toISOString(),
             expires_at: newExpiry.toISOString(),
           });
         if (insErr) throw insErr;
@@ -355,8 +360,7 @@ const AllUsersAdmin = () => {
 
       queryClient.invalidateQueries({ queryKey: ["all-users-admin"] });
       setRenewUser(null);
-      setRenewAmount(30);
-      setRenewUnit("days");
+      setRenewDate(undefined);
     } catch (error: any) {
       console.error("Error renewing user:", error);
       toast({
@@ -938,7 +942,15 @@ const AllUsersAdmin = () => {
       </Dialog>
 
       {/* Renew User Dialog */}
-      <Dialog open={!!renewUser} onOpenChange={(o) => { if (!o) setRenewUser(null); }}>
+      <Dialog
+        open={!!renewUser}
+        onOpenChange={(o) => {
+          if (!o) {
+            setRenewUser(null);
+            setRenewDate(undefined);
+          }
+        }}
+      >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
@@ -963,95 +975,95 @@ const AllUsersAdmin = () => {
               </div>
             )}
 
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-2">
-                <Label htmlFor="renew-amount">Quantidade</Label>
-                <div className="flex items-center gap-1">
+            <div className="space-y-2">
+              <Label>Nova data de vencimento</Label>
+              <Popover>
+                <PopoverTrigger asChild>
                   <Button
-                    type="button"
-                    size="icon"
                     variant="outline"
-                    onClick={() => setRenewAmount((v) => Math.max(1, v - 1))}
+                    className={cn(
+                      "w-full justify-start text-left font-normal",
+                      !renewDate && "text-muted-foreground"
+                    )}
                   >
-                    <Minus className="w-4 h-4" />
+                    <CalendarIcon className="mr-2 h-4 w-4" />
+                    {renewDate
+                      ? renewDate.toLocaleDateString("pt-BR", {
+                          weekday: "long",
+                          day: "2-digit",
+                          month: "long",
+                          year: "numeric",
+                        })
+                      : "Escolher data..."}
                   </Button>
-                  <Input
-                    id="renew-amount"
-                    type="number"
-                    min={1}
-                    value={renewAmount}
-                    onChange={(e) => setRenewAmount(Math.max(1, parseInt(e.target.value) || 1))}
-                    className="text-center"
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0 z-50 bg-background" align="start">
+                  <Calendar
+                    mode="single"
+                    selected={renewDate}
+                    onSelect={setRenewDate}
+                    disabled={(date) => {
+                      const today = new Date();
+                      today.setHours(0, 0, 0, 0);
+                      return date < today;
+                    }}
+                    initialFocus
+                    className="pointer-events-auto"
                   />
-                  <Button
-                    type="button"
-                    size="icon"
-                    variant="outline"
-                    onClick={() => setRenewAmount((v) => v + 1)}
-                  >
-                    <Plus className="w-4 h-4" />
-                  </Button>
-                </div>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="renew-unit">Período</Label>
-                <Select value={renewUnit} onValueChange={(v) => setRenewUnit(v as RenewUnit)}>
-                  <SelectTrigger id="renew-unit">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent className="bg-background z-50">
-                    <SelectItem value="days">Dia(s)</SelectItem>
-                    <SelectItem value="months">Mês(es)</SelectItem>
-                    <SelectItem value="years">Ano(s)</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
+                </PopoverContent>
+              </Popover>
             </div>
 
             <div className="flex flex-wrap gap-2">
               {[
-                { label: "1 dia", a: 1, u: "days" as RenewUnit },
-                { label: "7 dias", a: 7, u: "days" as RenewUnit },
-                { label: "1 mês", a: 1, u: "months" as RenewUnit },
-                { label: "3 meses", a: 3, u: "months" as RenewUnit },
-                { label: "6 meses", a: 6, u: "months" as RenewUnit },
-                { label: "1 ano", a: 1, u: "years" as RenewUnit },
+                { label: "Amanhã", days: 1 },
+                { label: "+7 dias", days: 7 },
+                { label: "+15 dias", days: 15 },
+                { label: "+30 dias", days: 30 },
+                { label: "+90 dias", days: 90 },
+                { label: "+1 ano", days: 365 },
               ].map((p) => (
                 <Button
                   key={p.label}
                   type="button"
                   size="sm"
                   variant="outline"
-                  onClick={() => { setRenewAmount(p.a); setRenewUnit(p.u); }}
+                  onClick={() => {
+                    const base = new Date();
+                    const cur = renewUser?.expires_at ? new Date(renewUser.expires_at) : null;
+                    const start = cur && cur > base ? cur : base;
+                    const d = new Date(start);
+                    d.setDate(d.getDate() + p.days);
+                    d.setHours(0, 0, 0, 0);
+                    setRenewDate(d);
+                  }}
                 >
                   {p.label}
                 </Button>
               ))}
             </div>
 
-            {(() => {
-              const now = new Date();
-              const cur = renewUser?.expires_at ? new Date(renewUser.expires_at) : null;
-              const base = cur && cur > now ? cur : now;
-              const preview = new Date(base);
-              if (renewUnit === "days") preview.setDate(preview.getDate() + renewAmount);
-              else if (renewUnit === "months") preview.setMonth(preview.getMonth() + renewAmount);
-              else preview.setFullYear(preview.getFullYear() + renewAmount);
-              return (
-                <div className="text-sm bg-green-500/10 border border-green-500/30 rounded-md p-3">
-                  <span className="text-muted-foreground">Nova validade: </span>
-                  <span className="font-semibold text-green-600">
-                    {preview.toLocaleDateString("pt-BR")}
-                  </span>
-                </div>
-              );
-            })()}
+            {renewDate && (
+              <div className="text-sm bg-green-500/10 border border-green-500/30 rounded-md p-3">
+                <span className="text-muted-foreground">Nova validade: </span>
+                <span className="font-semibold text-green-600">
+                  {renewDate.toLocaleDateString("pt-BR")}
+                </span>
+              </div>
+            )}
 
             <div className="flex justify-end gap-2 pt-2">
-              <Button variant="outline" onClick={() => setRenewUser(null)} disabled={isRenewing}>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setRenewUser(null);
+                  setRenewDate(undefined);
+                }}
+                disabled={isRenewing}
+              >
                 Cancelar
               </Button>
-              <Button onClick={handleRenewUser} disabled={isRenewing || renewAmount <= 0}>
+              <Button onClick={handleRenewUser} disabled={isRenewing || !renewDate}>
                 {isRenewing ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <RotateCw className="w-4 h-4 mr-2" />}
                 Confirmar Renovação
               </Button>
