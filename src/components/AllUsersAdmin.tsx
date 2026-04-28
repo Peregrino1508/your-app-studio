@@ -359,8 +359,8 @@ const AllUsersAdmin = () => {
         : renewUser.email || "Usuário";
       await supabase.from("admin_notifications").insert({
         type: "payment",
-        title: "Usuário renovado pelo admin",
-        message: `${userName} teve o acesso renovado manualmente até ${newExpiry.toLocaleDateString("pt-BR")}.`,
+        title: "Renovação manual",
+        message: `Usuário ${userName} foi renovado manualmente pelo admin, e pagou R$ 0,00.`,
         user_id: renewUser.user_id,
       });
 
@@ -510,6 +510,28 @@ const AllUsersAdmin = () => {
                       : 'Pública'}
                 </Badge>
               )}
+              {userItem.status === 'approved' && (() => {
+                if (!userItem.expires_at) {
+                  return (
+                    <Badge variant="outline" className="text-xs border-muted-foreground/40 text-muted-foreground gap-1">
+                      <CalendarClock className="w-3 h-3" />
+                      Sem vencimento
+                    </Badge>
+                  );
+                }
+                const exp = new Date(userItem.expires_at);
+                const expired = exp < new Date();
+                return (
+                  <Badge
+                    variant="outline"
+                    className={`text-xs gap-1 ${expired ? 'border-destructive text-destructive' : 'border-green-500 text-green-600'}`}
+                  >
+                    <CalendarClock className="w-3 h-3" />
+                    {expired ? 'Expirou ' : 'Vence '}
+                    {exp.toLocaleDateString('pt-BR')}
+                  </Badge>
+                );
+              })()}
             </button>
           </CollapsibleTrigger>
           
