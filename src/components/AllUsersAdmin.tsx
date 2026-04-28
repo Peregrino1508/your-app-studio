@@ -146,14 +146,32 @@ const AllUsersAdmin = () => {
 
       const accessMap = new Map(accessSettings?.map(a => [a.user_id, a.access_mode]) || []);
 
+      // Get latest approved payment per user (for expiration date)
+      const { data: payments } = await supabase
+        .from("mp_payments")
+        .select("user_id, expires_at, plan_tier, status, created_at")
+        .in("user_id", userIds)
+        .eq("status", "approved")
+        .order("created_at", { ascending: false });
+
+      const paymentMap = new Map<string, { expires_at: string | null; plan_tier: string | null }>();
+      (payments || []).forEach(p => {
+        if (p.user_id && !paymentMap.has(p.user_id)) {
+          paymentMap.set(p.user_id, { expires_at: p.expires_at, plan_tier: p.plan_tier });
+        }
+      });
+
       // Map profiles to statuses
       const usersWithProfiles: UserWithDetails[] = (statuses || []).map(status => {
         const profile = profiles?.find(p => p.user_id === status.user_id);
+        const pay = paymentMap.get(status.user_id);
         return {
           ...status,
           profile: profile || null,
           email: emailMap.get(status.user_id) || null,
           accessMode: (accessMap.get(status.user_id) || 'public_only') as AccessMode,
+          expires_at: pay?.expires_at || null,
+          plan_tier: pay?.plan_tier || null,
         };
       });
 
