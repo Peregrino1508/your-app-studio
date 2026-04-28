@@ -527,16 +527,30 @@ const AllUsersAdmin = () => {
               </>
             )}
             {userItem.status === 'approved' && (
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setSettingsUser(userItem);
-                }}
-              >
-                <Settings className="w-4 h-4" />
-              </Button>
+              <>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="border-green-500/50 text-green-600 hover:bg-green-500 hover:text-white"
+                  title="Renovar acesso"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setRenewUser(userItem);
+                  }}
+                >
+                  <RotateCw className="w-4 h-4" />
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSettingsUser(userItem);
+                  }}
+                >
+                  <Settings className="w-4 h-4" />
+                </Button>
+              </>
             )}
             {userItem.email !== 'osprepara2@gmail.com' && (
               <Button
