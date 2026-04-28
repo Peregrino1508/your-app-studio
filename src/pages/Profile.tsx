@@ -93,6 +93,14 @@ const Profile = () => {
                     <span className="text-xs text-primary font-medium">Administrador</span>
                   </div>
                 )}
+                {!isAdmin && subscription?.expires_at && (
+                  <div className="flex items-center gap-1 mt-1">
+                    <CalendarClock className="w-3 h-3 text-primary" />
+                    <span className="text-xs text-muted-foreground">
+                      Vence em <span className="font-semibold text-foreground">{new Date(subscription.expires_at).toLocaleDateString('pt-BR')}</span>
+                    </span>
+                  </div>
+                )}
               </div>
             </div>
 
