@@ -76,6 +76,10 @@ const AllUsersAdmin = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [settingsUser, setSettingsUser] = useState<UserWithDetails | null>(null);
   const [channelSearchQuery, setChannelSearchQuery] = useState("");
+  const [renewUser, setRenewUser] = useState<UserWithDetails | null>(null);
+  const [renewAmount, setRenewAmount] = useState<number>(30);
+  const [renewUnit, setRenewUnit] = useState<RenewUnit>("days");
+  const [isRenewing, setIsRenewing] = useState(false);
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const { channels } = useChannels();
