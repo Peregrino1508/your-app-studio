@@ -612,6 +612,18 @@ const AllUsersAdmin = () => {
               {userItem.status === 'approved' ? 'Aprovado' : 'Rejeitado'} em {new Date(userItem.approved_at).toLocaleDateString('pt-BR')}
             </p>
           )}
+          {userItem.expires_at && (() => {
+            const exp = new Date(userItem.expires_at);
+            const expired = exp < new Date();
+            return (
+              <p className={`text-xs font-medium flex items-center gap-1 mt-1 ${expired ? 'text-destructive' : 'text-green-600'}`}>
+                <CalendarClock className="w-3 h-3" />
+                {expired ? 'Expirado em ' : 'Válido até '}
+                {exp.toLocaleDateString('pt-BR')}
+                {userItem.plan_tier && ` • ${userItem.plan_tier}`}
+              </p>
+            );
+          })()}
         </CollapsibleContent>
       </div>
     </Collapsible>
