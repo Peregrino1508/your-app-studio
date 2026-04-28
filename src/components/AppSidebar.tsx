@@ -1,5 +1,5 @@
 import { useNavigate, useLocation } from "react-router-dom";
-import { Home, Search, PlusSquare, Library, User, X, LogOut, LogIn, Settings, Users, History, Tv } from "lucide-react";
+import { Home, Search, PlusSquare, Library, User, X, LogOut, LogIn, Settings, Users, History, Tv, CalendarClock } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useCurrentClient } from "@/hooks/useClients";
 import { supabase } from "@/integrations/supabase/client";
@@ -33,6 +33,23 @@ const AppSidebar = ({ isOpen, onClose, showManager, onToggleManager, onGoHome }:
       return data as number;
     },
     enabled: isAdmin,
+  });
+
+  // Subscription expiry for non-admin users
+  const { data: mySubscription } = useQuery({
+    queryKey: ["sidebar-my-subscription", user?.id],
+    enabled: !!user && !isAdmin,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("mp_payments")
+        .select("expires_at")
+        .eq("user_id", user!.id)
+        .eq("status", "approved")
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      return data;
+    },
   });
 
   const navItems = [
@@ -208,6 +225,23 @@ const AppSidebar = ({ isOpen, onClose, showManager, onToggleManager, onGoHome }:
                   />
                 )}
               </div>
+              {!isAdmin && mySubscription?.expires_at && (() => {
+                const exp = new Date(mySubscription.expires_at);
+                const expired = exp < new Date();
+                return (
+                  <div className={`flex items-center gap-2 px-3 py-2 rounded-lg border ${expired ? 'border-destructive/40 bg-destructive/5' : 'border-primary/30 bg-primary/5'}`}>
+                    <CalendarClock className={`w-4 h-4 shrink-0 ${expired ? 'text-destructive' : 'text-primary'}`} />
+                    <div className="flex flex-col min-w-0">
+                      <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                        {expired ? 'Conta expirada' : 'Conta vence em'}
+                      </span>
+                      <span className={`text-xs font-semibold truncate ${expired ? 'text-destructive' : 'text-foreground'}`}>
+                        {exp.toLocaleDateString('pt-BR')}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })()}
               <button
                 onClick={() => {
                   supabase.auth.signOut();
