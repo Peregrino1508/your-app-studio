@@ -68,7 +68,7 @@ interface UserWithDetails {
   email?: string;
 }
 
-type RenewUnit = "days" | "months" | "years";
+
 
 const AllUsersAdmin = () => {
   const [open, setOpen] = useState(false);
@@ -110,6 +110,17 @@ const AllUsersAdmin = () => {
       setLocalAccessMode('public_only');
     }
   }, [accessSettings]);
+
+  // Pre-fill renew date with current expiry (or tomorrow if none/expired)
+  useEffect(() => {
+    if (renewUser) {
+      const cur = renewUser.expires_at ? new Date(renewUser.expires_at) : null;
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      tomorrow.setHours(0, 0, 0, 0);
+      setRenewDate(cur && cur > new Date() ? cur : tomorrow);
+    }
+  }, [renewUser]);
 
   const { data: allUsers, isLoading, refetch } = useQuery({
     queryKey: ["all-users-admin"],
