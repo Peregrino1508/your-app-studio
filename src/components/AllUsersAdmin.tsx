@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
-import { Users, Clock, Check, X, Loader2, RefreshCw, UserCheck, UserX, ChevronDown, Trash2, Search, Settings, Plus, Minus } from "lucide-react";
+import { Users, Clock, Check, X, Loader2, RefreshCw, UserCheck, UserX, ChevronDown, Trash2, Search, Settings, Plus, Minus, CalendarClock, RotateCw } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -51,6 +51,8 @@ interface UserWithDetails {
   created_at: string;
   approved_at: string | null;
   accessMode?: AccessMode;
+  expires_at?: string | null;
+  plan_tier?: string | null;
   profile?: {
     first_name: string;
     last_name: string;
@@ -63,6 +65,8 @@ interface UserWithDetails {
   email?: string;
 }
 
+type RenewUnit = "days" | "months" | "years";
+
 const AllUsersAdmin = () => {
   const [open, setOpen] = useState(false);
   const [processingId, setProcessingId] = useState<string | null>(null);
@@ -72,6 +76,10 @@ const AllUsersAdmin = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [settingsUser, setSettingsUser] = useState<UserWithDetails | null>(null);
   const [channelSearchQuery, setChannelSearchQuery] = useState("");
+  const [renewUser, setRenewUser] = useState<UserWithDetails | null>(null);
+  const [renewAmount, setRenewAmount] = useState<number>(30);
+  const [renewUnit, setRenewUnit] = useState<RenewUnit>("days");
+  const [isRenewing, setIsRenewing] = useState(false);
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const { channels } = useChannels();
@@ -138,14 +146,32 @@ const AllUsersAdmin = () => {
 
       const accessMap = new Map(accessSettings?.map(a => [a.user_id, a.access_mode]) || []);
 
+      // Get latest approved payment per user (for expiration date)
+      const { data: payments } = await supabase
+        .from("mp_payments")
+        .select("user_id, expires_at, plan_tier, status, created_at")
+        .in("user_id", userIds)
+        .eq("status", "approved")
+        .order("created_at", { ascending: false });
+
+      const paymentMap = new Map<string, { expires_at: string | null; plan_tier: string | null }>();
+      (payments || []).forEach(p => {
+        if (p.user_id && !paymentMap.has(p.user_id)) {
+          paymentMap.set(p.user_id, { expires_at: p.expires_at, plan_tier: p.plan_tier });
+        }
+      });
+
       // Map profiles to statuses
       const usersWithProfiles: UserWithDetails[] = (statuses || []).map(status => {
         const profile = profiles?.find(p => p.user_id === status.user_id);
+        const pay = paymentMap.get(status.user_id);
         return {
           ...status,
           profile: profile || null,
           email: emailMap.get(status.user_id) || null,
           accessMode: (accessMap.get(status.user_id) || 'public_only') as AccessMode,
+          expires_at: pay?.expires_at || null,
+          plan_tier: pay?.plan_tier || null,
         };
       });
 
@@ -255,6 +281,91 @@ const AllUsersAdmin = () => {
       });
     } finally {
       setDeletingId(null);
+    }
+  };
+
+  const handleRenewUser = async () => {
+    if (!renewUser || renewAmount <= 0) return;
+    setIsRenewing(true);
+    try {
+      // Find latest approved payment for this user
+      const { data: latest, error: fetchError } = await supabase
+        .from("mp_payments")
+        .select("id, expires_at, plan_tier, amount_cents, email, name")
+        .eq("user_id", renewUser.user_id)
+        .eq("status", "approved")
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (fetchError) throw fetchError;
+
+      // Base date: max(now, current expires_at)
+      const now = new Date();
+      const currentExpiry = latest?.expires_at ? new Date(latest.expires_at) : null;
+      const base = currentExpiry && currentExpiry > now ? currentExpiry : now;
+      const newExpiry = new Date(base);
+
+      if (renewUnit === "days") newExpiry.setDate(newExpiry.getDate() + renewAmount);
+      else if (renewUnit === "months") newExpiry.setMonth(newExpiry.getMonth() + renewAmount);
+      else if (renewUnit === "years") newExpiry.setFullYear(newExpiry.getFullYear() + renewAmount);
+
+      if (latest) {
+        // Update existing payment expiry
+        const { error: updErr } = await supabase
+          .from("mp_payments")
+          .update({ expires_at: newExpiry.toISOString() })
+          .eq("id", latest.id);
+        if (updErr) throw updErr;
+      } else {
+        // Create a manual renewal record
+        const { error: insErr } = await supabase
+          .from("mp_payments")
+          .insert({
+            user_id: renewUser.user_id,
+            email: renewUser.email || "manual@renewal",
+            name: renewUser.profile
+              ? `${renewUser.profile.first_name} ${renewUser.profile.last_name}`
+              : "Renovação manual",
+            plan_tier: "manual",
+            amount_cents: 0,
+            status: "approved",
+            paid_at: now.toISOString(),
+            expires_at: newExpiry.toISOString(),
+          });
+        if (insErr) throw insErr;
+      }
+
+      // Ensure user is approved
+      if (renewUser.status !== "approved") {
+        await supabase
+          .from("user_status")
+          .update({
+            status: "approved",
+            approved_by: user?.id,
+            approved_at: new Date().toISOString(),
+          })
+          .eq("id", renewUser.id);
+      }
+
+      toast({
+        title: "Usuário renovado!",
+        description: `Acesso válido até ${newExpiry.toLocaleDateString("pt-BR")}.`,
+      });
+
+      queryClient.invalidateQueries({ queryKey: ["all-users-admin"] });
+      setRenewUser(null);
+      setRenewAmount(30);
+      setRenewUnit("days");
+    } catch (error: any) {
+      console.error("Error renewing user:", error);
+      toast({
+        title: "Erro ao renovar usuário",
+        description: error?.message,
+        variant: "destructive",
+      });
+    } finally {
+      setIsRenewing(false);
     }
   };
 
@@ -416,16 +527,30 @@ const AllUsersAdmin = () => {
               </>
             )}
             {userItem.status === 'approved' && (
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setSettingsUser(userItem);
-                }}
-              >
-                <Settings className="w-4 h-4" />
-              </Button>
+              <>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="border-green-500/50 text-green-600 hover:bg-green-500 hover:text-white"
+                  title="Renovar acesso"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setRenewUser(userItem);
+                  }}
+                >
+                  <RotateCw className="w-4 h-4" />
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSettingsUser(userItem);
+                  }}
+                >
+                  <Settings className="w-4 h-4" />
+                </Button>
+              </>
             )}
             {userItem.email !== 'osprepara2@gmail.com' && (
               <Button
@@ -487,6 +612,18 @@ const AllUsersAdmin = () => {
               {userItem.status === 'approved' ? 'Aprovado' : 'Rejeitado'} em {new Date(userItem.approved_at).toLocaleDateString('pt-BR')}
             </p>
           )}
+          {userItem.expires_at && (() => {
+            const exp = new Date(userItem.expires_at);
+            const expired = exp < new Date();
+            return (
+              <p className={`text-xs font-medium flex items-center gap-1 mt-1 ${expired ? 'text-destructive' : 'text-green-600'}`}>
+                <CalendarClock className="w-3 h-3" />
+                {expired ? 'Expirado em ' : 'Válido até '}
+                {exp.toLocaleDateString('pt-BR')}
+                {userItem.plan_tier && ` • ${userItem.plan_tier}`}
+              </p>
+            );
+          })()}
         </CollapsibleContent>
       </div>
     </Collapsible>
@@ -512,7 +649,7 @@ const AllUsersAdmin = () => {
             )}
           </Button>
         </DialogTrigger>
-        <DialogContent className="sm:max-w-lg max-h-[80vh] overflow-hidden flex flex-col">
+        <DialogContent className="sm:max-w-2xl max-h-[88vh] overflow-hidden flex flex-col">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Users className="w-5 h-5" />
@@ -795,6 +932,129 @@ const AllUsersAdmin = () => {
                   </div>
                 </>
               )}
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Renew User Dialog */}
+      <Dialog open={!!renewUser} onOpenChange={(o) => { if (!o) setRenewUser(null); }}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <RotateCw className="w-5 h-5 text-green-600" />
+              Renovar Acesso
+            </DialogTitle>
+            <DialogDescription>
+              {renewUser?.profile
+                ? `${renewUser.profile.first_name} ${renewUser.profile.last_name}`
+                : "Usuário"}
+              {renewUser?.email && ` — ${renewUser.email}`}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4">
+            {renewUser?.expires_at && (
+              <div className="text-sm bg-muted/40 rounded-md p-3">
+                <span className="text-muted-foreground">Validade atual: </span>
+                <span className="font-medium">
+                  {new Date(renewUser.expires_at).toLocaleDateString("pt-BR")}
+                </span>
+              </div>
+            )}
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-2">
+                <Label htmlFor="renew-amount">Quantidade</Label>
+                <div className="flex items-center gap-1">
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant="outline"
+                    onClick={() => setRenewAmount((v) => Math.max(1, v - 1))}
+                  >
+                    <Minus className="w-4 h-4" />
+                  </Button>
+                  <Input
+                    id="renew-amount"
+                    type="number"
+                    min={1}
+                    value={renewAmount}
+                    onChange={(e) => setRenewAmount(Math.max(1, parseInt(e.target.value) || 1))}
+                    className="text-center"
+                  />
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant="outline"
+                    onClick={() => setRenewAmount((v) => v + 1)}
+                  >
+                    <Plus className="w-4 h-4" />
+                  </Button>
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="renew-unit">Período</Label>
+                <Select value={renewUnit} onValueChange={(v) => setRenewUnit(v as RenewUnit)}>
+                  <SelectTrigger id="renew-unit">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="bg-background z-50">
+                    <SelectItem value="days">Dia(s)</SelectItem>
+                    <SelectItem value="months">Mês(es)</SelectItem>
+                    <SelectItem value="years">Ano(s)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {[
+                { label: "1 dia", a: 1, u: "days" as RenewUnit },
+                { label: "7 dias", a: 7, u: "days" as RenewUnit },
+                { label: "1 mês", a: 1, u: "months" as RenewUnit },
+                { label: "3 meses", a: 3, u: "months" as RenewUnit },
+                { label: "6 meses", a: 6, u: "months" as RenewUnit },
+                { label: "1 ano", a: 1, u: "years" as RenewUnit },
+              ].map((p) => (
+                <Button
+                  key={p.label}
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => { setRenewAmount(p.a); setRenewUnit(p.u); }}
+                >
+                  {p.label}
+                </Button>
+              ))}
+            </div>
+
+            {(() => {
+              const now = new Date();
+              const cur = renewUser?.expires_at ? new Date(renewUser.expires_at) : null;
+              const base = cur && cur > now ? cur : now;
+              const preview = new Date(base);
+              if (renewUnit === "days") preview.setDate(preview.getDate() + renewAmount);
+              else if (renewUnit === "months") preview.setMonth(preview.getMonth() + renewAmount);
+              else preview.setFullYear(preview.getFullYear() + renewAmount);
+              return (
+                <div className="text-sm bg-green-500/10 border border-green-500/30 rounded-md p-3">
+                  <span className="text-muted-foreground">Nova validade: </span>
+                  <span className="font-semibold text-green-600">
+                    {preview.toLocaleDateString("pt-BR")}
+                  </span>
+                </div>
+              );
+            })()}
+
+            <div className="flex justify-end gap-2 pt-2">
+              <Button variant="outline" onClick={() => setRenewUser(null)} disabled={isRenewing}>
+                Cancelar
+              </Button>
+              <Button onClick={handleRenewUser} disabled={isRenewing || renewAmount <= 0}>
+                {isRenewing ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <RotateCw className="w-4 h-4 mr-2" />}
+                Confirmar Renovação
+              </Button>
             </div>
           </div>
         </DialogContent>
