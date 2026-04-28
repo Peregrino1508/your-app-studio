@@ -284,7 +284,90 @@ const AllUsersAdmin = () => {
     }
   };
 
-  const toggleUserExpanded = (userId: string) => {
+  const handleRenewUser = async () => {
+    if (!renewUser || renewAmount <= 0) return;
+    setIsRenewing(true);
+    try {
+      // Find latest approved payment for this user
+      const { data: latest, error: fetchError } = await supabase
+        .from("mp_payments")
+        .select("id, expires_at, plan_tier, amount_cents, email, name")
+        .eq("user_id", renewUser.user_id)
+        .eq("status", "approved")
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (fetchError) throw fetchError;
+
+      // Base date: max(now, current expires_at)
+      const now = new Date();
+      const currentExpiry = latest?.expires_at ? new Date(latest.expires_at) : null;
+      const base = currentExpiry && currentExpiry > now ? currentExpiry : now;
+      const newExpiry = new Date(base);
+
+      if (renewUnit === "days") newExpiry.setDate(newExpiry.getDate() + renewAmount);
+      else if (renewUnit === "months") newExpiry.setMonth(newExpiry.getMonth() + renewAmount);
+      else if (renewUnit === "years") newExpiry.setFullYear(newExpiry.getFullYear() + renewAmount);
+
+      if (latest) {
+        // Update existing payment expiry
+        const { error: updErr } = await supabase
+          .from("mp_payments")
+          .update({ expires_at: newExpiry.toISOString() })
+          .eq("id", latest.id);
+        if (updErr) throw updErr;
+      } else {
+        // Create a manual renewal record
+        const { error: insErr } = await supabase
+          .from("mp_payments")
+          .insert({
+            user_id: renewUser.user_id,
+            email: renewUser.email || "manual@renewal",
+            name: renewUser.profile
+              ? `${renewUser.profile.first_name} ${renewUser.profile.last_name}`
+              : "Renovação manual",
+            plan_tier: "manual",
+            amount_cents: 0,
+            status: "approved",
+            paid_at: now.toISOString(),
+            expires_at: newExpiry.toISOString(),
+          });
+        if (insErr) throw insErr;
+      }
+
+      // Ensure user is approved
+      if (renewUser.status !== "approved") {
+        await supabase
+          .from("user_status")
+          .update({
+            status: "approved",
+            approved_by: user?.id,
+            approved_at: new Date().toISOString(),
+          })
+          .eq("id", renewUser.id);
+      }
+
+      toast({
+        title: "Usuário renovado!",
+        description: `Acesso válido até ${newExpiry.toLocaleDateString("pt-BR")}.`,
+      });
+
+      queryClient.invalidateQueries({ queryKey: ["all-users-admin"] });
+      setRenewUser(null);
+      setRenewAmount(30);
+      setRenewUnit("days");
+    } catch (error: any) {
+      console.error("Error renewing user:", error);
+      toast({
+        title: "Erro ao renovar usuário",
+        description: error?.message,
+        variant: "destructive",
+      });
+    } finally {
+      setIsRenewing(false);
+    }
+  };
     setExpandedUsers(prev => {
       const newSet = new Set(prev);
       if (newSet.has(userId)) {
