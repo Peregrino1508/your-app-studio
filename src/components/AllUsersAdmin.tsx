@@ -936,6 +936,129 @@ const AllUsersAdmin = () => {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Renew User Dialog */}
+      <Dialog open={!!renewUser} onOpenChange={(o) => { if (!o) setRenewUser(null); }}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <RotateCw className="w-5 h-5 text-green-600" />
+              Renovar Acesso
+            </DialogTitle>
+            <DialogDescription>
+              {renewUser?.profile
+                ? `${renewUser.profile.first_name} ${renewUser.profile.last_name}`
+                : "Usuário"}
+              {renewUser?.email && ` — ${renewUser.email}`}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4">
+            {renewUser?.expires_at && (
+              <div className="text-sm bg-muted/40 rounded-md p-3">
+                <span className="text-muted-foreground">Validade atual: </span>
+                <span className="font-medium">
+                  {new Date(renewUser.expires_at).toLocaleDateString("pt-BR")}
+                </span>
+              </div>
+            )}
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-2">
+                <Label htmlFor="renew-amount">Quantidade</Label>
+                <div className="flex items-center gap-1">
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant="outline"
+                    onClick={() => setRenewAmount((v) => Math.max(1, v - 1))}
+                  >
+                    <Minus className="w-4 h-4" />
+                  </Button>
+                  <Input
+                    id="renew-amount"
+                    type="number"
+                    min={1}
+                    value={renewAmount}
+                    onChange={(e) => setRenewAmount(Math.max(1, parseInt(e.target.value) || 1))}
+                    className="text-center"
+                  />
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant="outline"
+                    onClick={() => setRenewAmount((v) => v + 1)}
+                  >
+                    <Plus className="w-4 h-4" />
+                  </Button>
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="renew-unit">Período</Label>
+                <Select value={renewUnit} onValueChange={(v) => setRenewUnit(v as RenewUnit)}>
+                  <SelectTrigger id="renew-unit">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="bg-background z-50">
+                    <SelectItem value="days">Dia(s)</SelectItem>
+                    <SelectItem value="months">Mês(es)</SelectItem>
+                    <SelectItem value="years">Ano(s)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {[
+                { label: "1 dia", a: 1, u: "days" as RenewUnit },
+                { label: "7 dias", a: 7, u: "days" as RenewUnit },
+                { label: "1 mês", a: 1, u: "months" as RenewUnit },
+                { label: "3 meses", a: 3, u: "months" as RenewUnit },
+                { label: "6 meses", a: 6, u: "months" as RenewUnit },
+                { label: "1 ano", a: 1, u: "years" as RenewUnit },
+              ].map((p) => (
+                <Button
+                  key={p.label}
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => { setRenewAmount(p.a); setRenewUnit(p.u); }}
+                >
+                  {p.label}
+                </Button>
+              ))}
+            </div>
+
+            {(() => {
+              const now = new Date();
+              const cur = renewUser?.expires_at ? new Date(renewUser.expires_at) : null;
+              const base = cur && cur > now ? cur : now;
+              const preview = new Date(base);
+              if (renewUnit === "days") preview.setDate(preview.getDate() + renewAmount);
+              else if (renewUnit === "months") preview.setMonth(preview.getMonth() + renewAmount);
+              else preview.setFullYear(preview.getFullYear() + renewAmount);
+              return (
+                <div className="text-sm bg-green-500/10 border border-green-500/30 rounded-md p-3">
+                  <span className="text-muted-foreground">Nova validade: </span>
+                  <span className="font-semibold text-green-600">
+                    {preview.toLocaleDateString("pt-BR")}
+                  </span>
+                </div>
+              );
+            })()}
+
+            <div className="flex justify-end gap-2 pt-2">
+              <Button variant="outline" onClick={() => setRenewUser(null)} disabled={isRenewing}>
+                Cancelar
+              </Button>
+              <Button onClick={handleRenewUser} disabled={isRenewing || renewAmount <= 0}>
+                {isRenewing ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <RotateCw className="w-4 h-4 mr-2" />}
+                Confirmar Renovação
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </>
   );
 };
