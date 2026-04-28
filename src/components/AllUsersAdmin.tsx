@@ -359,8 +359,8 @@ const AllUsersAdmin = () => {
         : renewUser.email || "Usuário";
       await supabase.from("admin_notifications").insert({
         type: "payment",
-        title: "Usuário renovado pelo admin",
-        message: `${userName} teve o acesso renovado manualmente até ${newExpiry.toLocaleDateString("pt-BR")}.`,
+        title: "Renovação manual",
+        message: `Usuário ${userName} foi renovado manualmente pelo admin, e pagou R$ 0,00.`,
         user_id: renewUser.user_id,
       });
 
