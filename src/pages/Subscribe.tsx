@@ -174,8 +174,11 @@ const Subscribe = () => {
   return (
     <div className="min-h-screen p-4 md:p-8">
       <div className="max-w-5xl mx-auto">
-        <h1 className="text-3xl md:text-4xl font-bold text-center mb-2">Escolha seu plano</h1>
-        <p className="text-center text-muted-foreground mb-8">
+        <h1 className="text-4xl md:text-6xl font-extrabold text-center mb-2 bg-gradient-to-r from-primary via-primary to-primary/70 bg-clip-text text-transparent drop-shadow-lg">
+          Área de Membros no estilo do Youtube
+        </h1>
+        <h2 className="text-xl md:text-2xl font-semibold text-center mb-2">Escolha o seu plano</h2>
+        <p className="text-center text-muted-foreground mb-8 text-sm">
           Acesso por {plans[0]?.duration_days || 30} dias após confirmação do pagamento
         </p>
 
