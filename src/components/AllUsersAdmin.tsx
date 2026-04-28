@@ -287,9 +287,13 @@ const AllUsersAdmin = () => {
   };
 
   const handleRenewUser = async () => {
-    if (!renewUser || renewAmount <= 0) return;
+    if (!renewUser || !renewDate) return;
     setIsRenewing(true);
     try {
+      // New expiry: end of selected day (23:59:59)
+      const newExpiry = new Date(renewDate);
+      newExpiry.setHours(23, 59, 59, 999);
+
       // Find latest approved payment for this user
       const { data: latest, error: fetchError } = await supabase
         .from("mp_payments")
@@ -302,25 +306,13 @@ const AllUsersAdmin = () => {
 
       if (fetchError) throw fetchError;
 
-      // Base date: max(now, current expires_at)
-      const now = new Date();
-      const currentExpiry = latest?.expires_at ? new Date(latest.expires_at) : null;
-      const base = currentExpiry && currentExpiry > now ? currentExpiry : now;
-      const newExpiry = new Date(base);
-
-      if (renewUnit === "days") newExpiry.setDate(newExpiry.getDate() + renewAmount);
-      else if (renewUnit === "months") newExpiry.setMonth(newExpiry.getMonth() + renewAmount);
-      else if (renewUnit === "years") newExpiry.setFullYear(newExpiry.getFullYear() + renewAmount);
-
       if (latest) {
-        // Update existing payment expiry
         const { error: updErr } = await supabase
           .from("mp_payments")
           .update({ expires_at: newExpiry.toISOString() })
           .eq("id", latest.id);
         if (updErr) throw updErr;
       } else {
-        // Create a manual renewal record
         const { error: insErr } = await supabase
           .from("mp_payments")
           .insert({
@@ -332,7 +324,7 @@ const AllUsersAdmin = () => {
             plan_tier: "manual",
             amount_cents: 0,
             status: "approved",
-            paid_at: now.toISOString(),
+            paid_at: new Date().toISOString(),
             expires_at: newExpiry.toISOString(),
           });
         if (insErr) throw insErr;
@@ -357,8 +349,7 @@ const AllUsersAdmin = () => {
 
       queryClient.invalidateQueries({ queryKey: ["all-users-admin"] });
       setRenewUser(null);
-      setRenewAmount(30);
-      setRenewUnit("days");
+      setRenewDate(undefined);
     } catch (error: any) {
       console.error("Error renewing user:", error);
       toast({
