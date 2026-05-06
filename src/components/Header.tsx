@@ -4,6 +4,7 @@ import { useAppSettings } from "@/hooks/useAppSettings";
 import { useTheme } from "@/hooks/useTheme";
 import AppSidebar from "./AppSidebar";
 import AdminNotificationBell from "./AdminNotificationBell";
+import UserNotificationBell from "./UserNotificationBell";
 import r6tubeLogo from "@/assets/r6tube-logo.png";
 
 interface HeaderProps {
