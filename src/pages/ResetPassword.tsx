@@ -58,6 +58,7 @@ const ResetPassword = () => {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [emailSent, setEmailSent] = useState(false);
+  const [success, setSuccess] = useState(false);
   const [errorDialog, setErrorDialog] = useState<string | null>(null);
 
   // Detect recovery flow: Supabase puts type=recovery in the URL hash and signs in temporarily
