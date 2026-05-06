@@ -565,6 +565,7 @@ const AllUsersAdmin = () => {
                   }}
                 >
                   <Settings className="w-4 h-4" />
+                </Button>
                 <Button
                   size="sm"
                   variant="outline"
