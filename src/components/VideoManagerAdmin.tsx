@@ -219,7 +219,7 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
       case 'user_specific_both': return ['user_specific', 'public', 'private'];
       case 'user_specific_public': return ['user_specific', 'public'];
       case 'user_specific_private': return ['user_specific', 'private'];
-      case 'user_specific': return ['user_specific', 'private'];
+      case 'user_specific': return ['user_specific'];
       default: return [value];
     }
   };
