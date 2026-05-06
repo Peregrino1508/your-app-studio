@@ -4,6 +4,7 @@ import { useAppSettings } from "@/hooks/useAppSettings";
 import { useTheme } from "@/hooks/useTheme";
 import AppSidebar from "./AppSidebar";
 import AdminNotificationBell from "./AdminNotificationBell";
+import UserNotificationBell from "./UserNotificationBell";
 import r6tubeLogo from "@/assets/r6tube-logo.png";
 
 interface HeaderProps {
@@ -90,6 +91,7 @@ const Header = ({ onSearch, showManager, onToggleManager, onGoHome, hideSearch }
           {/* Actions */}
           <div className="flex items-center gap-2">
             <AdminNotificationBell />
+            <UserNotificationBell />
             <button 
               className="p-2 hover:bg-accent rounded-full transition-colors"
               onClick={toggleTheme}
