@@ -17,6 +17,7 @@ import Subscriptions from "./pages/Subscriptions";
 import ChannelPage from "./pages/ChannelPage";
 import SystemReport from "./pages/SystemReport";
 import PendingApproval from "./pages/PendingApproval";
+import ResetPassword from "./pages/ResetPassword";
 import NotFound from "./pages/NotFound";
 import VideoNotification from "./components/VideoNotification";
 
@@ -44,6 +45,7 @@ const App = () => (
           <Route path="/install" element={<Install />} />
           <Route path="/client/:clientId" element={<ClientDetails />} />
           <Route path="/system-report" element={<SystemReport />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
