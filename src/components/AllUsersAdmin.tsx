@@ -573,7 +573,18 @@ const AllUsersAdmin = () => {
                   title="Copiar link de redefinição de senha"
                   onClick={async (e) => {
                     e.stopPropagation();
-                    const link = `${window.location.origin}/reset-password`;
+                    // Sempre usar o domínio público publicado (não o preview do Lovable,
+                    // que exige login no workspace e mostra "Access denied" para o cliente).
+                    const host = window.location.hostname;
+                    const isPreview =
+                      host.includes("lovableproject.com") ||
+                      host.includes("lovable.app") && host.startsWith("id-preview--") ||
+                      host === "localhost" ||
+                      host === "127.0.0.1";
+                    const publicOrigin = isPreview
+                      ? "https://r6tubeplayer.lovable.app"
+                      : window.location.origin;
+                    const link = `${publicOrigin}/reset-password`;
                     try {
                       await navigator.clipboard.writeText(link);
                       toast({
