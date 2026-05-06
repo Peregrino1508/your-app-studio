@@ -91,6 +91,7 @@ const Header = ({ onSearch, showManager, onToggleManager, onGoHome, hideSearch }
           {/* Actions */}
           <div className="flex items-center gap-2">
             <AdminNotificationBell />
+            <UserNotificationBell />
             <button 
               className="p-2 hover:bg-accent rounded-full transition-colors"
               onClick={toggleTheme}
