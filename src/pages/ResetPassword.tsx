@@ -102,11 +102,7 @@ const ResetPassword = () => {
         description: "Verifique sua caixa de entrada e spam.",
       });
     } catch (err: any) {
-      toast({
-        title: "Erro ao enviar",
-        description: err.message || "Tente novamente.",
-        variant: "destructive",
-      });
+      setErrorDialog(translateAuthError(err?.message));
     } finally {
       setLoading(false);
     }
@@ -115,11 +111,11 @@ const ResetPassword = () => {
   const handleUpdate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (password.length < 6) {
-      toast({ title: "Senha curta", description: "Mínimo 6 caracteres.", variant: "destructive" });
+      setErrorDialog("A senha precisa ter pelo menos 6 caracteres.");
       return;
     }
     if (password !== confirmPassword) {
-      toast({ title: "Senhas diferentes", description: "Confirme a mesma senha.", variant: "destructive" });
+      setErrorDialog("As senhas não coincidem. Digite a mesma senha nos dois campos.");
       return;
     }
     setLoading(true);
@@ -131,11 +127,7 @@ const ResetPassword = () => {
       await supabase.auth.signOut();
       setTimeout(() => navigate("/auth"), 1500);
     } catch (err: any) {
-      toast({
-        title: "Erro ao atualizar",
-        description: err.message || "Tente novamente.",
-        variant: "destructive",
-      });
+      setErrorDialog(translateAuthError(err?.message));
     } finally {
       setLoading(false);
     }
