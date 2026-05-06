@@ -45,6 +45,7 @@ const App = () => (
           <Route path="/install" element={<Install />} />
           <Route path="/client/:clientId" element={<ClientDetails />} />
           <Route path="/system-report" element={<SystemReport />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
