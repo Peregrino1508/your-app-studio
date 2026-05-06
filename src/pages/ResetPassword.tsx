@@ -4,10 +4,49 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Loader2, KeyRound, Mail, CheckCircle2 } from "lucide-react";
+import { Loader2, KeyRound, Mail, CheckCircle2, AlertCircle } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useAppSettings } from "@/hooks/useAppSettings";
 import r6tubeLogo from "@/assets/r6tube-logo.png";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+
+const translateAuthError = (msg: string): string => {
+  const m = (msg || "").toLowerCase();
+  if (m.includes("known to be weak") || m.includes("weak") || m.includes("easy to guess")) {
+    return "Esta senha é considerada fraca e fácil de adivinhar. Escolha uma senha mais forte, com letras maiúsculas, minúsculas, números e símbolos.";
+  }
+  if (m.includes("password should be at least")) {
+    return "A senha precisa ter pelo menos 6 caracteres.";
+  }
+  if (m.includes("same password") || m.includes("new password should be different")) {
+    return "A nova senha deve ser diferente da senha atual.";
+  }
+  if (m.includes("invalid") && m.includes("token")) {
+    return "Link de redefinição inválido ou expirado. Solicite um novo link.";
+  }
+  if (m.includes("expired")) {
+    return "O link de redefinição expirou. Solicite um novo link.";
+  }
+  if (m.includes("rate limit") || m.includes("too many")) {
+    return "Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente novamente.";
+  }
+  if (m.includes("user not found") || m.includes("not found")) {
+    return "Usuário não encontrado. Verifique o e-mail digitado.";
+  }
+  if (m.includes("network") || m.includes("failed to fetch")) {
+    return "Falha de conexão. Verifique sua internet e tente novamente.";
+  }
+  return msg || "Não foi possível concluir a operação. Tente novamente.";
+};
+
 
 const ResetPassword = () => {
   const navigate = useNavigate();
