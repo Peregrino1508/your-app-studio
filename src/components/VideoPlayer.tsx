@@ -308,6 +308,19 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
                       if (overlay) overlay.classList.add('hidden');
                     }}
                   />
+                  {/* Tarja transparente cobrindo o botão "abrir em nova aba" do Google Drive (visível em modo normal e fullscreen) */}
+                  <div
+                    className="absolute top-0 right-0 z-40"
+                    style={{
+                      width: '70px',
+                      height: '70px',
+                      background: 'transparent',
+                      pointerEvents: 'all',
+                    }}
+                    onClick={(e) => { e.preventDefault(); e.stopPropagation(); return false; }}
+                    onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); return false; }}
+                    onTouchStart={(e) => { e.preventDefault(); e.stopPropagation(); }}
+                  />
                 </div>
               ) : video.videoUrl.includes("mega.nz/embed") ? (
                 <div className="relative w-full h-full">
