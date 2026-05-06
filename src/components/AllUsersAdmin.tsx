@@ -565,6 +565,30 @@ const AllUsersAdmin = () => {
                   }}
                 >
                   <Settings className="w-4 h-4" />
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="border-blue-500/50 text-blue-600 hover:bg-blue-500 hover:text-white"
+                  title="Copiar link de redefinição de senha"
+                  onClick={async (e) => {
+                    e.stopPropagation();
+                    const link = `${window.location.origin}/reset-password`;
+                    try {
+                      await navigator.clipboard.writeText(link);
+                      toast({
+                        title: "Link copiado!",
+                        description: "Envie ao usuário. Ele digita o e-mail cadastrado e recebe o link para criar uma nova senha.",
+                      });
+                    } catch {
+                      toast({
+                        title: "Não foi possível copiar",
+                        description: link,
+                        variant: "destructive",
+                      });
+                    }
+                  }}
+                >
+                  <Link2 className="w-4 h-4" />
                 </Button>
               </>
             )}
