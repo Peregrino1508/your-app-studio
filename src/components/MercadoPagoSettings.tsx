@@ -281,8 +281,22 @@ const MercadoPagoSettings = () => {
           ))}
         </div>
 
-        <Card className="p-4 bg-muted/50">
-          <p className="text-sm">Link público para clientes: <code>/assinar</code></p>
+        <Card className="p-4 bg-muted/50 space-y-2">
+          <Label className="text-sm font-semibold">Link público de assinatura (envie para seus clientes)</Label>
+          <div className="flex gap-2">
+            <Input readOnly value={`${window.location.origin.includes("lovableproject.com") || window.location.origin.includes("id-preview--") || window.location.origin.includes("localhost") ? "https://r6tubeplayer.lovable.app" : window.location.origin}/assinar`} />
+            <Button size="icon" variant="outline" onClick={() => {
+              const origin = window.location.origin;
+              const publicOrigin = origin.includes("lovableproject.com") || origin.includes("id-preview--") || origin.includes("localhost") || origin.includes("127.0.0.1")
+                ? "https://r6tubeplayer.lovable.app"
+                : origin;
+              navigator.clipboard.writeText(`${publicOrigin}/assinar`);
+              showPopup("success", "Link copiado!", "O link público de assinatura foi copiado. Envie para seus clientes.");
+            }}><Copy className="w-4 h-4" /></Button>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Os clientes verão os planos e valores configurados acima e poderão pagar via Mercado Pago.
+          </p>
         </Card>
       </DialogContent>
 
