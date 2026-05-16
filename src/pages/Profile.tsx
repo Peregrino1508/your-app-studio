@@ -188,6 +188,55 @@ const Profile = () => {
           </div>
         )}
       </main>
+
+      <Dialog open={showChannels} onOpenChange={setShowChannels}>
+        <DialogContent className="max-w-md max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Todos os Canais Existentes</DialogTitle>
+          </DialogHeader>
+          {isLoadingChannels ? (
+            <div className="flex justify-center py-8">
+              <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+            </div>
+          ) : channels.length === 0 ? (
+            <p className="text-center text-sm text-muted-foreground py-8">
+              Nenhum canal cadastrado ainda
+            </p>
+          ) : (
+            <div className="space-y-1">
+              {channels.map((channel) => (
+                <button
+                  key={channel.id}
+                  onClick={() => {
+                    setShowChannels(false);
+                    navigate(`/channel/${channel.id}`);
+                  }}
+                  className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-accent transition-colors text-left"
+                >
+                  {channel.avatar_url ? (
+                    <img
+                      src={channel.avatar_url}
+                      alt={channel.name}
+                      className="w-10 h-10 rounded-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                      <Tv className="w-5 h-5 text-primary" />
+                    </div>
+                  )}
+                  <div className="flex-1 min-w-0">
+                    <p className="font-medium truncate">{channel.name}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {channel.subscriber_count || 0} inscritos
+                    </p>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                </button>
+              ))}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
