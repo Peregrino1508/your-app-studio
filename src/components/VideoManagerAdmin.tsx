@@ -81,7 +81,8 @@ interface AssignableUser {
   client_id?: string;
 }
 
-const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, selectedClientId, viewMode = 'public' }: VideoManagerProps) => {
+const VideoManagerAdmin = ({ videos, allVideos, onAddVideo, onUpdateVideo, onDeleteVideo, selectedClientId, viewMode = 'public' }: VideoManagerProps) => {
+  const searchVideos = allVideos && allVideos.length > 0 ? allVideos : videos;
   const { channels, addChannel, updateChannel, deleteChannel } = useChannels();
   const { clients } = useClients();
   const { allSeries, allSeasons, refetch: refetchAllSeries } = useAllSeries();
