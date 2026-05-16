@@ -1789,7 +1789,7 @@ const VideoManagerAdmin = ({ videos, allVideos, onAddVideo, onUpdateVideo, onDel
           >
             <div className="flex items-center gap-2">
               <Search className="w-4 h-4 text-muted-foreground" />
-              <span className="text-muted-foreground">Buscar vídeo em todos os canais... ({videos.length} disponíveis)</span>
+              <span className="text-muted-foreground">Buscar vídeo em todos os canais... ({searchVideos.length} disponíveis)</span>
             </div>
             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
           </Button>
@@ -1800,7 +1800,7 @@ const VideoManagerAdmin = ({ videos, allVideos, onAddVideo, onUpdateVideo, onDel
             <CommandList>
               <CommandEmpty>Nenhum vídeo encontrado.</CommandEmpty>
               <CommandGroup>
-                {videos.map((video) => (
+                {searchVideos.map((video) => (
                   <CommandItem
                     key={video.id}
                     value={`${video.title} ${video.channelName}`}
