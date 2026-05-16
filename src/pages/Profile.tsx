@@ -15,6 +15,8 @@ import { useChannels } from "@/hooks/useChannels";
 const Profile = () => {
   const navigate = useNavigate();
   const { user, isAdmin, isLoading, signOut } = useAuth();
+  const { channels, isLoading: isLoadingChannels } = useChannels();
+  const [showChannels, setShowChannels] = useState(false);
 
   const { data: subscription } = useQuery({
     queryKey: ["my-subscription", user?.id],
