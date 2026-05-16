@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils";
 
 interface VideoManagerProps {
   videos: Video[];
+  allVideos?: Video[];
   onAddVideo: (video: Omit<Video, "id">) => Promise<{ success: boolean; error?: string }>;
   onUpdateVideo: (video: Video) => Promise<{ success: boolean; error?: string }>;
   onDeleteVideo: (id: string) => Promise<{ success: boolean; error?: string }>;
@@ -80,7 +81,8 @@ interface AssignableUser {
   client_id?: string;
 }
 
-const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, selectedClientId, viewMode = 'public' }: VideoManagerProps) => {
+const VideoManagerAdmin = ({ videos, allVideos, onAddVideo, onUpdateVideo, onDeleteVideo, selectedClientId, viewMode = 'public' }: VideoManagerProps) => {
+  const searchVideos = allVideos && allVideos.length > 0 ? allVideos : videos;
   const { channels, addChannel, updateChannel, deleteChannel } = useChannels();
   const { clients } = useClients();
   const { allSeries, allSeasons, refetch: refetchAllSeries } = useAllSeries();
@@ -1787,7 +1789,7 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
           >
             <div className="flex items-center gap-2">
               <Search className="w-4 h-4 text-muted-foreground" />
-              <span className="text-muted-foreground">Buscar vídeo em todos os canais... ({videos.length} disponíveis)</span>
+              <span className="text-muted-foreground">Buscar vídeo em todos os canais... ({searchVideos.length} disponíveis)</span>
             </div>
             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
           </Button>
@@ -1798,7 +1800,7 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
             <CommandList>
               <CommandEmpty>Nenhum vídeo encontrado.</CommandEmpty>
               <CommandGroup>
-                {videos.map((video) => (
+                {searchVideos.map((video) => (
                   <CommandItem
                     key={video.id}
                     value={`${video.title} ${video.channelName}`}
@@ -1828,7 +1830,7 @@ const VideoManagerAdmin = ({ videos, onAddVideo, onUpdateVideo, onDeleteVideo, s
       {recentVideoIds.length > 0 ? (
         <div className="space-y-2 max-h-64 overflow-y-auto">
           {recentVideoIds
-            .map(id => videos.find(v => v.id === id))
+            .map(id => searchVideos.find(v => v.id === id))
             .filter(Boolean)
             .map((video) => (
               <div key={video!.id} className="flex items-center justify-between p-2 bg-secondary/50 rounded-lg">

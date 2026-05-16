@@ -785,6 +785,7 @@ const Index = () => {
                   <VideoManagerAdmin
                     key="public"
                     videos={adminPublicVideos}
+                    allVideos={videos}
                     onAddVideo={addVideo}
                     onUpdateVideo={updateVideo}
                     onDeleteVideo={deleteVideo}
@@ -808,6 +809,7 @@ const Index = () => {
                   <VideoManagerAdmin
                     key="private"
                     videos={adminPrivateVideos}
+                    allVideos={videos}
                     onAddVideo={addVideo}
                     onUpdateVideo={updateVideo}
                     onDeleteVideo={deleteVideo}
@@ -825,6 +827,7 @@ const Index = () => {
                   <VideoManagerAdmin
                     key="both"
                     videos={adminBothVideos}
+                    allVideos={videos}
                     onAddVideo={addVideo}
                     onUpdateVideo={updateVideo}
                     onDeleteVideo={deleteVideo}
