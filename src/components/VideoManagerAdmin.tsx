@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils";
 
 interface VideoManagerProps {
   videos: Video[];
+  allVideos?: Video[];
   onAddVideo: (video: Omit<Video, "id">) => Promise<{ success: boolean; error?: string }>;
   onUpdateVideo: (video: Video) => Promise<{ success: boolean; error?: string }>;
   onDeleteVideo: (id: string) => Promise<{ success: boolean; error?: string }>;
