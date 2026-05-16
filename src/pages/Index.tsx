@@ -785,6 +785,7 @@ const Index = () => {
                   <VideoManagerAdmin
                     key="public"
                     videos={adminPublicVideos}
+                    allVideos={videos}
                     onAddVideo={addVideo}
                     onUpdateVideo={updateVideo}
                     onDeleteVideo={deleteVideo}
