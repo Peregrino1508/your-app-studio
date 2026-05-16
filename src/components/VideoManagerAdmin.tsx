@@ -1830,7 +1830,7 @@ const VideoManagerAdmin = ({ videos, allVideos, onAddVideo, onUpdateVideo, onDel
       {recentVideoIds.length > 0 ? (
         <div className="space-y-2 max-h-64 overflow-y-auto">
           {recentVideoIds
-            .map(id => videos.find(v => v.id === id))
+            .map(id => searchVideos.find(v => v.id === id))
             .filter(Boolean)
             .map((video) => (
               <div key={video!.id} className="flex items-center justify-between p-2 bg-secondary/50 rounded-lg">
