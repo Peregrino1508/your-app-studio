@@ -1,17 +1,22 @@
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, User, LogIn, LogOut, Shield, Settings, Database, CalendarClock } from "lucide-react";
+import { ArrowLeft, User, LogIn, LogOut, Shield, Settings, Database, CalendarClock, Tv, ChevronRight } from "lucide-react";
+import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import UserSettingsDialog from "@/components/UserSettingsDialog";
 import NotificationSettings from "@/components/NotificationSettings";
 import DataTransferStats from "@/components/DataTransferStats";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { useChannels } from "@/hooks/useChannels";
 
 const Profile = () => {
   const navigate = useNavigate();
   const { user, isAdmin, isLoading, signOut } = useAuth();
+  const { channels, isLoading: isLoadingChannels } = useChannels();
+  const [showChannels, setShowChannels] = useState(false);
 
   const { data: subscription } = useQuery({
     queryKey: ["my-subscription", user?.id],
@@ -146,6 +151,16 @@ const Profile = () => {
                 <span className="flex-1">Seu canal</span>
               </button>
 
+              {/* Todos os Canais Existentes */}
+              <button
+                onClick={() => setShowChannels(true)}
+                className="w-full flex items-center gap-4 px-4 py-3 rounded-lg hover:bg-accent transition-colors text-left"
+              >
+                <Tv className="w-5 h-5 text-muted-foreground" />
+                <span className="flex-1">Todos os Canais Existentes</span>
+                <span className="text-xs text-muted-foreground">{channels.length}</span>
+              </button>
+
               {/* Notificações */}
               <NotificationSettings />
 
@@ -173,6 +188,55 @@ const Profile = () => {
           </div>
         )}
       </main>
+
+      <Dialog open={showChannels} onOpenChange={setShowChannels}>
+        <DialogContent className="max-w-md max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Todos os Canais Existentes</DialogTitle>
+          </DialogHeader>
+          {isLoadingChannels ? (
+            <div className="flex justify-center py-8">
+              <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+            </div>
+          ) : channels.length === 0 ? (
+            <p className="text-center text-sm text-muted-foreground py-8">
+              Nenhum canal cadastrado ainda
+            </p>
+          ) : (
+            <div className="space-y-1">
+              {channels.map((channel) => (
+                <button
+                  key={channel.id}
+                  onClick={() => {
+                    setShowChannels(false);
+                    navigate(`/channel/${channel.id}`);
+                  }}
+                  className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-accent transition-colors text-left"
+                >
+                  {channel.avatar_url ? (
+                    <img
+                      src={channel.avatar_url}
+                      alt={channel.name}
+                      className="w-10 h-10 rounded-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                      <Tv className="w-5 h-5 text-primary" />
+                    </div>
+                  )}
+                  <div className="flex-1 min-w-0">
+                    <p className="font-medium truncate">{channel.name}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {channel.subscriber_count || 0} inscritos
+                    </p>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                </button>
+              ))}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
