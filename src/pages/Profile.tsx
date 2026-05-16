@@ -151,6 +151,16 @@ const Profile = () => {
                 <span className="flex-1">Seu canal</span>
               </button>
 
+              {/* Todos os Canais Existentes */}
+              <button
+                onClick={() => setShowChannels(true)}
+                className="w-full flex items-center gap-4 px-4 py-3 rounded-lg hover:bg-accent transition-colors text-left"
+              >
+                <Tv className="w-5 h-5 text-muted-foreground" />
+                <span className="flex-1">Todos os Canais Existentes</span>
+                <span className="text-xs text-muted-foreground">{channels.length}</span>
+              </button>
+
               {/* Notificações */}
               <NotificationSettings />
 
