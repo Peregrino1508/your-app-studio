@@ -106,6 +106,21 @@ Deno.serve(async (req) => {
       userIdToDelete = userToDelete.id;
     }
 
+    // If requester is subadmin (not admin), ensure target belongs to them
+    if (!isAdmin && isSubadmin) {
+      const { data: targetStatus } = await supabaseAdmin
+        .from('user_status')
+        .select('created_by_admin')
+        .eq('user_id', userIdToDelete)
+        .maybeSingle();
+      if (!targetStatus || targetStatus.created_by_admin !== requestingUser.id) {
+        return new Response(
+          JSON.stringify({ error: 'Subadmins can only delete their own users' }),
+          { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+    }
+
     console.log('Deleting user with ID:', userIdToDelete);
 
     // Delete all related data in order (respecting foreign keys)
