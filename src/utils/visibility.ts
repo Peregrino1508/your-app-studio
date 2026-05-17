@@ -4,6 +4,9 @@ export type AreaVisibility = 'public' | 'private' | 'both';
 export const isUserSpecificVisibility = (visibility?: string | null) =>
   Boolean(visibility?.startsWith('user_specific'));
 
+export const isAssignedOnlyVisibility = (visibility?: string | null) =>
+  visibility === 'user_specific';
+
 export const normalizeVisibilityForArea = (visibility?: string | null): AreaVisibility => {
   switch (visibility) {
     case 'both':
