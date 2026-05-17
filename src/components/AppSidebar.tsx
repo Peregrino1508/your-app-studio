@@ -62,7 +62,7 @@ const AppSidebar = ({ isOpen, onClose, showManager, onToggleManager, onGoHome }:
     { id: "profile", path: "/profile", icon: User, label: "Você" },
   ];
 
-  const filteredItems = navItems.filter(item => !item.adminOnly || isAdmin);
+  const filteredItems = navItems.filter(item => !item.adminOnly || canManage);
 
   const handleNavigation = (path: string, id: string) => {
     if (id === "home" && onGoHome) {
