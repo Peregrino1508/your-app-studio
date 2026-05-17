@@ -203,7 +203,9 @@ export const useAppSettings = () => {
         throw new Error(`Arquivo muito grande. Máximo ${maxSize / 1024 / 1024}MB.`);
       }
 
-      const fileName = `${prefix}-${Date.now()}.${fileExt}`;
+      const { data: { user } } = await supabase.auth.getUser();
+      const folder = user?.id ?? "shared";
+      const fileName = `${folder}/${prefix}-${Date.now()}.${fileExt}`;
 
       const { error } = await supabase.storage
         .from("platform-assets")
