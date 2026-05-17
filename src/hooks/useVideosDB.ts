@@ -56,7 +56,7 @@ export const useVideosDB = () => {
           *,
           series:series_id(name, thumbnail_url),
           season:season_id(name, season_number),
-          channel:channel_id(avatar_url)
+          channel:channel_id(avatar_url, visibility)
         `)
         .order("created_at", { ascending: false });
 
@@ -132,7 +132,7 @@ export const useVideosDB = () => {
           *,
           series:series_id(name, thumbnail_url),
           season:season_id(name, season_number),
-          channel:channel_id(avatar_url)
+          channel:channel_id(avatar_url, visibility)
         `)
         .single();
 
