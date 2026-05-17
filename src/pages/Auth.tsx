@@ -281,6 +281,7 @@ const Auth = () => {
         setIsLogin(true);
       }
     } catch (error: any) {
+      checkingPaymentRef.current = false;
       toast({
         title: "Erro",
         description: error.message || "Ocorreu um erro. Tente novamente.",
