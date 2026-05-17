@@ -91,7 +91,7 @@ const VideoComments = ({ videoId }: VideoCommentsProps) => {
               <CommentItem
                 key={comment.id}
                 comment={comment}
-                isOwner={comment.isOwner}
+                isOwner={comment.isOwner || canModerate}
                 onDelete={() => deleteComment(comment.id)}
                 formatDate={formatDate}
               />
