@@ -11,7 +11,7 @@ import { useCurrentClient } from "@/hooks/useClients";
 import { useCurrentUserAccess } from "@/hooks/useCurrentUserAccess";
 import { useChannels } from "@/hooks/useChannels";
 import { Video } from "@/types/video";
-import { getEffectiveVideoVisibility, isAssignedOnlyVisibility, isUserSpecificVisibility } from "@/utils/visibility";
+import { getEffectiveVideoVisibility, isAssignedOnlyVisibility } from "@/utils/visibility";
 import { toast } from "@/hooks/use-toast";
 import VideoPlayer from "@/components/VideoPlayer";
 
