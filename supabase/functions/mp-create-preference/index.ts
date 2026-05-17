@@ -97,8 +97,8 @@ Deno.serve(async (req) => {
       payer: { email, name },
       back_urls: {
         success: `${origin}/assinar?status=success`,
-        failure: `${origin}/assinar?status=failure`,
-        pending: `${origin}/assinar?status=pending`,
+        failure: `${origin}/auth?payment=pending`,
+        pending: `${origin}/auth?payment=pending`,
       },
       auto_return: "approved",
       notification_url: `${SUPABASE_URL}/functions/v1/mp-webhook`,
