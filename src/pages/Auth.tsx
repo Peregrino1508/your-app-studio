@@ -95,6 +95,20 @@ const Auth = () => {
   }, []);
 
   useEffect(() => {
+    const params = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
+    const isSignupWithRef = params?.get("mode") === "signup" && !!params?.get("ref");
+
+    // Se for link de cadastro do subadmin (mode=signup&ref=...), faz logout do usuário atual
+    // para permitir que um novo cadastro seja feito (caso o superadmin/subadmin teste o próprio link).
+    if (isSignupWithRef) {
+      supabase.auth.getSession().then(({ data: { session } }) => {
+        if (session?.user) {
+          supabase.auth.signOut();
+        }
+      });
+      return;
+    }
+
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (checkingPaymentRef.current) return;
       if (session?.user) {
