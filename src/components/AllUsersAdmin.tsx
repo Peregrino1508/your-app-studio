@@ -642,7 +642,7 @@ const AllUsersAdmin = () => {
                 </Button>
               </>
             )}
-            {userItem.email !== 'osprepara2@gmail.com' && (
+            {isAdmin && userItem.email !== 'osprepara2@gmail.com' && (
               <Button
                 size="sm"
                 variant="ghost"
