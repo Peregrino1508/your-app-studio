@@ -11,6 +11,7 @@ import { useCurrentClient } from "@/hooks/useClients";
 import { useCurrentUserAccess } from "@/hooks/useCurrentUserAccess";
 import { useChannels } from "@/hooks/useChannels";
 import { Video } from "@/types/video";
+import { getEffectiveVideoVisibility, isAssignedOnlyVisibility, isUserSpecificVisibility } from "@/utils/visibility";
 import { toast } from "@/hooks/use-toast";
 import VideoPlayer from "@/components/VideoPlayer";
 
@@ -46,29 +47,31 @@ const Search = () => {
   // Helper to get effective video visibility (same logic as Index.tsx)
   const getEffectiveVisibility = (video: Video) => {
     const videoChannel = channels.find(c => c.id === video.channelId);
-    let channelVisibility = videoChannel?.visibility || 'public';
-    
-    // Map complex visibility to simple area visibility for the UI logic
-    if (channelVisibility === 'user_specific_public') channelVisibility = 'public';
-    else if (channelVisibility === 'user_specific_private' || channelVisibility === 'user_specific') channelVisibility = 'private';
-    else if (channelVisibility === 'user_specific_both') channelVisibility = 'both';
-
-    // If video has its own visibility set, use it; otherwise inherit from channel
-    if (video.visibility && video.visibility !== 'channel') {
-      return video.visibility;
-    }
-    return channelVisibility;
+    return getEffectiveVideoVisibility(video.visibility, videoChannel?.visibility);
   };
 
   const isFromUserSpecificChannel = (video: Video) => {
     if (!video.channelId) return false;
     const channel = channels.find(c => c.id === video.channelId);
-    return channel?.visibility?.startsWith('user_specific');
+    return isUserSpecificVisibility(channel?.visibility);
   };
 
   const isAssignedToVideoChannel = (video: Video) => {
     if (!video.channelId) return false;
     return assignedChannelIds.includes(video.channelId);
+  };
+
+  const canViewVideoInArea = (video: Video, area: 'public' | 'private', includeClientOwn = false) => {
+    if (includeClientOwn && currentClient && video.clientId === currentClient.id) return true;
+
+    const channel = channels.find(c => c.id === video.channelId);
+    const isAssigned = isAssignedToVideoChannel(video);
+    if (isAssignedOnlyVisibility(channel?.visibility) && !isAssigned && !isAdmin) return false;
+
+    const visibility = getEffectiveVisibility(video);
+    return area === 'public'
+      ? visibility === 'public' || visibility === 'both'
+      : visibility === 'private' || visibility === 'both';
   };
 
   // Filter videos based on user type and selected view mode (same logic as Index.tsx)
@@ -78,13 +81,9 @@ const Search = () => {
       if (clientViewMode === 'both') {
         return true;
       } else if (clientViewMode === 'private') {
-        if (isFromUserSpecificChannel(video)) return true;
-        const visibility = getEffectiveVisibility(video);
-        return visibility === 'private' || visibility === 'both';
+        return canViewVideoInArea(video, 'private');
       } else {
-        if (isFromUserSpecificChannel(video)) return false;
-        const visibility = getEffectiveVisibility(video);
-        return visibility === 'public' || visibility === 'both';
+        return canViewVideoInArea(video, 'public');
       }
     }
     
