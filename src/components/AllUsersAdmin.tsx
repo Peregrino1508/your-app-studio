@@ -66,6 +66,7 @@ interface UserWithDetails {
     state: string | null;
   } | null;
   email?: string;
+  isSubadmin?: boolean;
 }
 
 
@@ -174,6 +175,14 @@ const AllUsersAdmin = () => {
         }
       });
 
+      // Get subadmin roles
+      const { data: rolesData } = await supabase
+        .from("user_roles")
+        .select("user_id, role")
+        .in("user_id", userIds)
+        .eq("role", "subadmin" as any);
+      const subadminSet = new Set((rolesData || []).map(r => r.user_id));
+
       // Map profiles to statuses
       const usersWithProfiles: UserWithDetails[] = (statuses || []).map(status => {
         const profile = profiles?.find(p => p.user_id === status.user_id);
@@ -185,6 +194,7 @@ const AllUsersAdmin = () => {
           accessMode: (accessMap.get(status.user_id) || 'public_only') as AccessMode,
           expires_at: pay?.expires_at || null,
           plan_tier: pay?.plan_tier || null,
+          isSubadmin: subadminSet.has(status.user_id),
         };
       });
 
@@ -492,6 +502,11 @@ const AllUsersAdmin = () => {
               <Badge variant={userItem.status === 'approved' ? 'default' : userItem.status === 'pending' ? 'secondary' : 'destructive'} className="text-xs">
                 {userItem.status === 'approved' ? 'Aprovado' : userItem.status === 'pending' ? 'Pendente' : 'Rejeitado'}
               </Badge>
+              {userItem.isSubadmin && (
+                <Badge className="text-xs bg-green-200 text-green-900 hover:bg-green-200 border-transparent">
+                  Subadmin
+                </Badge>
+              )}
               {userItem.status === 'approved' && userItem.accessMode && (
                 <Badge 
                   variant="outline" 

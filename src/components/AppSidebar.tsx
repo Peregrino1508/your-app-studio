@@ -22,7 +22,7 @@ interface AppSidebarProps {
 const AppSidebar = ({ isOpen, onClose, showManager, onToggleManager, onGoHome }: AppSidebarProps) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, isAdmin } = useAuth();
+  const { user, isAdmin, isSubadmin, canManage } = useAuth() as any;
   const { currentClient } = useCurrentClient();
   // Total users count (admin only)
   const { data: totalUsers } = useQuery({
@@ -62,7 +62,7 @@ const AppSidebar = ({ isOpen, onClose, showManager, onToggleManager, onGoHome }:
     { id: "profile", path: "/profile", icon: User, label: "Você" },
   ];
 
-  const filteredItems = navItems.filter(item => !item.adminOnly || isAdmin);
+  const filteredItems = navItems.filter(item => !item.adminOnly || canManage);
 
   const handleNavigation = (path: string, id: string) => {
     if (id === "home" && onGoHome) {
@@ -123,21 +123,23 @@ const AppSidebar = ({ isOpen, onClose, showManager, onToggleManager, onGoHome }:
           })}
         </nav>
 
-        {/* Admin Section */}
-        {isAdmin && (
+        {/* Admin Section (admin or subadmin) */}
+        {canManage && (
           <div className="px-4 py-3 border-t border-border overflow-y-auto flex-1">
             <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-              Administração
+              {isAdmin ? "Administração" : "Meu Painel"}
             </span>
             
-            {/* Total Users - First Item */}
-            <div className="flex items-center gap-3 px-4 py-2 rounded-lg bg-secondary mt-2">
-              <Users className="w-5 h-5 text-muted-foreground" />
-              <div className="flex flex-col">
-                <span className="text-sm font-medium">{totalUsers ?? 0}</span>
-                <span className="text-xs text-muted-foreground">usuários</span>
+            {/* Total Users - super admin only */}
+            {isAdmin && (
+              <div className="flex items-center gap-3 px-4 py-2 rounded-lg bg-secondary mt-2">
+                <Users className="w-5 h-5 text-muted-foreground" />
+                <div className="flex flex-col">
+                  <span className="text-sm font-medium">{totalUsers ?? 0}</span>
+                  <span className="text-xs text-muted-foreground">usuários</span>
+                </div>
               </div>
-            </div>
+            )}
 
             {/* 2cm space after counter */}
             <div className="h-8" />
@@ -147,10 +149,8 @@ const AppSidebar = ({ isOpen, onClose, showManager, onToggleManager, onGoHome }:
               <button
                 onClick={() => {
                   if (onToggleManager) {
-                    // Estamos na Index com acesso ao toggle
                     onToggleManager();
                   } else {
-                    // Estamos em outra página (ex: VideoPlayer), navegar para home com parâmetro
                     navigate("/?showAdmin=true");
                   }
                   onClose();
@@ -162,7 +162,7 @@ const AppSidebar = ({ isOpen, onClose, showManager, onToggleManager, onGoHome }:
                 }`}
               >
                 <Settings className="w-5 h-5" />
-                <span className="font-medium">{showManager ? "Ocultar Admin" : "Painel Admin"}</span>
+                <span className="font-medium">{showManager ? "Ocultar Painel" : "Painel Admin"}</span>
               </button>
             </div>
 
@@ -171,25 +171,29 @@ const AppSidebar = ({ isOpen, onClose, showManager, onToggleManager, onGoHome }:
               <UserRegistrationAdmin />
             </div>
 
-            {/* Configurações de Logo */}
-            <div className="px-2 mt-1">
-              <PlatformSettings />
-            </div>
+            {/* Configurações de Logo — super admin only */}
+            {isAdmin && (
+              <div className="px-2 mt-1">
+                <PlatformSettings />
+              </div>
+            )}
 
             {/* 2cm space */}
             <div className="h-8" />
 
-            {/* Cadastrar Cliente — oculto, mantido no código para preservar fluxo */}
+            {/* Cadastrar Cliente — oculto */}
             {false && (
               <div className="px-2">
                 <ClientRegistrationAdmin />
               </div>
             )}
 
-            {/* Mercado Pago */}
-            <div className="px-2">
-              <MercadoPagoSettings />
-            </div>
+            {/* Mercado Pago — super admin only */}
+            {isAdmin && (
+              <div className="px-2">
+                <MercadoPagoSettings />
+              </div>
+            )}
 
             {/* Todos os Usuários */}
             <div className="px-2 mt-1">

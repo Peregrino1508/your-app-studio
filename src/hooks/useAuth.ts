@@ -6,6 +6,7 @@ export const useAuth = () => {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [isSubadmin, setIsSubadmin] = useState(false);
   const [isApproved, setIsApproved] = useState<boolean | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [mfaEnrolled, setMfaEnrolled] = useState<boolean | null>(null);
@@ -23,6 +24,7 @@ export const useAuth = () => {
           }, 0);
         } else {
           setIsAdmin(false);
+          setIsSubadmin(false);
           setIsApproved(null);
           setMfaEnrolled(null);
           setMfaVerified(false);
@@ -63,12 +65,20 @@ export const useAuth = () => {
         // Admins are always approved
         if (isUserAdmin) {
           setIsApproved(true);
+          setIsSubadmin(false);
           // Check MFA status for admins
           await checkMfaStatus();
           setIsLoading(false);
           return;
         }
       }
+
+      // Check subadmin role
+      const { data: subData } = await supabase.rpc("has_role", {
+        _user_id: userId,
+        _role: "subadmin" as any
+      });
+      setIsSubadmin(subData === true);
 
       // Non-admins don't need MFA
       setMfaEnrolled(false);
@@ -143,6 +153,7 @@ export const useAuth = () => {
     setUser(null);
     setSession(null);
     setIsAdmin(false);
+    setIsSubadmin(false);
     setIsApproved(null);
     setMfaEnrolled(null);
     setMfaVerified(false);
@@ -152,6 +163,8 @@ export const useAuth = () => {
     user,
     session,
     isAdmin,
+    isSubadmin,
+    canManage: isAdmin || isSubadmin,
     isApproved,
     isLoading,
     mfaEnrolled,

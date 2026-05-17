@@ -655,6 +655,7 @@ export type Database = {
           approved_at: string | null
           approved_by: string | null
           created_at: string
+          created_by_admin: string | null
           id: string
           status: string
           updated_at: string
@@ -664,6 +665,7 @@ export type Database = {
           approved_at?: string | null
           approved_by?: string | null
           created_at?: string
+          created_by_admin?: string | null
           id?: string
           status?: string
           updated_at?: string
@@ -673,6 +675,7 @@ export type Database = {
           approved_at?: string | null
           approved_by?: string | null
           created_at?: string
+          created_by_admin?: string | null
           id?: string
           status?: string
           updated_at?: string
@@ -975,11 +978,16 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_subadmin: { Args: { _user_id: string }; Returns: boolean }
       is_user_active: { Args: { p_user_id: string }; Returns: boolean }
       is_user_approved: { Args: { p_user_id: string }; Returns: boolean }
+      subadmin_owns_user: {
+        Args: { _target_user_id: string }
+        Returns: boolean
+      }
     }
     Enums: {
-      app_role: "admin" | "user"
+      app_role: "admin" | "user" | "subadmin"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1107,7 +1115,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "user"],
+      app_role: ["admin", "user", "subadmin"],
     },
   },
 } as const

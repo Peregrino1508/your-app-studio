@@ -42,10 +42,9 @@ Deno.serve(async (req) => {
       .from('user_roles')
       .select('role')
       .eq('user_id', requester.id)
-      .eq('role', 'admin')
-      .maybeSingle();
+      .in('role', ['admin', 'subadmin']);
 
-    if (!roleData) {
+    if (!roleData || roleData.length === 0) {
       return new Response(JSON.stringify({ error: 'Only admins can create users' }), {
         status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
@@ -106,13 +105,15 @@ Deno.serve(async (req) => {
       console.error('Profile upsert error:', profileErr);
     }
 
-    // Auto-approve since admin is creating
+    // Auto-approve since admin/subadmin is creating; track creator
     const { error: statusErr } = await admin
       .from('user_status')
       .upsert({
         user_id: newUserId,
         status: 'approved',
         approved_at: new Date().toISOString(),
+        approved_by: requester.id,
+        created_by_admin: requester.id,
       }, { onConflict: 'user_id' });
 
     if (statusErr) {

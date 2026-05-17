@@ -76,7 +76,7 @@ const Index = () => {
 
   const { videos, isLoading: isLoadingVideos, addVideo, updateVideo, deleteVideo } = useVideosDB();
   const { settings: appSettings } = useAppSettings();
-  const { user, isAdmin, isApproved, isLoading: isAuthLoading, mfaEnrolled, mfaVerified, refreshMfaStatus, setMfaAsVerified } = useAuth();
+  const { user, isAdmin, isApproved, isLoading: isAuthLoading, mfaEnrolled, mfaVerified, refreshMfaStatus, setMfaAsVerified, canManage } = useAuth() as any;
   const { channels } = useChannels();
   const { subscribedChannelIds } = useUserSubscriptions(user?.id);
   const { topChannelIds } = useMostWatchedChannels(user?.id, subscribedChannelIds);
@@ -709,7 +709,7 @@ const Index = () => {
       )}
       
       <main className="px-4 py-4">
-        {isAdmin && showManager && (
+        {canManage && showManager && (
           <>
             
             <div className="bg-card rounded-lg border border-border p-4 mb-4">
@@ -803,7 +803,7 @@ const Index = () => {
         )}
 
         {/* Só mostra o grid de vídeos quando NÃO estiver no modo gerenciador admin */}
-        {!(isAdmin && showManager) && (
+        {!(canManage && showManager) && (
           <>
             {isLoadingVideos ? (
               <div className="flex justify-center py-20">
