@@ -42,10 +42,9 @@ Deno.serve(async (req) => {
       .from('user_roles')
       .select('role')
       .eq('user_id', requester.id)
-      .eq('role', 'admin')
-      .maybeSingle();
+      .in('role', ['admin', 'subadmin']);
 
-    if (!roleData) {
+    if (!roleData || roleData.length === 0) {
       return new Response(JSON.stringify({ error: 'Only admins can create users' }), {
         status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
