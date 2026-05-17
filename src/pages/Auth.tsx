@@ -226,6 +226,10 @@ const Auth = () => {
         toast({ title: "Login realizado com sucesso!" });
         navigate("/");
       } else {
+        const refParam = new URLSearchParams(window.location.search).get("ref");
+        const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+        const createdByAdmin = refParam && uuidRe.test(refParam) ? refParam : undefined;
+
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
@@ -239,6 +243,7 @@ const Auth = () => {
               neighborhood: neighborhood.trim(),
               state: state.trim().toUpperCase(),
               phone: phone || "",
+              ...(createdByAdmin ? { created_by_admin: createdByAdmin } : {}),
             },
           },
         });
