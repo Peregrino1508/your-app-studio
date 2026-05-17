@@ -41,11 +41,12 @@ export const canAccessUserSpecificChannel = (
   isAdmin: boolean
 ) => {
   if (isAdmin || isAssigned || !isUserSpecificVisibility(channelVisibility)) return true;
+  if (isAssignedOnlyVisibility(channelVisibility)) return false;
 
   const areaVisibility = normalizeVisibilityForArea(channelVisibility);
-  if (areaVisibility === 'public' || areaVisibility === 'both') return true;
-
-  return areaVisibility === 'private' && (accessMode === 'private_only' || accessMode === 'both');
+  if (areaVisibility === 'both') return true;
+  if (areaVisibility === 'public') return accessMode === 'public_only' || accessMode === 'both';
+  return accessMode === 'private_only' || accessMode === 'both';
 };
 
 export const uniqueById = <T extends { id: string }>(items: T[]) =>
