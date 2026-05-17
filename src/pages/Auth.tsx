@@ -57,7 +57,10 @@ const Auth = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [showEmailConfirmDialog, setShowEmailConfirmDialog] = useState(false);
-  
+  const [showPendingPaymentDialog, setShowPendingPaymentDialog] = useState(false);
+  const [resumingPayment, setResumingPayment] = useState(false);
+  const [pendingFromMp, setPendingFromMp] = useState(false);
+
   // Form fields
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -69,6 +72,14 @@ const Auth = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("payment") === "pending") {
+      setPendingFromMp(true);
+    }
+  }, []);
 
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
