@@ -139,7 +139,8 @@ const CommentItem = ({ comment, isOwner, onDelete, formatDate }: CommentItemProp
       {isOwner && (
         <button
           onClick={onDelete}
-          className="opacity-0 group-hover:opacity-100 p-1 hover:bg-destructive/20 rounded transition-all"
+          aria-label="Excluir comentário"
+          className="p-2 hover:bg-destructive/20 rounded transition-all flex-shrink-0"
         >
           <Trash2 className="w-4 h-4 text-destructive" />
         </button>
