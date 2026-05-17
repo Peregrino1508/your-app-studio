@@ -803,7 +803,7 @@ const Index = () => {
         )}
 
         {/* Só mostra o grid de vídeos quando NÃO estiver no modo gerenciador admin */}
-        {!(isAdmin && showManager) && (
+        {!(canManage && showManager) && (
           <>
             {isLoadingVideos ? (
               <div className="flex justify-center py-20">
