@@ -11,6 +11,8 @@ interface VideoCommentsProps {
 
 const VideoComments = ({ videoId }: VideoCommentsProps) => {
   const { comments, isLoading, userId, userEmail, addComment, deleteComment } = useVideoComments(videoId);
+  const { isAdmin, isSubadmin } = useAuth();
+  const canModerate = isAdmin || isSubadmin;
   const [newComment, setNewComment] = useState("");
   const [isExpanded, setIsExpanded] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
