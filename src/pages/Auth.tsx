@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "@/hooks/use-toast";
-import { ArrowLeft, Loader2, Eye, EyeOff, Mail } from "lucide-react";
+import { ArrowLeft, Loader2, Eye, EyeOff, Mail, Clock } from "lucide-react";
 import { z } from "zod";
 
 const loginSchema = z.object({
@@ -57,7 +57,10 @@ const Auth = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [showEmailConfirmDialog, setShowEmailConfirmDialog] = useState(false);
-  
+  const [showPendingPaymentDialog, setShowPendingPaymentDialog] = useState(false);
+  const [resumingPayment, setResumingPayment] = useState(false);
+  const [pendingFromMp, setPendingFromMp] = useState(false);
+
   // Form fields
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -69,6 +72,14 @@ const Auth = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("payment") === "pending") {
+      setPendingFromMp(true);
+    }
+  }, []);
 
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
@@ -153,7 +164,7 @@ const Auth = () => {
 
     try {
       if (isLogin) {
-        const { error } = await supabase.auth.signInWithPassword({
+        const { data: signInData, error } = await supabase.auth.signInWithPassword({
           email,
           password,
         });
@@ -169,7 +180,35 @@ const Auth = () => {
           }
           throw error;
         }
-        
+
+        // Verifica se tem pagamento pendente sem aprovação
+        if (signInData.user) {
+          const { data: approved } = await supabase
+            .from("mp_payments")
+            .select("id")
+            .eq("user_id", signInData.user.id)
+            .eq("status", "approved")
+            .limit(1)
+            .maybeSingle();
+
+          if (!approved) {
+            const { data: pending } = await supabase
+              .from("mp_payments")
+              .select("id")
+              .eq("user_id", signInData.user.id)
+              .eq("status", "pending")
+              .limit(1)
+              .maybeSingle();
+
+            if (pending) {
+              await supabase.auth.signOut();
+              setShowPendingPaymentDialog(true);
+              setIsLoading(false);
+              return;
+            }
+          }
+        }
+
         toast({ title: "Login realizado com sucesso!" });
       } else {
         const { data, error } = await supabase.auth.signUp({
@@ -237,6 +276,29 @@ const Auth = () => {
     }
   };
 
+  const handleResumePayment = async () => {
+    setResumingPayment(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("mp-resume-payment", {
+        body: { email, password },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      if (data?.init_point) {
+        window.location.href = data.init_point;
+        return;
+      }
+      throw new Error("Não foi possível retomar o pagamento");
+    } catch (e: any) {
+      toast({
+        title: "Erro ao retomar pagamento",
+        description: e.message || "Tente novamente",
+        variant: "destructive",
+      });
+      setResumingPayment(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <Card className="w-full max-w-md">
@@ -256,6 +318,16 @@ const Auth = () => {
           </CardDescription>
         </CardHeader>
         <CardContent>
+          {pendingFromMp && isLogin && (
+            <div className="mb-4 rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
+              <p className="font-medium text-amber-700 dark:text-amber-400">
+                Seu pagamento ficou pendente
+              </p>
+              <p className="text-muted-foreground mt-1">
+                Faça login com o e-mail e senha cadastrados para continuar o pagamento.
+              </p>
+            </div>
+          )}
           <form onSubmit={handleSubmit} className="space-y-4">
             {!isLogin && (
               <>
@@ -458,6 +530,40 @@ const Auth = () => {
           <DialogFooter className="sm:justify-center">
             <Button onClick={() => setShowEmailConfirmDialog(false)} className="w-full sm:w-auto">
               Entendi
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={showPendingPaymentDialog} onOpenChange={setShowPendingPaymentDialog}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-amber-500/15">
+              <Clock className="h-7 w-7 text-amber-600" />
+            </div>
+            <DialogTitle className="text-center text-xl">Pagamento pendente</DialogTitle>
+            <DialogDescription className="text-center text-base pt-2">
+              Seu cadastro foi realizado com sucesso, mas o pagamento ainda não foi concluído.
+              Para liberar o acesso à plataforma, finalize o pagamento agora.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="sm:justify-center flex-col gap-2">
+            <Button
+              onClick={handleResumePayment}
+              disabled={resumingPayment}
+              className="w-full bg-green-600 hover:bg-green-700 text-white"
+            >
+              {resumingPayment ? (
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              ) : null}
+              Continuar pagamento
+            </Button>
+            <Button
+              variant="ghost"
+              onClick={() => setShowPendingPaymentDialog(false)}
+              className="w-full"
+            >
+              Fechar
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -67,6 +67,7 @@ interface UserWithDetails {
   } | null;
   email?: string;
   isSubadmin?: boolean;
+  paymentStatus?: 'paid' | 'pending' | null;
 }
 
 
@@ -160,18 +161,25 @@ const AllUsersAdmin = () => {
 
       const accessMap = new Map(accessSettings?.map(a => [a.user_id, a.access_mode]) || []);
 
-      // Get latest approved payment per user (for expiration date)
+      // Get all payments per user (approved + pending)
       const { data: payments } = await supabase
         .from("mp_payments")
         .select("user_id, expires_at, plan_tier, status, created_at")
         .in("user_id", userIds)
-        .eq("status", "approved")
         .order("created_at", { ascending: false });
 
       const paymentMap = new Map<string, { expires_at: string | null; plan_tier: string | null }>();
+      const paidSet = new Set<string>();
+      const hasPendingSet = new Set<string>();
       (payments || []).forEach(p => {
-        if (p.user_id && !paymentMap.has(p.user_id)) {
-          paymentMap.set(p.user_id, { expires_at: p.expires_at, plan_tier: p.plan_tier });
+        if (!p.user_id) return;
+        if (p.status === 'approved') {
+          paidSet.add(p.user_id);
+          if (!paymentMap.has(p.user_id)) {
+            paymentMap.set(p.user_id, { expires_at: p.expires_at, plan_tier: p.plan_tier });
+          }
+        } else if (p.status === 'pending') {
+          hasPendingSet.add(p.user_id);
         }
       });
 
@@ -187,6 +195,7 @@ const AllUsersAdmin = () => {
       const usersWithProfiles: UserWithDetails[] = (statuses || []).map(status => {
         const profile = profiles?.find(p => p.user_id === status.user_id);
         const pay = paymentMap.get(status.user_id);
+        const isPaid = paidSet.has(status.user_id);
         return {
           ...status,
           profile: profile || null,
@@ -195,6 +204,7 @@ const AllUsersAdmin = () => {
           expires_at: pay?.expires_at || null,
           plan_tier: pay?.plan_tier || null,
           isSubadmin: subadminSet.has(status.user_id),
+          paymentStatus: isPaid ? 'paid' : (hasPendingSet.has(status.user_id) ? 'pending' : null),
         };
       });
 
@@ -505,6 +515,16 @@ const AllUsersAdmin = () => {
               {userItem.isSubadmin && (
                 <Badge className="text-xs bg-green-200 text-green-900 hover:bg-green-200 border-transparent">
                   Subadmin
+                </Badge>
+              )}
+              {userItem.paymentStatus === 'paid' && (
+                <Badge className="text-xs bg-green-600 text-white hover:bg-green-600 border-transparent">
+                  Pago
+                </Badge>
+              )}
+              {userItem.paymentStatus === 'pending' && (
+                <Badge className="text-xs bg-amber-500 text-white hover:bg-amber-500 border-transparent">
+                  Pendente
                 </Badge>
               )}
               {userItem.status === 'approved' && userItem.accessMode && (
