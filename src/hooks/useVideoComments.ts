@@ -61,13 +61,13 @@ export const useVideoComments = (videoId: string) => {
     } finally {
       setIsLoading(false);
     }
-  }, [videoId, userId]);
+  }, [videoId]);
 
   useEffect(() => {
     if (isAuthReady) {
       fetchComments();
     }
-  }, [fetchComments, isAuthReady]);
+  }, [fetchComments, isAuthReady, userId]);
 
   const addComment = async (content: string) => {
     if (!userId) {
