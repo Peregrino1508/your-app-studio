@@ -16,18 +16,21 @@ export const useVideoComments = (videoId: string) => {
   const [isLoading, setIsLoading] = useState(true);
   const [userId, setUserId] = useState<string | null>(null);
   const [userEmail, setUserEmail] = useState<string | null>(null);
+  const [isAuthReady, setIsAuthReady] = useState(false);
 
   useEffect(() => {
     const getUser = async () => {
       const { data: { user } } = await supabase.auth.getUser();
       setUserId(user?.id || null);
       setUserEmail(user?.email || null);
+      setIsAuthReady(true);
     };
     getUser();
   }, []);
 
   const fetchComments = useCallback(async () => {
     try {
+      setIsLoading(true);
       // Use the secure RPC function that hides user_id and returns only safe data
       const { data, error } = await supabase.rpc("get_video_comments", {
         p_video_id: videoId
@@ -61,8 +64,10 @@ export const useVideoComments = (videoId: string) => {
   }, [videoId]);
 
   useEffect(() => {
-    fetchComments();
-  }, [fetchComments]);
+    if (isAuthReady) {
+      fetchComments();
+    }
+  }, [fetchComments, isAuthReady, userId]);
 
   const addComment = async (content: string) => {
     if (!userId) {
