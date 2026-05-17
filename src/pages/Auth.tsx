@@ -164,7 +164,7 @@ const Auth = () => {
 
     try {
       if (isLogin) {
-        const { error } = await supabase.auth.signInWithPassword({
+        const { data: signInData, error } = await supabase.auth.signInWithPassword({
           email,
           password,
         });
@@ -180,7 +180,35 @@ const Auth = () => {
           }
           throw error;
         }
-        
+
+        // Verifica se tem pagamento pendente sem aprovação
+        if (signInData.user) {
+          const { data: approved } = await supabase
+            .from("mp_payments")
+            .select("id")
+            .eq("user_id", signInData.user.id)
+            .eq("status", "approved")
+            .limit(1)
+            .maybeSingle();
+
+          if (!approved) {
+            const { data: pending } = await supabase
+              .from("mp_payments")
+              .select("id")
+              .eq("user_id", signInData.user.id)
+              .eq("status", "pending")
+              .limit(1)
+              .maybeSingle();
+
+            if (pending) {
+              await supabase.auth.signOut();
+              setShowPendingPaymentDialog(true);
+              setIsLoading(false);
+              return;
+            }
+          }
+        }
+
         toast({ title: "Login realizado com sucesso!" });
       } else {
         const { data, error } = await supabase.auth.signUp({
