@@ -153,6 +153,7 @@ export const useAuth = () => {
     setUser(null);
     setSession(null);
     setIsAdmin(false);
+    setIsSubadmin(false);
     setIsApproved(null);
     setMfaEnrolled(null);
     setMfaVerified(false);
@@ -162,6 +163,8 @@ export const useAuth = () => {
     user,
     session,
     isAdmin,
+    isSubadmin,
+    canManage: isAdmin || isSubadmin,
     isApproved,
     isLoading,
     mfaEnrolled,
