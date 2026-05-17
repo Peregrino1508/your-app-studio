@@ -952,6 +952,7 @@ export type Database = {
       get_total_data_transferred: { Args: never; Returns: number }
       get_total_users_count: { Args: never; Returns: number }
       get_user_email_for_admin: { Args: { p_user_id: string }; Returns: string }
+      get_user_owner: { Args: { _user_id: string }; Returns: string }
       get_video_comments: {
         Args: { p_video_id: string }
         Returns: {
