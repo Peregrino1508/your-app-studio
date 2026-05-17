@@ -78,6 +78,18 @@ export const useChannels = () => {
 
       if (error) throw error;
 
+      // When channel visibility changes, propagate to all videos in this channel
+      // by resetting them to 'channel' (inherit). Manual per-video overrides afterwards still work.
+      if (updates.visibility !== undefined) {
+        const { error: videosError } = await supabase
+          .from("videos")
+          .update({ visibility: "channel" })
+          .eq("channel_id", id);
+        if (videosError) {
+          console.error("Error propagating visibility to videos:", videosError);
+        }
+      }
+
       setChannels((prev) => prev.map((c) => (c.id === id ? { ...c, ...data } : c)));
       return { success: true, data };
     } catch (error: any) {
