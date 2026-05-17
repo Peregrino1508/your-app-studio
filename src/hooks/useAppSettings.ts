@@ -27,7 +27,7 @@ export const useAppSettings = () => {
 
   const fetchSettings = useCallback(async () => {
     try {
-      const { data, error } = await supabase.from("app_settings").select("key, value");
+      const { data, error } = await supabase.rpc("get_effective_branding");
       if (error) throw error;
 
       const next: AppSettings = { ...DEFAULTS };
