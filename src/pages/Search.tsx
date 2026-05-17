@@ -95,33 +95,21 @@ const Search = () => {
       const accessMode = currentClient.access_mode;
       
       if (accessMode === 'private_only') {
-        if (userSpecificForMe) return true;
-        const visibility = getEffectiveVisibility(video);
-        return !isFromUserSpecificChannel(video) && (video.clientId === currentClient.id || visibility === 'private' || visibility === 'both');
+        return canViewVideoInArea(video, 'private', true);
       }
       
       if (accessMode === 'public_only') {
-        if (userSpecificForMe) return true;
-        const visibility = getEffectiveVisibility(video);
-        return !isFromUserSpecificChannel(video) && (visibility === 'public' || visibility === 'both');
+        return canViewVideoInArea(video, 'public');
       }
       
       if (clientViewMode === 'private') {
-        if (userSpecificForMe) return true;
-        const visibility = getEffectiveVisibility(video);
-        return !isFromUserSpecificChannel(video) && (video.clientId === currentClient.id || visibility === 'private' || visibility === 'both');
+        return canViewVideoInArea(video, 'private', true);
       } else {
-        if (userSpecificForMe) return true;
-        const visibility = getEffectiveVisibility(video);
-        return !isFromUserSpecificChannel(video) && (visibility === 'public' || visibility === 'both');
+        return canViewVideoInArea(video, 'public');
       }
     }
     
-    // Regular user
-    if (userSpecificForMe) return true;
-    
-    const visibility = getEffectiveVisibility(video);
-    return !isFromUserSpecificChannel(video) && (visibility === 'public' || visibility === 'both');
+    return canViewVideoInArea(video, 'public');
   });
 
   const filteredVideos = searchQuery.trim()
