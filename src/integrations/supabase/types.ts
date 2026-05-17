@@ -950,6 +950,13 @@ export type Database = {
         Args: never
         Returns: Database["public"]["Enums"]["app_role"]
       }
+      get_effective_branding: {
+        Args: never
+        Returns: {
+          key: string
+          value: string
+        }[]
+      }
       get_estimated_total_transfer: { Args: never; Returns: number }
       get_total_bytes_by_watch_time: { Args: never; Returns: number }
       get_total_data_transferred: { Args: never; Returns: number }
