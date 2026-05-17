@@ -64,12 +64,20 @@ export const useAuth = () => {
         // Admins are always approved
         if (isUserAdmin) {
           setIsApproved(true);
+          setIsSubadmin(false);
           // Check MFA status for admins
           await checkMfaStatus();
           setIsLoading(false);
           return;
         }
       }
+
+      // Check subadmin role
+      const { data: subData } = await supabase.rpc("has_role", {
+        _user_id: userId,
+        _role: "subadmin" as any
+      });
+      setIsSubadmin(subData === true);
 
       // Non-admins don't need MFA
       setMfaEnrolled(false);
