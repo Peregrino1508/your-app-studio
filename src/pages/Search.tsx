@@ -50,12 +50,6 @@ const Search = () => {
     return getEffectiveVideoVisibility(video.visibility, videoChannel?.visibility);
   };
 
-  const isFromUserSpecificChannel = (video: Video) => {
-    if (!video.channelId) return false;
-    const channel = channels.find(c => c.id === video.channelId);
-    return isUserSpecificVisibility(channel?.visibility);
-  };
-
   const isAssignedToVideoChannel = (video: Video) => {
     if (!video.channelId) return false;
     return assignedChannelIds.includes(video.channelId);
@@ -66,6 +60,7 @@ const Search = () => {
 
     const channel = channels.find(c => c.id === video.channelId);
     const isAssigned = isAssignedToVideoChannel(video);
+    if (isAssigned) return true;
     if (isAssignedOnlyVisibility(channel?.visibility) && !isAssigned && !isAdmin) return false;
 
     const visibility = getEffectiveVisibility(video);
@@ -86,9 +81,6 @@ const Search = () => {
         return canViewVideoInArea(video, 'public');
       }
     }
-    
-    // Client or user specific assignments
-    const userSpecificForMe = isFromUserSpecificChannel(video) && isAssignedToVideoChannel(video);
     
     // Client viewing
     if (currentClient) {
