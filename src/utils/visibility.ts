@@ -1,0 +1,49 @@
+export type AccessMode = 'both' | 'private_only' | 'public_only';
+export type AreaVisibility = 'public' | 'private' | 'both';
+
+export const isUserSpecificVisibility = (visibility?: string | null) =>
+  Boolean(visibility?.startsWith('user_specific'));
+
+export const normalizeVisibilityForArea = (visibility?: string | null): AreaVisibility => {
+  switch (visibility) {
+    case 'both':
+    case 'user_specific_both':
+      return 'both';
+    case 'private':
+    case 'user_specific':
+    case 'user_specific_private':
+      return 'private';
+    case 'public':
+    case 'user_specific_public':
+    default:
+      return 'public';
+  }
+};
+
+export const getEffectiveVideoVisibility = (
+  videoVisibility?: string | null,
+  channelVisibility?: string | null
+): AreaVisibility => {
+  if (videoVisibility && videoVisibility !== 'channel') {
+    return normalizeVisibilityForArea(videoVisibility);
+  }
+
+  return normalizeVisibilityForArea(channelVisibility || 'public');
+};
+
+export const canAccessUserSpecificChannel = (
+  channelVisibility: string | undefined | null,
+  accessMode: AccessMode,
+  isAssigned: boolean,
+  isAdmin: boolean
+) => {
+  if (isAdmin || isAssigned || !isUserSpecificVisibility(channelVisibility)) return true;
+
+  const areaVisibility = normalizeVisibilityForArea(channelVisibility);
+  if (areaVisibility === 'public' || areaVisibility === 'both') return true;
+
+  return areaVisibility === 'private' && (accessMode === 'private_only' || accessMode === 'both');
+};
+
+export const uniqueById = <T extends { id: string }>(items: T[]) =>
+  Array.from(new Map(items.map((item) => [item.id, item])).values());
