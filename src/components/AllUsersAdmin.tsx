@@ -85,7 +85,7 @@ const AllUsersAdmin = () => {
   const [renewUser, setRenewUser] = useState<UserWithDetails | null>(null);
   const [renewDate, setRenewDate] = useState<Date | undefined>(undefined);
   const [isRenewing, setIsRenewing] = useState(false);
-  const { user, isAdmin } = useAuth();
+  const { user, isAdmin, isSubadmin } = useAuth();
   const queryClient = useQueryClient();
   const { channels } = useChannels();
 
@@ -642,7 +642,7 @@ const AllUsersAdmin = () => {
                 </Button>
               </>
             )}
-            {userItem.email !== 'osprepara2@gmail.com' && (
+            {isAdmin && userItem.email !== 'osprepara2@gmail.com' && (
               <Button
                 size="sm"
                 variant="ghost"
