@@ -978,8 +978,13 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_subadmin: { Args: { _user_id: string }; Returns: boolean }
       is_user_active: { Args: { p_user_id: string }; Returns: boolean }
       is_user_approved: { Args: { p_user_id: string }; Returns: boolean }
+      subadmin_owns_user: {
+        Args: { _target_user_id: string }
+        Returns: boolean
+      }
     }
     Enums: {
       app_role: "admin" | "user" | "subadmin"
