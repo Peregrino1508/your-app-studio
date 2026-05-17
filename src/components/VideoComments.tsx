@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useVideoComments, Comment } from "@/hooks/useVideoComments";
+import { useAuth } from "@/hooks/useAuth";
 import { MessageCircle, Send, Trash2, User } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
