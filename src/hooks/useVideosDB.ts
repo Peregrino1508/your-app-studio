@@ -39,6 +39,7 @@ const mapDbVideoToVideo = (dbVideo: any): Video => {
     category: dbVideo.category || "all",
     clientId: dbVideo.client_id || undefined,
     visibility: dbVideo.visibility || 'channel',
+    channelVisibility: dbVideo.channel?.visibility || undefined,
     fileSize: dbVideo.file_size || undefined,
   };
 };
