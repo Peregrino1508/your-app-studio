@@ -23,7 +23,7 @@ import { useAllSeries } from "@/hooks/useSeries";
 import { useCurrentClient } from "@/hooks/useClients";
 import { useCurrentUserAccess } from "@/hooks/useCurrentUserAccess";
 import { Video } from "@/types/video";
-import { getEffectiveVideoVisibility, isAssignedOnlyVisibility, isUserSpecificVisibility } from "@/utils/visibility";
+import { canAccessUserSpecificChannel, getEffectiveVideoVisibility, isAssignedOnlyVisibility } from "@/utils/visibility";
 import { toast } from "@/hooks/use-toast";
 import { Loader2, Tv, Film, ChevronLeft, ChevronRight, Lock, Globe, Layers, ImageIcon } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -98,11 +98,7 @@ const Index = () => {
     const channel = channels.find((c) => c.id === channelId);
     if (!channel) return false;
     if (isAdmin && !showManager) return true;
-    if (!isUserSpecificVisibility(channel.visibility)) return true;
-    if (userAssignedChannelIds.includes(channelId)) return true;
-    if (isAssignedOnlyVisibility(channel.visibility)) return false;
-    const visibility = getEffectiveVideoVisibility('channel', channel.visibility);
-    return visibility === 'public' || visibility === 'both' || ((userAccessMode === 'private_only' || userAccessMode === 'both') && visibility === 'private');
+    return canAccessUserSpecificChannel(channel.visibility, userAccessMode, userAssignedChannelIds.includes(channelId), false);
   };
 
   // Derive top 5 most watched subscribed channels
