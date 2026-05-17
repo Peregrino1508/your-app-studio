@@ -12,6 +12,7 @@ import { useVideosDB } from "@/hooks/useVideosDB";
 import { useChannelSubscription } from "@/hooks/useChannelSubscription";
 import { useCurrentUserAccess } from "@/hooks/useCurrentUserAccess";
 import { Video } from "@/types/video";
+import { canAccessUserSpecificChannel } from "@/utils/visibility";
 import { toast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -24,12 +25,12 @@ const ChannelPage = () => {
   const { user, isAdmin, isLoading: isLoadingAuth } = useAuth();
   const { channels, isLoading: isLoadingChannels } = useChannels();
   const { videos, isLoading: isLoadingVideos } = useVideosDB();
-  const { assignedChannelIds, isLoading: isLoadingUserAccess } = useCurrentUserAccess();
+  const { accessMode, assignedChannelIds, isLoading: isLoadingUserAccess } = useCurrentUserAccess();
   const { isSubscribed, toggleSubscription, isLoading: isLoadingSubscription } = useChannelSubscription(channelId || "", user?.id);
 
   const rawChannel = channels.find(c => c.id === channelId);
   const canAccessChannel = rawChannel
-    ? isAdmin || !rawChannel.visibility?.startsWith('user_specific') || assignedChannelIds.includes(rawChannel.id)
+    ? canAccessUserSpecificChannel(rawChannel.visibility, accessMode, assignedChannelIds.includes(rawChannel.id), isAdmin)
     : false;
   const channel = canAccessChannel ? rawChannel : undefined;
   
