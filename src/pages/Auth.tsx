@@ -81,14 +81,26 @@ const Auth = () => {
     }
   }, []);
 
+  const checkingPaymentRef = useRef(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("payment") === "pending") {
+      setPendingFromMp(true);
+    }
+  }, []);
+
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (checkingPaymentRef.current) return;
       if (session?.user) {
         navigate("/");
       }
     });
 
     supabase.auth.getSession().then(({ data: { session } }) => {
+      if (checkingPaymentRef.current) return;
       if (session?.user) {
         navigate("/");
       }
