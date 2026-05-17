@@ -122,7 +122,7 @@ const CommentItem = ({ comment, isOwner, onDelete, formatDate }: CommentItemProp
           <span className="text-base font-medium">{comment.authorName}</span>
           <span className="text-sm text-muted-foreground">{formatDate(comment.createdAt)}</span>
         </div>
-        <p className="text-base mt-1 whitespace-pre-wrap break-words">{comment.content}</p>
+        <p className="text-base mt-1 whitespace-pre-wrap break-words my-[6px]">{comment.content}</p>
       </div>
       {isOwner && (
         <button
