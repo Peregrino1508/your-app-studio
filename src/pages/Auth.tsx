@@ -222,7 +222,9 @@ const Auth = () => {
           }
         }
 
+        checkingPaymentRef.current = false;
         toast({ title: "Login realizado com sucesso!" });
+        navigate("/");
       } else {
         const { data, error } = await supabase.auth.signUp({
           email,
