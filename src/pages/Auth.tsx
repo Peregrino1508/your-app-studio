@@ -276,6 +276,29 @@ const Auth = () => {
     }
   };
 
+  const handleResumePayment = async () => {
+    setResumingPayment(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("mp-resume-payment", {
+        body: { email, password },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      if (data?.init_point) {
+        window.location.href = data.init_point;
+        return;
+      }
+      throw new Error("Não foi possível retomar o pagamento");
+    } catch (e: any) {
+      toast({
+        title: "Erro ao retomar pagamento",
+        description: e.message || "Tente novamente",
+        variant: "destructive",
+      });
+      setResumingPayment(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <Card className="w-full max-w-md">
