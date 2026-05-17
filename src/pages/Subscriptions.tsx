@@ -5,6 +5,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useChannels } from "@/hooks/useChannels";
 import { useUserSubscriptions } from "@/hooks/useUserSubscriptions";
 import { useCurrentUserAccess } from "@/hooks/useCurrentUserAccess";
+import { canAccessUserSpecificChannel } from "@/utils/visibility";
 import { Button } from "@/components/ui/button";
 
 const Subscriptions = () => {
@@ -12,13 +13,11 @@ const Subscriptions = () => {
   const { user, isAdmin, isLoading: isLoadingAuth } = useAuth();
   const { channels, isLoading: isLoadingChannels } = useChannels();
   const { subscribedChannelIds } = useUserSubscriptions(user?.id);
-  const { assignedChannelIds, isLoading: isLoadingUserAccess } = useCurrentUserAccess();
+  const { accessMode, assignedChannelIds, isLoading: isLoadingUserAccess } = useCurrentUserAccess();
 
   const subscribedChannels = channels.filter((channel) => {
     if (!subscribedChannelIds.includes(channel.id)) return false;
-    if (isAdmin) return true;
-    if (!channel.visibility?.startsWith('user_specific')) return true;
-    return assignedChannelIds.includes(channel.id);
+    return canAccessUserSpecificChannel(channel.visibility, accessMode, assignedChannelIds.includes(channel.id), isAdmin);
   });
 
   const handleChannelClick = (channelId: string) => {
