@@ -60,18 +60,23 @@ const VideoCard = ({ video, onClick }: VideoCardProps) => {
           </p>
           <p className="text-xs text-muted-foreground">
             {video.views} • {video.uploadedAt}
-            {video.visibility && (
-              <span className={`ml-1 ${
-                video.visibility === 'public' ? 'text-green-500' : 
-                video.visibility === 'private' ? 'text-blue-500' : 
-                'text-purple-500'
-              }`}>
-                • {video.visibility === 'public' ? 'Pública' : 
-                   video.visibility === 'private' ? 'Privada' : 
-                   video.visibility === 'channel' ? 'Privada' :
-                   'Ambas'}
-              </span>
-            )}
+            {(() => {
+              const effective = video.visibility && video.visibility !== 'channel'
+                ? video.visibility
+                : (video.channelVisibility || video.visibility);
+              if (!effective) return null;
+              const isSpecific = typeof effective === 'string' && effective.startsWith('user_specific');
+              const label = isSpecific ? 'Específico'
+                : effective === 'public' ? 'Pública'
+                : effective === 'private' ? 'Privada'
+                : effective === 'channel' ? 'Privada'
+                : 'Ambas';
+              const color = isSpecific ? 'text-orange-500'
+                : effective === 'public' ? 'text-green-500'
+                : effective === 'private' || effective === 'channel' ? 'text-blue-500'
+                : 'text-purple-500';
+              return <span className={`ml-1 ${color}`}>• {label}</span>;
+            })()}
           </p>
         </div>
         <button 
