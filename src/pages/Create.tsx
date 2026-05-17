@@ -7,7 +7,7 @@ import LiveStreamSetup from "@/components/LiveStreamSetup";
 
 const Create = () => {
   const navigate = useNavigate();
-  const { user, isAdmin } = useAuth();
+  const { user, isAdmin, canManage } = useAuth() as any;
 
   const handleCreateOption = (option: string) => {
     if (!user) {
@@ -19,7 +19,7 @@ const Create = () => {
       return;
     }
 
-    if (!isAdmin) {
+    if (!canManage) {
       toast({
         title: "Permissão negada",
         description: "Apenas administradores podem criar conteúdo.",
