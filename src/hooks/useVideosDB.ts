@@ -39,6 +39,7 @@ const mapDbVideoToVideo = (dbVideo: any): Video => {
     category: dbVideo.category || "all",
     clientId: dbVideo.client_id || undefined,
     visibility: dbVideo.visibility || 'channel',
+    channelVisibility: dbVideo.channel?.visibility || undefined,
     fileSize: dbVideo.file_size || undefined,
   };
 };
@@ -55,7 +56,7 @@ export const useVideosDB = () => {
           *,
           series:series_id(name, thumbnail_url),
           season:season_id(name, season_number),
-          channel:channel_id(avatar_url)
+          channel:channel_id(avatar_url, visibility)
         `)
         .order("created_at", { ascending: false });
 
@@ -131,7 +132,7 @@ export const useVideosDB = () => {
           *,
           series:series_id(name, thumbnail_url),
           season:season_id(name, season_number),
-          channel:channel_id(avatar_url)
+          channel:channel_id(avatar_url, visibility)
         `)
         .single();
 

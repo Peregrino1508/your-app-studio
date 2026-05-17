@@ -1,4 +1,4 @@
-export type VideoVisibility = 'channel' | 'public' | 'private' | 'both';
+export type VideoVisibility = 'channel' | 'public' | 'private' | 'both' | 'user_specific' | 'user_specific_public' | 'user_specific_private' | 'user_specific_both';
 
 export interface Video {
   id: string;
@@ -20,6 +20,7 @@ export interface Video {
   category?: string;
   clientId?: string;
   visibility?: VideoVisibility;
+  channelVisibility?: string;
   fileSize?: number;
 }
 
