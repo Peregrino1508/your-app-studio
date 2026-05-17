@@ -66,6 +66,7 @@ interface UserWithDetails {
     state: string | null;
   } | null;
   email?: string;
+  isSubadmin?: boolean;
 }
 
 
