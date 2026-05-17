@@ -38,6 +38,7 @@ const ChannelPage = () => {
   // (Aula 001, 002, 003, 004... da esquerda para a direita)
   const channelVideos = videos
     .filter(v => v.channelId === channelId)
+    .map(v => ({ ...v, channelVisibility: rawChannel?.visibility || v.channelVisibility }))
     .sort((a, b) => {
       // Ordena por título usando comparação numérica natural,
       // garantindo que "Aula 001, 002, 003, 004..." apareçam em ordem
