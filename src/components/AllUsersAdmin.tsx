@@ -509,9 +509,6 @@ const AllUsersAdmin = () => {
                   ? `${userItem.profile.first_name} ${userItem.profile.last_name}`
                   : "Usuário"}
               </span>
-              <Badge variant={userItem.status === 'approved' ? 'default' : userItem.status === 'pending' ? 'secondary' : 'destructive'} className="text-xs">
-                {userItem.status === 'approved' ? 'Aprovado' : userItem.status === 'pending' ? 'Pendente' : 'Rejeitado'}
-              </Badge>
               {userItem.isSubadmin && (
                 <Badge className="text-xs bg-green-200 text-green-900 hover:bg-green-200 border-transparent">
                   Subadmin
