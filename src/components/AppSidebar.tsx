@@ -22,7 +22,7 @@ interface AppSidebarProps {
 const AppSidebar = ({ isOpen, onClose, showManager, onToggleManager, onGoHome }: AppSidebarProps) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, isAdmin } = useAuth();
+  const { user, isAdmin, isSubadmin, canManage } = useAuth() as any;
   const { currentClient } = useCurrentClient();
   // Total users count (admin only)
   const { data: totalUsers } = useQuery({
