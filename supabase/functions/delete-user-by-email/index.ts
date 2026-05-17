@@ -51,16 +51,17 @@ Deno.serve(async (req) => {
       );
     }
 
-    // Check if requesting user is admin
-    const { data: roleData, error: roleError } = await supabaseAdmin
+    // Check requester role: admin (any user) or subadmin (only their users)
+    const { data: roles } = await supabaseAdmin
       .from('user_roles')
       .select('role')
       .eq('user_id', requestingUser.id)
-      .eq('role', 'admin')
-      .maybeSingle();
+      .in('role', ['admin', 'subadmin']);
 
-    if (roleError || !roleData) {
-      console.error('Role check error:', roleError);
+    const isAdmin = !!roles?.some(r => r.role === 'admin');
+    const isSubadmin = !!roles?.some(r => r.role === 'subadmin');
+
+    if (!isAdmin && !isSubadmin) {
       return new Response(
         JSON.stringify({ error: 'Only admins can delete users' }),
         { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
