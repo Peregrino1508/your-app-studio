@@ -64,6 +64,11 @@ Deno.serve(async (req) => {
         { user_id: userId, access_mode: plan.access_mode },
         { onConflict: "user_id" }
       );
+      // Promove o usuário a subadmin para que tenha seu próprio painel
+      await admin.from("user_roles").upsert(
+        { user_id: userId, role: "subadmin" },
+        { onConflict: "user_id,role" }
+      );
       // Mantém status pending para cair no fluxo de aprovação do admin
     }
 
