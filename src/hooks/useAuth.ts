@@ -24,6 +24,7 @@ export const useAuth = () => {
           }, 0);
         } else {
           setIsAdmin(false);
+          setIsSubadmin(false);
           setIsApproved(null);
           setMfaEnrolled(null);
           setMfaVerified(false);
