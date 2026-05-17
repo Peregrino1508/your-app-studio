@@ -534,6 +534,40 @@ const Auth = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <Dialog open={showPendingPaymentDialog} onOpenChange={setShowPendingPaymentDialog}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-amber-500/15">
+              <Clock className="h-7 w-7 text-amber-600" />
+            </div>
+            <DialogTitle className="text-center text-xl">Pagamento pendente</DialogTitle>
+            <DialogDescription className="text-center text-base pt-2">
+              Seu cadastro foi realizado com sucesso, mas o pagamento ainda não foi concluído.
+              Para liberar o acesso à plataforma, finalize o pagamento agora.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="sm:justify-center flex-col gap-2">
+            <Button
+              onClick={handleResumePayment}
+              disabled={resumingPayment}
+              className="w-full bg-green-600 hover:bg-green-700 text-white"
+            >
+              {resumingPayment ? (
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              ) : null}
+              Continuar pagamento
+            </Button>
+            <Button
+              variant="ghost"
+              onClick={() => setShowPendingPaymentDialog(false)}
+              className="w-full"
+            >
+              Fechar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
