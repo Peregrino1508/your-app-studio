@@ -100,21 +100,6 @@ const VideoComments = ({ videoId }: VideoCommentsProps) => {
         </div>
       )}
 
-      {/* Preview of first comment when collapsed */}
-      {!isExpanded && comments.length > 0 && (
-        <div className="flex gap-2 items-start">
-          <div className="w-6 h-6 rounded-full bg-muted flex items-center justify-center flex-shrink-0">
-            <User className="w-3 h-3" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-sm text-muted-foreground truncate">
-              <span className="font-medium text-foreground">{comments[0].authorName}</span>
-              {" "}
-              {comments[0].content}
-            </p>
-          </div>
-        </div>
-      )}
     </div>
   );
 };
