@@ -14,7 +14,7 @@ const VideoComments = ({ videoId }: VideoCommentsProps) => {
   const { isAdmin, isSubadmin } = useAuth();
   const canModerate = isAdmin || isSubadmin;
   const [newComment, setNewComment] = useState("");
-  const [isExpanded, setIsExpanded] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
