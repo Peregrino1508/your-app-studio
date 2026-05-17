@@ -176,6 +176,7 @@ const Auth = () => {
 
     try {
       if (isLogin) {
+        checkingPaymentRef.current = true;
         const { data: signInData, error } = await supabase.auth.signInWithPassword({
           email,
           password,
