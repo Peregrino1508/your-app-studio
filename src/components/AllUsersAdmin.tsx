@@ -67,6 +67,7 @@ interface UserWithDetails {
   } | null;
   email?: string;
   isSubadmin?: boolean;
+  paymentStatus?: 'paid' | 'pending' | null;
 }
 
 
@@ -514,6 +515,16 @@ const AllUsersAdmin = () => {
               {userItem.isSubadmin && (
                 <Badge className="text-xs bg-green-200 text-green-900 hover:bg-green-200 border-transparent">
                   Subadmin
+                </Badge>
+              )}
+              {userItem.paymentStatus === 'paid' && (
+                <Badge className="text-xs bg-green-600 text-white hover:bg-green-600 border-transparent">
+                  Pago
+                </Badge>
+              )}
+              {userItem.paymentStatus === 'pending' && (
+                <Badge className="text-xs bg-amber-500 text-white hover:bg-amber-500 border-transparent">
+                  Pendente
                 </Badge>
               )}
               {userItem.status === 'approved' && userItem.accessMode && (
