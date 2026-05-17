@@ -42,17 +42,20 @@ const formatPhone = (value: string) => {
 const Auth = () => {
   const navigate = useNavigate();
 
-  // Cadastro de cliente sempre passa pelo fluxo de pagamento (/assinar).
-  // /auth?mode=signup é redirecionado automaticamente.
+  // Cadastro de cliente normalmente passa pelo fluxo de pagamento (/assinar).
+  // Exceção: quando o link traz ?ref=<subadmin_id>, o cadastro é direto (sem Mercado Pago).
   useEffect(() => {
     if (typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
-    if (params.get("mode") === "signup") {
+    if (params.get("mode") === "signup" && !params.get("ref")) {
       navigate("/assinar", { replace: true });
     }
   }, [navigate]);
 
-  const [isLogin, setIsLogin] = useState(true);
+  const initialIsLogin = typeof window !== "undefined"
+    ? !(new URLSearchParams(window.location.search).get("mode") === "signup")
+    : true;
+  const [isLogin, setIsLogin] = useState(initialIsLogin);
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
