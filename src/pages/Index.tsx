@@ -23,6 +23,7 @@ import { useAllSeries } from "@/hooks/useSeries";
 import { useCurrentClient } from "@/hooks/useClients";
 import { useCurrentUserAccess } from "@/hooks/useCurrentUserAccess";
 import { Video } from "@/types/video";
+import { getEffectiveVideoVisibility, isUserSpecificVisibility, uniqueById } from "@/utils/visibility";
 import { toast } from "@/hooks/use-toast";
 import { Loader2, Tv, Film, ChevronLeft, ChevronRight, Lock, Globe, Layers, ImageIcon } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -97,8 +98,10 @@ const Index = () => {
     const channel = channels.find((c) => c.id === channelId);
     if (!channel) return false;
     if (isAdmin && !showManager) return true;
-    if (!channel.visibility?.startsWith('user_specific')) return true;
-    return userAssignedChannelIds.includes(channelId);
+    if (!isUserSpecificVisibility(channel.visibility)) return true;
+    if (userAssignedChannelIds.includes(channelId)) return true;
+    const visibility = getEffectiveVideoVisibility('channel', channel.visibility);
+    return visibility === 'public' || visibility === 'both' || ((userAccessMode === 'private_only' || userAccessMode === 'both') && visibility === 'private');
   };
 
   // Derive top 5 most watched subscribed channels
@@ -122,25 +125,14 @@ const Index = () => {
   // Helper to get effective video visibility (considers video's own visibility and channel's)
   const getEffectiveVisibility = (video: Video) => {
     const videoChannel = channels.find(c => c.id === video.channelId);
-    let channelVisibility = videoChannel?.visibility || 'public';
-    
-    // Map complex visibility to simple area visibility for the UI logic
-    if (channelVisibility === 'user_specific_public') channelVisibility = 'public';
-    else if (channelVisibility === 'user_specific_private' || channelVisibility === 'user_specific') channelVisibility = 'private';
-    else if (channelVisibility === 'user_specific_both') channelVisibility = 'both';
-
-    // If video has its own visibility set, use it; otherwise inherit from channel
-    if (video.visibility && video.visibility !== 'channel') {
-      return video.visibility;
-    }
-    return channelVisibility;
+    return getEffectiveVideoVisibility(video.visibility, videoChannel?.visibility);
   };
 
   // Helper: is this video from a user_specific channel?
   const isFromUserSpecificChannel = (video: Video) => {
     if (!video.channelId) return false;
     const ch = channels.find(c => c.id === video.channelId);
-    return ch?.visibility?.startsWith('user_specific');
+    return isUserSpecificVisibility(ch?.visibility);
   };
 
   // Helper: is the current user assigned to this user_specific video's channel?
