@@ -52,6 +52,7 @@ export type Database = {
           created_at: string
           id: string
           key: string
+          owner_id: string | null
           updated_at: string
           value: string | null
         }
@@ -59,6 +60,7 @@ export type Database = {
           created_at?: string
           id?: string
           key: string
+          owner_id?: string | null
           updated_at?: string
           value?: string | null
         }
@@ -66,6 +68,7 @@ export type Database = {
           created_at?: string
           id?: string
           key?: string
+          owner_id?: string | null
           updated_at?: string
           value?: string | null
         }
