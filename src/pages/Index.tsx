@@ -76,7 +76,7 @@ const Index = () => {
 
   const { videos, isLoading: isLoadingVideos, addVideo, updateVideo, deleteVideo } = useVideosDB();
   const { settings: appSettings } = useAppSettings();
-  const { user, isAdmin, isApproved, isLoading: isAuthLoading, mfaEnrolled, mfaVerified, refreshMfaStatus, setMfaAsVerified } = useAuth();
+  const { user, isAdmin, isApproved, isLoading: isAuthLoading, mfaEnrolled, mfaVerified, refreshMfaStatus, setMfaAsVerified, canManage } = useAuth() as any;
   const { channels } = useChannels();
   const { subscribedChannelIds } = useUserSubscriptions(user?.id);
   const { topChannelIds } = useMostWatchedChannels(user?.id, subscribedChannelIds);
