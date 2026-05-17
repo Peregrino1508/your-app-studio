@@ -318,6 +318,16 @@ const Auth = () => {
           </CardDescription>
         </CardHeader>
         <CardContent>
+          {pendingFromMp && isLogin && (
+            <div className="mb-4 rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
+              <p className="font-medium text-amber-700 dark:text-amber-400">
+                Seu pagamento ficou pendente
+              </p>
+              <p className="text-muted-foreground mt-1">
+                Faça login com o e-mail e senha cadastrados para continuar o pagamento.
+              </p>
+            </div>
+          )}
           <form onSubmit={handleSubmit} className="space-y-4">
             {!isLogin && (
               <>
