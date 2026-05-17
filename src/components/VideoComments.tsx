@@ -114,15 +114,15 @@ interface CommentItemProps {
 const CommentItem = ({ comment, isOwner, onDelete, formatDate }: CommentItemProps) => {
   return (
     <div className="flex gap-3 group">
-      <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center flex-shrink-0">
-        <User className="w-4 h-4" />
+      <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center flex-shrink-0">
+        <User className="w-6 h-6" />
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
-          <span className="text-sm font-medium">{comment.authorName}</span>
-          <span className="text-xs text-muted-foreground">{formatDate(comment.createdAt)}</span>
+          <span className="text-base font-medium">{comment.authorName}</span>
+          <span className="text-sm text-muted-foreground">{formatDate(comment.createdAt)}</span>
         </div>
-        <p className="text-sm mt-1 whitespace-pre-wrap break-words">{comment.content}</p>
+        <p className="text-base mt-1 whitespace-pre-wrap break-words">{comment.content}</p>
       </div>
       {isOwner && (
         <button
@@ -130,7 +130,7 @@ const CommentItem = ({ comment, isOwner, onDelete, formatDate }: CommentItemProp
           aria-label="Excluir comentário"
           className="p-2 hover:bg-destructive/20 rounded transition-all flex-shrink-0"
         >
-          <Trash2 className="w-4 h-4 text-destructive" />
+          <Trash2 className="w-6 h-6 text-destructive" />
         </button>
       )}
     </div>
