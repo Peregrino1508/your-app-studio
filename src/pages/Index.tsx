@@ -709,7 +709,7 @@ const Index = () => {
       )}
       
       <main className="px-4 py-4">
-        {isAdmin && showManager && (
+        {canManage && showManager && (
           <>
             
             <div className="bg-card rounded-lg border border-border p-4 mb-4">
