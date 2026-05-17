@@ -175,6 +175,14 @@ const AllUsersAdmin = () => {
         }
       });
 
+      // Get subadmin roles
+      const { data: rolesData } = await supabase
+        .from("user_roles")
+        .select("user_id, role")
+        .in("user_id", userIds)
+        .eq("role", "subadmin" as any);
+      const subadminSet = new Set((rolesData || []).map(r => r.user_id));
+
       // Map profiles to statuses
       const usersWithProfiles: UserWithDetails[] = (statuses || []).map(status => {
         const profile = profiles?.find(p => p.user_id === status.user_id);
@@ -186,6 +194,7 @@ const AllUsersAdmin = () => {
           accessMode: (accessMap.get(status.user_id) || 'public_only') as AccessMode,
           expires_at: pay?.expires_at || null,
           plan_tier: pay?.plan_tier || null,
+          isSubadmin: subadminSet.has(status.user_id),
         };
       });
 
