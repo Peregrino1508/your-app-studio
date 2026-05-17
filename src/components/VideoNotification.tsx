@@ -43,30 +43,39 @@ const VideoNotification = () => {
   useEffect(() => {
     if (!user) return;
 
-    // Subscribe to new videos (realtime)
-    const channel = supabase
-      .channel('new-videos')
-      .on(
-        'postgres_changes',
-        {
-          event: 'INSERT',
-          schema: 'public',
-          table: 'videos'
-        },
-        (payload) => {
-          if (!notificationsEnabled) return;
-          
-          const newVideo = payload.new as any;
-          showNotification({
-            id: newVideo.id,
-            title: newVideo.title,
-            channelName: newVideo.channel_name || "R6Tube Player",
-            thumbnail: newVideo.thumbnail,
-            visibility: newVideo.visibility || 'public'
-          });
-        }
-      )
-      .subscribe();
+    let ownerId: string | null = null;
+    let channel: ReturnType<typeof supabase.channel> | null = null;
+
+    (async () => {
+      const { data: ownerData } = await supabase.rpc('get_user_owner', { _user_id: user.id });
+      ownerId = (ownerData as string) || null;
+
+      channel = supabase
+        .channel('new-videos')
+        .on(
+          'postgres_changes',
+          {
+            event: 'INSERT',
+            schema: 'public',
+            table: 'videos'
+          },
+          (payload) => {
+            if (!notificationsEnabled) return;
+            const newVideo = payload.new as any;
+            // Only notify if the new video belongs to this user's owner (admin/subadmin lineage)
+            if (!ownerId || newVideo.created_by !== ownerId) return;
+
+            showNotification({
+              id: newVideo.id,
+              title: newVideo.title,
+              channelName: newVideo.channel_name || "R6Tube Player",
+              thumbnail: newVideo.thumbnail,
+              visibility: newVideo.visibility || 'public'
+            });
+          }
+        )
+        .subscribe();
+    })();
 
     // Listen for test notifications
     const handleTestNotification = (event: CustomEvent) => {
@@ -83,10 +92,11 @@ const VideoNotification = () => {
     window.addEventListener('test-notification', handleTestNotification as EventListener);
 
     return () => {
-      supabase.removeChannel(channel);
+      if (channel) supabase.removeChannel(channel);
       window.removeEventListener('test-notification', handleTestNotification as EventListener);
     };
   }, [user, notificationsEnabled]);
+
 
   const handleClose = () => {
     setIsVisible(false);
