@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useVideoComments, Comment } from "@/hooks/useVideoComments";
+import { useAuth } from "@/hooks/useAuth";
 import { MessageCircle, Send, Trash2, User } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -10,6 +11,8 @@ interface VideoCommentsProps {
 
 const VideoComments = ({ videoId }: VideoCommentsProps) => {
   const { comments, isLoading, userId, userEmail, addComment, deleteComment } = useVideoComments(videoId);
+  const { isAdmin, isSubadmin } = useAuth();
+  const canModerate = isAdmin || isSubadmin;
   const [newComment, setNewComment] = useState("");
   const [isExpanded, setIsExpanded] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -88,7 +91,7 @@ const VideoComments = ({ videoId }: VideoCommentsProps) => {
               <CommentItem
                 key={comment.id}
                 comment={comment}
-                isOwner={comment.isOwner}
+                isOwner={comment.isOwner || canModerate}
                 onDelete={() => deleteComment(comment.id)}
                 formatDate={formatDate}
               />

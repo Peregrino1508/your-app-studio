@@ -144,8 +144,7 @@ export const useVideoComments = (videoId: string) => {
       const { error } = await supabase
         .from("video_comments")
         .delete()
-        .eq("id", commentId)
-        .eq("user_id", userId);
+        .eq("id", commentId);
 
       if (error) throw error;
 
