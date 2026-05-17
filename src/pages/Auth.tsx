@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "@/hooks/use-toast";
-import { ArrowLeft, Loader2, Eye, EyeOff, Mail } from "lucide-react";
+import { ArrowLeft, Loader2, Eye, EyeOff, Mail, Clock } from "lucide-react";
 import { z } from "zod";
 
 const loginSchema = z.object({
