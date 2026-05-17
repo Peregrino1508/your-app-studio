@@ -39,7 +39,15 @@ const UserRegistrationAdmin = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
-  const signupLink = `${window.location.origin}/auth?mode=signup`;
+  const [signupLink, setSignupLink] = useState(`${window.location.origin}/auth?mode=signup`);
+
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      if (user?.id) {
+        setSignupLink(`${window.location.origin}/auth?mode=signup&ref=${user.id}`);
+      }
+    });
+  }, []);
 
   const handleCopyLink = async () => {
     try {
