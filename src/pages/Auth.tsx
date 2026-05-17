@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -81,14 +81,26 @@ const Auth = () => {
     }
   }, []);
 
+  const checkingPaymentRef = useRef(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("payment") === "pending") {
+      setPendingFromMp(true);
+    }
+  }, []);
+
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (checkingPaymentRef.current) return;
       if (session?.user) {
         navigate("/");
       }
     });
 
     supabase.auth.getSession().then(({ data: { session } }) => {
+      if (checkingPaymentRef.current) return;
       if (session?.user) {
         navigate("/");
       }
@@ -164,6 +176,7 @@ const Auth = () => {
 
     try {
       if (isLogin) {
+        checkingPaymentRef.current = true;
         const { data: signInData, error } = await supabase.auth.signInWithPassword({
           email,
           password,
@@ -209,7 +222,9 @@ const Auth = () => {
           }
         }
 
+        checkingPaymentRef.current = false;
         toast({ title: "Login realizado com sucesso!" });
+        navigate("/");
       } else {
         const { data, error } = await supabase.auth.signUp({
           email,
@@ -266,6 +281,7 @@ const Auth = () => {
         setIsLogin(true);
       }
     } catch (error: any) {
+      checkingPaymentRef.current = false;
       toast({
         title: "Erro",
         description: error.message || "Ocorreu um erro. Tente novamente.",
