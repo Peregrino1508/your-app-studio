@@ -51,6 +51,7 @@ interface UserWithDetails {
   id: string;
   user_id: string;
   status: string;
+  created_by_admin?: string | null;
   created_at: string;
   approved_at: string | null;
   accessMode?: AccessMode;
@@ -84,7 +85,7 @@ const AllUsersAdmin = () => {
   const [renewUser, setRenewUser] = useState<UserWithDetails | null>(null);
   const [renewDate, setRenewDate] = useState<Date | undefined>(undefined);
   const [isRenewing, setIsRenewing] = useState(false);
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
   const queryClient = useQueryClient();
   const { channels } = useChannels();
 
@@ -125,7 +126,7 @@ const AllUsersAdmin = () => {
   }, [renewUser]);
 
   const { data: allUsers, isLoading, refetch } = useQuery({
-    queryKey: ["all-users-admin"],
+    queryKey: ["all-users-admin", user?.id, isAdmin],
     queryFn: async () => {
       // Get all user statuses
       const { data: statuses, error } = await supabase
@@ -135,8 +136,13 @@ const AllUsersAdmin = () => {
 
       if (error) throw error;
 
+      const visibleStatuses = (statuses || []).filter((status) => {
+        if (!isAdmin) return true;
+        return !status.created_by_admin || status.created_by_admin === user?.id;
+      });
+
       // Get profiles for these users
-      const userIds = statuses?.map(s => s.user_id) || [];
+      const userIds = visibleStatuses.map(s => s.user_id);
       
       if (userIds.length === 0) return { pending: [], approved: [], rejected: [] };
 
@@ -192,7 +198,7 @@ const AllUsersAdmin = () => {
       const subadminSet = new Set((rolesData || []).map(r => r.user_id));
 
       // Map profiles to statuses
-      const usersWithProfiles: UserWithDetails[] = (statuses || []).map(status => {
+      const usersWithProfiles: UserWithDetails[] = visibleStatuses.map(status => {
         const profile = profiles?.find(p => p.user_id === status.user_id);
         const pay = paymentMap.get(status.user_id);
         const isPaid = paidSet.has(status.user_id);
