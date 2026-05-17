@@ -85,21 +85,27 @@ export const useAppSettings = () => {
   }, [fetchSettings]);
 
   const upsertSetting = async (key: string, value: string | null) => {
-    // Try update first; if no row, insert.
+    // Branding settings are per-owner (admin or subadmin). owner_id = current user.
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) throw new Error("Não autenticado");
+
     const { data: existing } = await supabase
       .from("app_settings")
       .select("id")
       .eq("key", key)
+      .eq("owner_id", user.id)
       .maybeSingle();
 
     if (existing) {
       const { error } = await supabase
         .from("app_settings")
         .update({ value, updated_at: new Date().toISOString() })
-        .eq("key", key);
+        .eq("id", existing.id);
       if (error) throw error;
     } else {
-      const { error } = await supabase.from("app_settings").insert({ key, value });
+      const { error } = await supabase
+        .from("app_settings")
+        .insert({ key, value, owner_id: user.id });
       if (error) throw error;
     }
   };
