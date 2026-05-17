@@ -66,16 +66,30 @@ const VideoCard = ({ video, onClick }: VideoCardProps) => {
                 : (video.channelVisibility || video.visibility);
               if (!effective) return null;
               const isSpecific = typeof effective === 'string' && effective.startsWith('user_specific');
-              const label = isSpecific ? 'Específico'
-                : effective === 'public' ? 'Pública'
-                : effective === 'private' ? 'Privada'
-                : effective === 'channel' ? 'Privada'
-                : 'Ambas';
-              const color = isSpecific ? 'text-orange-500'
-                : effective === 'public' ? 'text-green-500'
-                : effective === 'private' || effective === 'channel' ? 'text-blue-500'
-                : 'text-purple-500';
-              return <span className={`ml-1 ${color}`}>• {label}</span>;
+              const parts: { label: string; color: string }[] = [];
+              if (isSpecific) parts.push({ label: 'Específico', color: 'text-orange-500' });
+              if (effective === 'public' || effective === 'user_specific_public') {
+                parts.push({ label: 'Pública', color: 'text-green-500' });
+              } else if (effective === 'private' || effective === 'channel' || effective === 'user_specific_private') {
+                parts.push({ label: 'Privada', color: 'text-blue-500' });
+              } else if (effective === 'both' || effective === 'user_specific_both') {
+                parts.push({ label: 'Pública', color: 'text-green-500' });
+                parts.push({ label: 'Privada', color: 'text-blue-500' });
+              } else if (!isSpecific) {
+                parts.push({ label: 'Ambas', color: 'text-purple-500' });
+              }
+              if (effective === 'user_specific') {
+                // only "Específico" alone
+              }
+              return (
+                <span className="ml-1">
+                  • {parts.map((p, i) => (
+                    <span key={i} className={p.color}>
+                      {i > 0 ? ' e ' : ''}{p.label}
+                    </span>
+                  ))}
+                </span>
+              );
             })()}
           </p>
         </div>
