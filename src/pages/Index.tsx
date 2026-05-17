@@ -23,7 +23,7 @@ import { useAllSeries } from "@/hooks/useSeries";
 import { useCurrentClient } from "@/hooks/useClients";
 import { useCurrentUserAccess } from "@/hooks/useCurrentUserAccess";
 import { Video } from "@/types/video";
-import { getEffectiveVideoVisibility, isAssignedOnlyVisibility, isUserSpecificVisibility, uniqueById } from "@/utils/visibility";
+import { getEffectiveVideoVisibility, isAssignedOnlyVisibility, isUserSpecificVisibility } from "@/utils/visibility";
 import { toast } from "@/hooks/use-toast";
 import { Loader2, Tv, Film, ChevronLeft, ChevronRight, Lock, Globe, Layers, ImageIcon } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -129,13 +129,6 @@ const Index = () => {
     return getEffectiveVideoVisibility(video.visibility, videoChannel?.visibility);
   };
 
-  // Helper: is this video from a user_specific channel?
-  const isFromUserSpecificChannel = (video: Video) => {
-    if (!video.channelId) return false;
-    const ch = channels.find(c => c.id === video.channelId);
-    return isUserSpecificVisibility(ch?.visibility);
-  };
-
   // Helper: is the current user assigned to this user_specific video's channel?
   const isAssignedToVideosChannel = (video: Video) => {
     if (!video.channelId) return false;
@@ -147,6 +140,7 @@ const Index = () => {
 
     const channel = channels.find(c => c.id === video.channelId);
     const isAssigned = isAssignedToVideosChannel(video);
+    if (isAssigned) return true;
     if (isAssignedOnlyVisibility(channel?.visibility) && !isAssigned && !(isAdmin && !showManager)) return false;
 
     const visibility = getEffectiveVisibility(video);
