@@ -54,7 +54,16 @@ Deno.serve(async (req) => {
     const {
       email, password, firstName, lastName,
       phone, address, cep, neighborhood, state,
+      role,
     } = body;
+
+    const isCallerAdmin = roleData.some((r: any) => r.role === 'admin');
+    const wantsSubadmin = role === 'subadmin';
+    if (wantsSubadmin && !isCallerAdmin) {
+      return new Response(JSON.stringify({ error: 'Only super admins can create subadmins' }), {
+        status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
 
     if (!email || !password || !firstName || !lastName) {
       return new Response(JSON.stringify({ error: 'Missing required fields' }), {
@@ -118,6 +127,16 @@ Deno.serve(async (req) => {
 
     if (statusErr) {
       console.error('Status upsert error:', statusErr);
+    }
+
+    // Promote to subadmin if requested (caller already validated as admin above)
+    if (wantsSubadmin) {
+      const { error: roleErr } = await admin
+        .from('user_roles')
+        .upsert({ user_id: newUserId, role: 'subadmin' }, { onConflict: 'user_id,role' });
+      if (roleErr) {
+        console.error('Role upsert error:', roleErr);
+      }
     }
 
     return new Response(JSON.stringify({ success: true, user_id: newUserId }), {

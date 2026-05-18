@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useQuery } from "@tanstack/react-query";
 import PlatformSettings from "@/components/PlatformSettings";
 import UserRegistrationAdmin from "@/components/UserRegistrationAdmin";
+import SubadminRegistrationAdmin from "@/components/SubadminRegistrationAdmin";
 import ClientRegistrationAdmin from "@/components/ClientRegistrationAdmin";
 import AllUsersAdmin from "@/components/AllUsersAdmin";
 import UserSettingsDialog from "@/components/UserSettingsDialog";
@@ -199,6 +200,13 @@ const AppSidebar = ({ isOpen, onClose, showManager, onToggleManager, onGoHome }:
             <div className="px-2 mt-1">
               <AllUsersAdmin />
             </div>
+
+            {/* Cadastrar Admin (subadmin) — super admin only */}
+            {isAdmin && (
+              <div className="px-2 mt-1">
+                <SubadminRegistrationAdmin />
+              </div>
+            )}
 
           </div>
         )}
