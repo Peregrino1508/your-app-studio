@@ -129,6 +129,16 @@ Deno.serve(async (req) => {
       console.error('Status upsert error:', statusErr);
     }
 
+    // Promote to subadmin if requested (caller already validated as admin above)
+    if (wantsSubadmin) {
+      const { error: roleErr } = await admin
+        .from('user_roles')
+        .upsert({ user_id: newUserId, role: 'subadmin' }, { onConflict: 'user_id,role' });
+      if (roleErr) {
+        console.error('Role upsert error:', roleErr);
+      }
+    }
+
     return new Response(JSON.stringify({ success: true, user_id: newUserId }), {
       status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
