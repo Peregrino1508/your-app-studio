@@ -307,6 +307,23 @@ const MercadoPagoSettings = () => {
                   })}
                 </div>
               </div>
+
+              <div>
+                <Label className="text-xs mb-2 block">Subadmin dono deste plano (novos cadastros entram na área dele)</Label>
+                <select
+                  className="w-full h-10 rounded-md border border-border bg-background px-3 text-sm"
+                  value={plan.owner_subadmin_id || ""}
+                  onChange={(e) => updatePlan(plan.id, { owner_subadmin_id: e.target.value || null })}
+                >
+                  <option value="">— Nenhum (sem dono) —</option>
+                  {subadmins.map((s) => (
+                    <option key={s.user_id} value={s.user_id}>{s.label}</option>
+                  ))}
+                </select>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Ao pagar este plano, o usuário vira membro comum vinculado a este subadmin.
+                </p>
+              </div>
             </Card>
           ))}
         </div>
