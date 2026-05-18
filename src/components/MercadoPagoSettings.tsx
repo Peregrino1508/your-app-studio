@@ -24,12 +24,6 @@ interface Plan {
   id: string; tier: string; name: string;
   price_cents: number; duration_days: number; is_active: boolean;
   access_mode: AccessMode;
-  owner_subadmin_id: string | null;
-}
-
-interface SubadminOption {
-  user_id: string;
-  label: string;
 }
 
 const ACCESS_OPTIONS: { value: AccessMode; label: string; icon: any }[] = [
@@ -49,7 +43,6 @@ interface PopupState {
 const MercadoPagoSettings = () => {
   const [open, setOpen] = useState(false);
   const [plans, setPlans] = useState<Plan[]>([]);
-  const [subadmins, setSubadmins] = useState<SubadminOption[]>([]);
   const [publicKey, setPublicKey] = useState("");
   const [userId, setUserId] = useState("");
   const [accessToken, setAccessToken] = useState("");
