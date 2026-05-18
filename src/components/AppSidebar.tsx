@@ -200,6 +200,13 @@ const AppSidebar = ({ isOpen, onClose, showManager, onToggleManager, onGoHome }:
               <AllUsersAdmin />
             </div>
 
+            {/* Cadastrar Admin (subadmin) — super admin only */}
+            {isAdmin && (
+              <div className="px-2 mt-1">
+                <SubadminRegistrationAdmin />
+              </div>
+            )}
+
           </div>
         )}
 
