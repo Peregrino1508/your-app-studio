@@ -366,7 +366,7 @@ const Auth = () => {
               </p>
             </div>
           )}
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-4" autoComplete="off">
             {!isLogin && (
               <>
                 <div className="grid grid-cols-2 gap-3">
@@ -473,6 +473,7 @@ const Auth = () => {
                 placeholder="seu@email.com"
                 required
                 disabled={isLoading}
+                autoComplete={isLogin ? "username" : "off"}
               />
             </div>
             <div>
@@ -488,6 +489,7 @@ const Auth = () => {
                   disabled={isLoading}
                   minLength={6}
                   className="pr-10"
+                  autoComplete={isLogin ? "current-password" : "new-password"}
                 />
                 <button
                   type="button"
@@ -513,6 +515,7 @@ const Auth = () => {
                     disabled={isLoading}
                     minLength={6}
                     className="pr-10"
+                    autoComplete="new-password"
                   />
                   <button
                     type="button"
