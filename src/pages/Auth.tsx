@@ -366,7 +366,7 @@ const Auth = () => {
               </p>
             </div>
           )}
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-4" autoComplete="off">
             {!isLogin && (
               <>
                 <div className="grid grid-cols-2 gap-3">
