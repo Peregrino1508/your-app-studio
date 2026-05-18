@@ -1,0 +1,1 @@
+ALTER TABLE public.mp_plans ADD COLUMN IF NOT EXISTS owner_subadmin_id uuid;
