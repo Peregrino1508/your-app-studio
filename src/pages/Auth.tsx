@@ -489,6 +489,7 @@ const Auth = () => {
                   disabled={isLoading}
                   minLength={6}
                   className="pr-10"
+                  autoComplete={isLogin ? "current-password" : "new-password"}
                 />
                 <button
                   type="button"
