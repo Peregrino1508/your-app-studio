@@ -64,14 +64,8 @@ Deno.serve(async (req) => {
         { user_id: userId, access_mode: plan.access_mode },
         { onConflict: "user_id" }
       );
-      // Garante vínculo do usuário ao subadmin dono do plano
-      if ((plan as any).owner_subadmin_id) {
-        await admin.from("user_status").update({
-          created_by_admin: (plan as any).owner_subadmin_id,
-        }).eq("user_id", userId);
-      }
-      // Não promove a subadmin: permanece como usuário comum (role 'user' já criada pelo trigger)
-      // Mantém status pending para cair no fluxo de aprovação do admin
+      // Usuário permanece como 'user' comum (role criada pelo trigger handle_new_user).
+      // Mantém status pending para cair no fluxo de aprovação do admin.
     }
 
     return new Response("ok", { status: 200, headers: corsHeaders });
