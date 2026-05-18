@@ -277,8 +277,6 @@ const MercadoPagoSettings = () => {
                   })}
                 </div>
               </div>
-
-              </div>
             </Card>
           ))}
         </div>
