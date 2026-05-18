@@ -375,6 +375,7 @@ export type Database = {
           id: string
           is_active: boolean
           name: string
+          owner_subadmin_id: string | null
           price_cents: number
           tier: string
           updated_at: string
@@ -386,6 +387,7 @@ export type Database = {
           id?: string
           is_active?: boolean
           name: string
+          owner_subadmin_id?: string | null
           price_cents?: number
           tier: string
           updated_at?: string
@@ -397,6 +399,7 @@ export type Database = {
           id?: string
           is_active?: boolean
           name?: string
+          owner_subadmin_id?: string | null
           price_cents?: number
           tier?: string
           updated_at?: string

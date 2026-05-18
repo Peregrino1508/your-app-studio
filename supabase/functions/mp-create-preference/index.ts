@@ -48,6 +48,9 @@ Deno.serve(async (req) => {
       });
     }
 
+    // Dono (subadmin) configurado no plano — usuários novos ficam vinculados a ele
+    const ownerSubadminId: string | null = (plan as any).owner_subadmin_id || null;
+
     // Criar usuário (ainda sem aprovação — o webhook libera)
     const { data: created, error: createErr } = await admin.auth.admin.createUser({
       email, password, email_confirm: true,
@@ -61,6 +64,7 @@ Deno.serve(async (req) => {
         neighborhood: neighborhood || "",
         state: state || "",
         pending_payment: true,
+        ...(ownerSubadminId ? { created_by_admin: ownerSubadminId } : {}),
       },
     });
     if (createErr || !created.user) {
@@ -82,8 +86,11 @@ Deno.serve(async (req) => {
       state: (state ? state.toString().trim().toUpperCase() : null) || null,
     }, { onConflict: "user_id" });
 
-    // Define status como pending (não aprovado até o pagamento)
-    await admin.from("user_status").insert({ user_id: userId, status: "pending" });
+    // Define status como pending (não aprovado até o pagamento) e vincula ao subadmin dono do plano
+    await admin.from("user_status").upsert(
+      { user_id: userId, status: "pending", created_by_admin: ownerSubadminId },
+      { onConflict: "user_id" }
+    );
 
     // Cria preferência no Mercado Pago
     const origin = req.headers.get("origin") || "https://r6tubeplayer.lovable.app";

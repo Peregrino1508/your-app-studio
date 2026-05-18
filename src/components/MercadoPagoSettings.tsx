@@ -24,6 +24,12 @@ interface Plan {
   id: string; tier: string; name: string;
   price_cents: number; duration_days: number; is_active: boolean;
   access_mode: AccessMode;
+  owner_subadmin_id: string | null;
+}
+
+interface SubadminOption {
+  user_id: string;
+  label: string;
 }
 
 const ACCESS_OPTIONS: { value: AccessMode; label: string; icon: any }[] = [
@@ -43,6 +49,7 @@ interface PopupState {
 const MercadoPagoSettings = () => {
   const [open, setOpen] = useState(false);
   const [plans, setPlans] = useState<Plan[]>([]);
+  const [subadmins, setSubadmins] = useState<SubadminOption[]>([]);
   const [publicKey, setPublicKey] = useState("");
   const [userId, setUserId] = useState("");
   const [accessToken, setAccessToken] = useState("");
@@ -77,6 +84,29 @@ const MercadoPagoSettings = () => {
     setPublicKey(map.mp_public_key || "");
     setUserId(map.mp_user_id || "");
     setAccessToken(map.mp_access_token || "");
+
+    // Carrega lista de subadmins (admin pode ver todos por RLS)
+    const { data: roleRows } = await supabase
+      .from("user_roles")
+      .select("user_id")
+      .eq("role", "subadmin");
+    const ids = (roleRows || []).map((r: any) => r.user_id);
+    if (ids.length) {
+      const { data: profs } = await supabase
+        .from("profiles")
+        .select("user_id, first_name, last_name")
+        .in("user_id", ids);
+      const profMap = new Map((profs || []).map((p: any) => [p.user_id, p]));
+      setSubadmins(
+        ids.map((id: string) => {
+          const p: any = profMap.get(id);
+          const label = p ? `${p.first_name || ""} ${p.last_name || ""}`.trim() || id.slice(0, 8) : id.slice(0, 8);
+          return { user_id: id, label };
+        })
+      );
+    } else {
+      setSubadmins([]);
+    }
   };
 
   useEffect(() => { if (open) load(); }, [open]);
@@ -276,6 +306,23 @@ const MercadoPagoSettings = () => {
                     );
                   })}
                 </div>
+              </div>
+
+              <div>
+                <Label className="text-xs mb-2 block">Subadmin dono deste plano (novos cadastros entram na área dele)</Label>
+                <select
+                  className="w-full h-10 rounded-md border border-border bg-background px-3 text-sm"
+                  value={plan.owner_subadmin_id || ""}
+                  onChange={(e) => updatePlan(plan.id, { owner_subadmin_id: e.target.value || null })}
+                >
+                  <option value="">— Nenhum (sem dono) —</option>
+                  {subadmins.map((s) => (
+                    <option key={s.user_id} value={s.user_id}>{s.label}</option>
+                  ))}
+                </select>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Ao pagar este plano, o usuário vira membro comum vinculado a este subadmin.
+                </p>
               </div>
             </Card>
           ))}
