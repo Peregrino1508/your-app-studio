@@ -473,6 +473,7 @@ const Auth = () => {
                 placeholder="seu@email.com"
                 required
                 disabled={isLoading}
+                autoComplete={isLogin ? "username" : "off"}
               />
             </div>
             <div>
