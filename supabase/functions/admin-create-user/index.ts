@@ -54,7 +54,16 @@ Deno.serve(async (req) => {
     const {
       email, password, firstName, lastName,
       phone, address, cep, neighborhood, state,
+      role,
     } = body;
+
+    const isCallerAdmin = roleData.some((r: any) => r.role === 'admin');
+    const wantsSubadmin = role === 'subadmin';
+    if (wantsSubadmin && !isCallerAdmin) {
+      return new Response(JSON.stringify({ error: 'Only super admins can create subadmins' }), {
+        status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
 
     if (!email || !password || !firstName || !lastName) {
       return new Response(JSON.stringify({ error: 'Missing required fields' }), {
