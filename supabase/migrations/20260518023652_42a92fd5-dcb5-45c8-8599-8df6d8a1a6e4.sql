@@ -1,0 +1,1 @@
+ALTER TABLE public.mp_plans DROP COLUMN IF EXISTS owner_subadmin_id;
