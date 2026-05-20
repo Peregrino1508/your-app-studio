@@ -142,7 +142,6 @@ const Index = () => {
     }
 
     const channel = channels.find(c => c.id === video.channelId);
-    const isAssigned = isAssignedToVideosChannel(video);
     if (isAssignedOnlyVisibility(video.visibility) || isAssignedOnlyVisibility(channel?.visibility)) {
       return false;
     }

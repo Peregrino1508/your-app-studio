@@ -66,7 +66,6 @@ const Search = () => {
     }
 
     const channel = channels.find(c => c.id === video.channelId);
-    const isAssigned = isAssignedToVideoChannel(video);
     if (isAssignedOnlyVisibility(video.visibility) || isAssignedOnlyVisibility(channel?.visibility)) {
       return false;
     }
