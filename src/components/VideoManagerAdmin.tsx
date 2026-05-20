@@ -291,14 +291,14 @@ const VideoManagerAdmin = ({ videos, allVideos, onAddVideo, onUpdateVideo, onDel
     const isMega = isMegaUrl(url);
     const megaInfo = extractMegaFileInfo(url);
     const driveId = extractGoogleDriveId(url);
-    const isPlaybook = isPlaybookUrl(url);
-    const playbookInfo = extractPlaybookInfo(url);
+    const isYouTube = isYouTubeUrl(url);
+    const youTubeId = extractYouTubeId(url);
     
-    // Validate URL - must be MEGA, Google Drive, or Playbook
-    if (!isMega && !driveId && !isPlaybook) {
+    // Validate URL - must be MEGA, Google Drive, or YouTube
+    if (!isMega && !driveId && !youTubeId) {
       toast({
         title: "URL inválida",
-        description: "Por favor, insira um link válido do Google Drive, MEGA.nz ou Playbook.com",
+        description: "Por favor, insira um link válido do Google Drive, MEGA.nz ou YouTube",
         variant: "destructive",
       });
       return;
@@ -313,10 +313,10 @@ const VideoManagerAdmin = ({ videos, allVideos, onAddVideo, onUpdateVideo, onDel
       return;
     }
 
-    if (isPlaybook && !playbookInfo) {
+    if (isYouTube && !youTubeId) {
       toast({
-        title: "Link Playbook inválido",
-        description: "O link do Playbook deve conter o parâmetro assetToken",
+        title: "Link do YouTube inválido",
+        description: "Use um link do tipo youtube.com/watch?v=... ou youtu.be/...",
         variant: "destructive",
       });
       return;
@@ -335,15 +335,16 @@ const VideoManagerAdmin = ({ videos, allVideos, onAddVideo, onUpdateVideo, onDel
       // For MEGA, convert to embed URL
       videoUrl = `https://mega.nz/embed/${megaInfo.fileId}#${megaInfo.key}`;
       thumbnail = selectedSeries?.thumbnail_url || "https://images.unsplash.com/photo-1611162616475-46b635cb6868?w=640&h=360&fit=crop";
-    } else if (isPlaybook) {
-      // For Playbook, use the URL directly (will handle in VideoPlayer)
-      videoUrl = url;
-      thumbnail = selectedSeries?.thumbnail_url || "https://images.unsplash.com/photo-1611162616475-46b635cb6868?w=640&h=360&fit=crop";
+    } else if (youTubeId) {
+      // For YouTube, store the canonical watch URL (VideoPlayer converts to embed)
+      videoUrl = `https://www.youtube.com/watch?v=${youTubeId}`;
+      thumbnail = selectedSeries?.thumbnail_url || `https://i.ytimg.com/vi/${youTubeId}/hqdefault.jpg`;
     } else {
       // For Google Drive
       videoUrl = `https://drive.google.com/file/d/${driveId}/preview`;
       thumbnail = selectedSeries?.thumbnail_url || `https://drive.google.com/thumbnail?id=${driveId}&sz=w640`;
     }
+
 
     // When creating a new video, inherit visibility from the channel
     const channelVisibility = selectedChannel?.visibility as 'public' | 'private' | 'both' | undefined;
