@@ -67,6 +67,33 @@ const getGoogleDriveDirectUrl = (url: string): string => {
   return fileId ? `https://drive.google.com/uc?export=download&id=${fileId}` : url;
 };
 
+// Extrai o ID de um vídeo do YouTube (suporta youtube.com/watch, youtu.be, embed e shorts)
+const getYouTubeVideoId = (url: string): string | null => {
+  const patterns = [
+    /(?:youtube\.com\/watch\?(?:.*&)?v=)([\w-]{11})/,
+    /(?:youtu\.be\/)([\w-]{11})/,
+    /(?:youtube\.com\/embed\/)([\w-]{11})/,
+    /(?:youtube\.com\/shorts\/)([\w-]{11})/,
+    /(?:youtube\.com\/v\/)([\w-]{11})/,
+  ];
+  for (const p of patterns) {
+    const m = url.match(p);
+    if (m?.[1]) return m[1];
+  }
+  return null;
+};
+
+const isYouTubeUrl = (url: string): boolean =>
+  /(?:youtube\.com|youtu\.be)/i.test(url) && getYouTubeVideoId(url) !== null;
+
+const getYouTubeEmbedUrl = (url: string): string => {
+  const id = getYouTubeVideoId(url);
+  // rel=0 evita vídeos de outros canais; modestbranding reduz marca; playsinline para iOS
+  return id
+    ? `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1&playsinline=1`
+    : url;
+};
+
 // Converte duração "MM:SS" ou "HH:MM:SS" para segundos
 const parseDurationToSeconds = (duration: string): number => {
   if (!duration) return 0;
