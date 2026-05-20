@@ -59,15 +59,21 @@ const extractMegaFileInfo = (url: string): { fileId: string; key: string } | nul
   return null;
 };
 
-const isPlaybookUrl = (url: string): boolean => {
-  return url.includes("playbook.com");
+const isYouTubeUrl = (url: string): boolean => {
+  return /(?:youtube\.com|youtu\.be)/i.test(url);
 };
 
-const extractPlaybookInfo = (url: string): { assetToken: string } | null => {
-  // Format: playbook.com/s/PROJECT_ID/ASSET_ID?assetToken=TOKEN
-  const assetTokenMatch = url.match(/assetToken=([a-zA-Z0-9_-]+)/);
-  if (assetTokenMatch) {
-    return { assetToken: assetTokenMatch[1] };
+const extractYouTubeId = (url: string): string | null => {
+  const patterns = [
+    /(?:youtube\.com\/watch\?(?:.*&)?v=)([\w-]{11})/,
+    /(?:youtu\.be\/)([\w-]{11})/,
+    /(?:youtube\.com\/embed\/)([\w-]{11})/,
+    /(?:youtube\.com\/shorts\/)([\w-]{11})/,
+    /(?:youtube\.com\/v\/)([\w-]{11})/,
+  ];
+  for (const p of patterns) {
+    const m = url.match(p);
+    if (m?.[1]) return m[1];
   }
   return null;
 };
