@@ -11,7 +11,7 @@ import { useCurrentClient } from "@/hooks/useClients";
 import { useCurrentUserAccess } from "@/hooks/useCurrentUserAccess";
 import { useChannels } from "@/hooks/useChannels";
 import { Video } from "@/types/video";
-import { getEffectiveVideoVisibility, isAssignedOnlyVisibility } from "@/utils/visibility";
+import { getEffectiveSpecificVisibility, getEffectiveVideoVisibility, isAssignedOnlyVisibility } from "@/utils/visibility";
 import { toast } from "@/hooks/use-toast";
 import VideoPlayer from "@/components/VideoPlayer";
 
@@ -22,7 +22,7 @@ const Search = () => {
   const { videos, isLoading } = useVideosDB();
   const { user, isAdmin } = useAuth();
   const { currentClient } = useCurrentClient();
-  const { assignedChannelIds } = useCurrentUserAccess();
+  const { accessMode: userAccessMode, assignedChannelIds } = useCurrentUserAccess();
   const { channels } = useChannels();
   
   // Load clientViewMode from localStorage (synced with Index.tsx)
@@ -50,18 +50,26 @@ const Search = () => {
     return getEffectiveVideoVisibility(video.visibility, videoChannel?.visibility);
   };
 
+  const isSpecificVideo = (video: Video) => {
+    const videoChannel = channels.find(c => c.id === video.channelId);
+    return getEffectiveSpecificVisibility(video.visibility, videoChannel?.visibility);
+  };
+
   const isAssignedToVideoChannel = (video: Video) => {
     if (!video.channelId) return false;
     return assignedChannelIds.includes(video.channelId);
   };
 
   const canViewVideoInArea = (video: Video, area: 'public' | 'private', includeClientOwn = false) => {
-    if (includeClientOwn && currentClient && video.clientId === currentClient.id) return true;
+    if (includeClientOwn && currentClient && video.clientId === currentClient.id) {
+      return currentClient.access_mode === 'specific_only' ? isSpecificVideo(video) : !isSpecificVideo(video);
+    }
 
     const channel = channels.find(c => c.id === video.channelId);
     const isAssigned = isAssignedToVideoChannel(video);
-    if (isAssigned) return true;
-    if (isAssignedOnlyVisibility(channel?.visibility) && !isAssigned && !isAdmin) return false;
+    if (isAssignedOnlyVisibility(video.visibility) || isAssignedOnlyVisibility(channel?.visibility)) {
+      return false;
+    }
 
     const visibility = getEffectiveVisibility(video);
     return area === 'public'
@@ -86,6 +94,10 @@ const Search = () => {
     if (currentClient) {
       const accessMode = currentClient.access_mode;
       
+      if (accessMode === 'specific_only') {
+        return isSpecificVideo(video) && (isAssignedToVideoChannel(video) || video.clientId === currentClient.id);
+      }
+      
       if (accessMode === 'private_only') {
         return canViewVideoInArea(video, 'private', true);
       }
@@ -99,6 +111,10 @@ const Search = () => {
       } else {
         return canViewVideoInArea(video, 'public');
       }
+    }
+
+    if (userAccessMode === 'specific_only') {
+      return isSpecificVideo(video) && isAssignedToVideoChannel(video);
     }
     
     return canViewVideoInArea(video, 'public');
