@@ -96,9 +96,28 @@ const getYouTubeEmbedUrl = (url: string): string => {
 
 declare global {
   interface Window {
-    YT?: any;
+    YT?: YouTubeIframeApi;
     onYouTubeIframeAPIReady?: () => void;
   }
+}
+
+interface YouTubePlayerInstance {
+  playVideo?: () => void;
+  destroy?: () => void;
+}
+
+interface YouTubePlayerEvent {
+  data: number;
+  target?: YouTubePlayerInstance;
+}
+
+interface YouTubeIframeApi {
+  Player: new (elementId: string, options: Record<string, unknown>) => YouTubePlayerInstance;
+  PlayerState: {
+    PLAYING: number;
+    PAUSED: number;
+    ENDED: number;
+  };
 }
 
 let youtubeApiPromise: Promise<void> | null = null;
@@ -135,7 +154,7 @@ interface YouTubeEmbedPlayerProps {
 
 const YouTubeEmbedPlayer = memo(({ videoId, title, onReady, onPlay, onPause }: YouTubeEmbedPlayerProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const playerRef = useRef<any>(null);
+  const playerRef = useRef<YouTubePlayerInstance | null>(null);
   const elementIdRef = useRef(`youtube-player-${videoId}-${Math.random().toString(36).slice(2)}`);
 
   useEffect(() => {
@@ -164,12 +183,12 @@ const YouTubeEmbedPlayer = memo(({ videoId, title, onReady, onPlay, onPause }: Y
           origin: window.location.origin,
         },
         events: {
-          onReady: (event: any) => {
+          onReady: (event: YouTubePlayerEvent) => {
             if (cancelled) return;
             onReady();
             event.target?.playVideo?.();
           },
-          onStateChange: (event: any) => {
+          onStateChange: (event: YouTubePlayerEvent) => {
             if (cancelled || !window.YT?.PlayerState) return;
 
             if (event.data === window.YT.PlayerState.PLAYING) {
@@ -181,7 +200,7 @@ const YouTubeEmbedPlayer = memo(({ videoId, title, onReady, onPlay, onPause }: Y
               onPause();
             }
           },
-          onError: (event: any) => {
+          onError: (event: YouTubePlayerEvent) => {
             console.error("YouTube Player Error:", event.data);
             onReady();
           },
