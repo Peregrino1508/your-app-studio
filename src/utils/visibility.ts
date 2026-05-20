@@ -1,4 +1,4 @@
-export type AccessMode = 'both' | 'private_only' | 'public_only';
+export type AccessMode = 'both' | 'private_only' | 'public_only' | 'specific_only';
 export type AreaVisibility = 'public' | 'private' | 'both';
 
 export const isUserSpecificVisibility = (visibility?: string | null) =>
