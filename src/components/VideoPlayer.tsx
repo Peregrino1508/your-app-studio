@@ -422,9 +422,11 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
               className={`bg-secondary relative overflow-hidden ${isCustomFullscreen ? 'w-screen h-screen' : 'aspect-video rounded-xl'}`}
             >
               {/* Loading spinner */}
-              <div className="absolute inset-0 flex items-center justify-center bg-black/50 z-10 pointer-events-none video-loading-overlay">
-                <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
-              </div>
+              {isPlayerLoading && (
+                <div className="absolute inset-0 flex items-center justify-center bg-black/50 z-10 pointer-events-none video-loading-overlay">
+                  <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+                </div>
+              )}
               
               {youTubeVideoId ? (
                 <YouTubeEmbedPlayer
@@ -445,8 +447,7 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
                   webkit-playsinline="true"
                   className="absolute inset-0 w-full h-full object-contain bg-background"
                   onLoadedData={(e) => {
-                    const overlay = e.currentTarget.closest('.bg-secondary')?.querySelector('.video-loading-overlay');
-                    if (overlay) overlay.classList.add('hidden');
+                    setIsPlayerLoading(false);
                     if (videoRef.current) {
                       videoRef.current.playbackRate = playbackSpeed;
                     }
@@ -456,8 +457,7 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
                   onEnded={stopTracking}
                   onError={() => {
                     setDriveDirectFailed(true);
-                    const overlay = videoContainerRef.current?.querySelector('.video-loading-overlay');
-                    if (overlay) overlay.classList.add('hidden');
+                    setIsPlayerLoading(false);
                   }}
                 />
               ) : isDriveVideo ? (
