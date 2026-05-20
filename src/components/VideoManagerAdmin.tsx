@@ -1618,12 +1618,13 @@ const VideoManagerAdmin = ({ videos, allVideos, onAddVideo, onUpdateVideo, onDel
                   id="driveUrl"
                   value={formData.driveUrl}
                   onChange={(e) => setFormData({ ...formData, driveUrl: e.target.value })}
-                  placeholder="Cole o link do Google Drive, MEGA.nz ou Playbook.com"
+                  placeholder="Cole o link do Google Drive, MEGA.nz ou YouTube (não listado)"
                   required
                   disabled={isSubmitting}
                 />
                 <p className="text-xs text-muted-foreground mt-1">
-                  Suporta Google Drive, MEGA.nz e Playbook.com (compartilhamento público)
+                  Suporta Google Drive, MEGA.nz e YouTube (público ou não listado)
+                </p>
                 </p>
               </div>
               <div>
