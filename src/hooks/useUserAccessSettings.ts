@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
 export type AccessMode = 'both' | 'private_only' | 'public_only';
-
+export type AccessMode = 'both' | 'private_only' | 'public_only' | 'specific_only';
 export interface UserAccessSettings {
   id: string;
   user_id: string;
