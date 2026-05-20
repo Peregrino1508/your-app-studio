@@ -123,7 +123,19 @@ export const useCurrentClient = () => {
       checkIfClient();
     });
 
-    return () => subscription.unsubscribe();
+    const clientChannel = supabase
+      .channel('current-client-access')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'clients' },
+        () => checkIfClient()
+      )
+      .subscribe();
+
+    return () => {
+      subscription.unsubscribe();
+      supabase.removeChannel(clientChannel);
+    };
   }, []);
 
   return { currentClient, isLoading };
