@@ -8,7 +8,7 @@ export interface Client {
   email: string;
   created_at: string;
   created_by: string | null;
-  access_mode: 'both' | 'private_only' | 'public_only';
+  access_mode: 'both' | 'private_only' | 'public_only' | 'specific_only';
 }
 
 export const useClients = () => {
