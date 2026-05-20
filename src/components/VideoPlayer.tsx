@@ -307,8 +307,26 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
                     onLoad={(e) => {
                       const overlay = e.currentTarget.closest('.bg-secondary')?.querySelector('.video-loading-overlay');
                       if (overlay) overlay.classList.add('hidden');
+                      // Aguarda o player do Drive buferizar antes de revelar
+                      setTimeout(() => setIframeReady(true), 2500);
                     }}
                   />
+                  {/* Pré-carregamento: cobre o iframe com a thumbnail enquanto o Drive buferiza */}
+                  {!iframeReady && (
+                    <div className="absolute inset-0 z-30 bg-black flex items-center justify-center">
+                      {video.thumbnail && (
+                        <img
+                          src={video.thumbnail}
+                          alt={video.title}
+                          className="absolute inset-0 w-full h-full object-contain opacity-60"
+                        />
+                      )}
+                      <div className="relative flex flex-col items-center gap-3">
+                        <div className="w-14 h-14 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+                        <p className="text-white text-sm font-medium drop-shadow-lg">Pré-carregando vídeo...</p>
+                      </div>
+                    </div>
+                  )}
                   {/* Tarja transparente cobrindo o botão "abrir em nova aba" do Google Drive (visível em modo normal e fullscreen) */}
                   <div
                     className="absolute top-0 right-0 z-40"
@@ -323,6 +341,7 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
                     onTouchStart={(e) => { e.preventDefault(); e.stopPropagation(); }}
                   />
                 </div>
+
               ) : video.videoUrl.includes("mega.nz/embed") ? (
                 <div className="relative w-full h-full">
                   <iframe
