@@ -43,6 +43,8 @@ export const useClientChannels = (clientId: string | null) => {
   const addChannelToClient = async (channelId: string) => {
     if (!clientId) return { success: false, error: "No client selected" };
 
+
+
     try {
       // First, add the channel to client_channels
       const { data, error } = await supabase
@@ -67,6 +69,27 @@ export const useClientChannels = (clientId: string | null) => {
         // Don't fail the operation, just log the error
       }
 
+      // Enforce "specific area" rule: if the channel is currently marked as
+      // plain public / private / both, flip it to user_specific so it only
+      // appears for the explicitly assigned clients/users. If the admin had
+      // already chosen a user_specific_* variant (mixing with public/private),
+      // we leave it alone.
+      const { data: channelData } = await supabase
+        .from("channels")
+        .select("visibility")
+        .eq("id", channelId)
+        .maybeSingle();
+
+      if (channelData && ['public', 'private', 'both'].includes(channelData.visibility)) {
+        const { error: visError } = await supabase
+          .from("channels")
+          .update({ visibility: 'user_specific' })
+          .eq("id", channelId);
+        if (visError) {
+          console.error("Error enforcing specific visibility on channel:", visError);
+        }
+      }
+
       setClientChannels((prev) => [...prev, data]);
       return { success: true, data };
     } catch (error: any) {
@@ -79,6 +102,7 @@ export const useClientChannels = (clientId: string | null) => {
     if (!clientId) return { success: false, error: "No client selected" };
 
     try {
+
       const { error } = await supabase
         .from("client_channels")
         .delete()
