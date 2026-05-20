@@ -137,6 +137,7 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
 
   const playbackSpeeds = [0.5, 0.75, 1, 1.15, 1.25, 1.5, 1.65, 2];
   const isDriveVideo = video.videoUrl.includes("drive.google.com");
+  const isYouTubeVideo = isYouTubeUrl(video.videoUrl);
   const shouldUseNativeDrivePlayer = isDriveVideo && Capacitor.isNativePlatform() && !driveDirectFailed;
 
   const handleSpeedChange = (speed: number) => {
