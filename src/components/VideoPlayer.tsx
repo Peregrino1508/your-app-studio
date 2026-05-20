@@ -103,6 +103,7 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
   const [bufferProgress, setBufferProgress] = useState(0);
   const [isVideoReady, setIsVideoReady] = useState(false);
   const [driveDirectFailed, setDriveDirectFailed] = useState(false);
+  const [iframeReady, setIframeReady] = useState(false);
   const videoContainerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const overlayTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -129,9 +130,9 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
     }, 6000); // Oculta após 6 segundos para sincronizar com a barra do MEGA
   };
 
-  // Limpar timeout ao desmontar e listener de ESC
   useEffect(() => {
     setDriveDirectFailed(false);
+    setIframeReady(false);
   }, [video.id]);
 
   useEffect(() => {
@@ -334,8 +335,26 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
                     onLoad={(e) => {
                       const overlay = e.currentTarget.closest('.bg-secondary')?.querySelector('.video-loading-overlay');
                       if (overlay) overlay.classList.add('hidden');
+                      // Aguarda o player do MEGA buferizar antes de revelar
+                      setTimeout(() => setIframeReady(true), 2500);
                     }}
                   />
+                  {/* Pré-carregamento: cobre o iframe com a thumbnail enquanto o MEGA buferiza */}
+                  {!iframeReady && (
+                    <div className="absolute inset-0 z-20 bg-black flex items-center justify-center">
+                      {video.thumbnail && (
+                        <img
+                          src={video.thumbnail}
+                          alt={video.title}
+                          className="absolute inset-0 w-full h-full object-contain opacity-60"
+                        />
+                      )}
+                      <div className="relative flex flex-col items-center gap-3">
+                        <div className="w-14 h-14 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+                        <p className="text-white text-sm font-medium drop-shadow-lg">Pré-carregando vídeo...</p>
+                      </div>
+                    </div>
+                  )}
                   {/* Overlay transparente para bloquear cliques na barra superior do MEGA */}
                   <div 
                     className="absolute top-0 left-0 right-0 h-12 z-30"
