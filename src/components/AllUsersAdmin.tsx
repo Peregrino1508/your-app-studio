@@ -906,6 +906,12 @@ const AllUsersAdmin = () => {
                         Ambas as Áreas
                       </Label>
                     </div>
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="specific_only" id="specific_only" />
+                      <Label htmlFor="specific_only" className="cursor-pointer">
+                        Usuário Específico
+                      </Label>
+                    </div>
                   </RadioGroup>
                   <Button
                     size="sm"
