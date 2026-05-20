@@ -40,7 +40,10 @@ export const canAccessUserSpecificChannel = (
   isAssigned: boolean,
   isAdmin: boolean
 ) => {
-  if (isAdmin || isAssigned || !isUserSpecificVisibility(channelVisibility)) return true;
+  if (isAdmin) return true;
+  // Specific-only users can ONLY see channels individually assigned to them
+  if (accessMode === 'specific_only') return isAssigned;
+  if (isAssigned || !isUserSpecificVisibility(channelVisibility)) return true;
   if (isAssignedOnlyVisibility(channelVisibility)) return false;
 
   const areaVisibility = normalizeVisibilityForArea(channelVisibility);
