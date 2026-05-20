@@ -179,6 +179,11 @@ const Index = () => {
     if (currentClient) {
       const accessMode = currentClient.access_mode;
       
+      // Specific only: ONLY individually assigned videos
+      if (accessMode === 'specific_only') {
+        return videos.filter(v => isAssignedToVideosChannel(v) || (v.clientId === currentClient.id));
+      }
+      
       // If client can only see private area
       if (accessMode === 'private_only') {
         return videos.filter(v => canViewVideoInArea(v, 'private', true));
@@ -199,6 +204,11 @@ const Index = () => {
     
     // Regular user with access settings
     if (user && !currentClient && userAccessMode) {
+      // Specific only: ONLY individually assigned videos
+      if (userAccessMode === 'specific_only') {
+        return videos.filter(v => isAssignedToVideosChannel(v));
+      }
+      
       // If user can only see private area
       if (userAccessMode === 'private_only') {
         return videos.filter(v => canViewVideoInArea(v, 'private'));
