@@ -59,15 +59,21 @@ const extractMegaFileInfo = (url: string): { fileId: string; key: string } | nul
   return null;
 };
 
-const isPlaybookUrl = (url: string): boolean => {
-  return url.includes("playbook.com");
+const isYouTubeUrl = (url: string): boolean => {
+  return /(?:youtube\.com|youtu\.be)/i.test(url);
 };
 
-const extractPlaybookInfo = (url: string): { assetToken: string } | null => {
-  // Format: playbook.com/s/PROJECT_ID/ASSET_ID?assetToken=TOKEN
-  const assetTokenMatch = url.match(/assetToken=([a-zA-Z0-9_-]+)/);
-  if (assetTokenMatch) {
-    return { assetToken: assetTokenMatch[1] };
+const extractYouTubeId = (url: string): string | null => {
+  const patterns = [
+    /(?:youtube\.com\/watch\?(?:.*&)?v=)([\w-]{11})/,
+    /(?:youtu\.be\/)([\w-]{11})/,
+    /(?:youtube\.com\/embed\/)([\w-]{11})/,
+    /(?:youtube\.com\/shorts\/)([\w-]{11})/,
+    /(?:youtube\.com\/v\/)([\w-]{11})/,
+  ];
+  for (const p of patterns) {
+    const m = url.match(p);
+    if (m?.[1]) return m[1];
   }
   return null;
 };
@@ -285,14 +291,14 @@ const VideoManagerAdmin = ({ videos, allVideos, onAddVideo, onUpdateVideo, onDel
     const isMega = isMegaUrl(url);
     const megaInfo = extractMegaFileInfo(url);
     const driveId = extractGoogleDriveId(url);
-    const isPlaybook = isPlaybookUrl(url);
-    const playbookInfo = extractPlaybookInfo(url);
+    const isYouTube = isYouTubeUrl(url);
+    const youTubeId = extractYouTubeId(url);
     
-    // Validate URL - must be MEGA, Google Drive, or Playbook
-    if (!isMega && !driveId && !isPlaybook) {
+    // Validate URL - must be MEGA, Google Drive, or YouTube
+    if (!isMega && !driveId && !youTubeId) {
       toast({
         title: "URL inválida",
-        description: "Por favor, insira um link válido do Google Drive, MEGA.nz ou Playbook.com",
+        description: "Por favor, insira um link válido do Google Drive, MEGA.nz ou YouTube",
         variant: "destructive",
       });
       return;
@@ -307,10 +313,10 @@ const VideoManagerAdmin = ({ videos, allVideos, onAddVideo, onUpdateVideo, onDel
       return;
     }
 
-    if (isPlaybook && !playbookInfo) {
+    if (isYouTube && !youTubeId) {
       toast({
-        title: "Link Playbook inválido",
-        description: "O link do Playbook deve conter o parâmetro assetToken",
+        title: "Link do YouTube inválido",
+        description: "Use um link do tipo youtube.com/watch?v=... ou youtu.be/...",
         variant: "destructive",
       });
       return;
@@ -329,15 +335,16 @@ const VideoManagerAdmin = ({ videos, allVideos, onAddVideo, onUpdateVideo, onDel
       // For MEGA, convert to embed URL
       videoUrl = `https://mega.nz/embed/${megaInfo.fileId}#${megaInfo.key}`;
       thumbnail = selectedSeries?.thumbnail_url || "https://images.unsplash.com/photo-1611162616475-46b635cb6868?w=640&h=360&fit=crop";
-    } else if (isPlaybook) {
-      // For Playbook, use the URL directly (will handle in VideoPlayer)
-      videoUrl = url;
-      thumbnail = selectedSeries?.thumbnail_url || "https://images.unsplash.com/photo-1611162616475-46b635cb6868?w=640&h=360&fit=crop";
+    } else if (youTubeId) {
+      // For YouTube, store the canonical watch URL (VideoPlayer converts to embed)
+      videoUrl = `https://www.youtube.com/watch?v=${youTubeId}`;
+      thumbnail = selectedSeries?.thumbnail_url || `https://i.ytimg.com/vi/${youTubeId}/hqdefault.jpg`;
     } else {
       // For Google Drive
       videoUrl = `https://drive.google.com/file/d/${driveId}/preview`;
       thumbnail = selectedSeries?.thumbnail_url || `https://drive.google.com/thumbnail?id=${driveId}&sz=w640`;
     }
+
 
     // When creating a new video, inherit visibility from the channel
     const channelVisibility = selectedChannel?.visibility as 'public' | 'private' | 'both' | undefined;
@@ -395,16 +402,16 @@ const VideoManagerAdmin = ({ videos, allVideos, onAddVideo, onUpdateVideo, onDel
   };
 
   const handleEdit = (video: Video) => {
-    // For MEGA URLs, convert back to share URL; for Google Drive, extract the ID; for Playbook, use as-is
+    // For MEGA URLs, convert back to share URL; for Google Drive, extract the ID; for YouTube, use as-is
     const isMega = video.videoUrl.includes("mega.nz");
-    const isPlaybook = video.videoUrl.includes("playbook.com");
+    const isYouTube = isYouTubeUrl(video.videoUrl);
     let driveUrl: string;
     
     if (isMega) {
       // Convert embed URL back to share URL: mega.nz/embed/ID#KEY -> mega.nz/file/ID#KEY
       driveUrl = video.videoUrl.replace("mega.nz/embed/", "mega.nz/file/");
-    } else if (isPlaybook) {
-      // Playbook URLs are stored as-is
+    } else if (isYouTube) {
+      // YouTube URLs are stored as-is
       driveUrl = video.videoUrl;
     } else {
       driveUrl = video.videoUrl.match(/\/file\/d\/([a-zA-Z0-9_-]+)/)?.[1] || video.videoUrl;
@@ -1611,12 +1618,12 @@ const VideoManagerAdmin = ({ videos, allVideos, onAddVideo, onUpdateVideo, onDel
                   id="driveUrl"
                   value={formData.driveUrl}
                   onChange={(e) => setFormData({ ...formData, driveUrl: e.target.value })}
-                  placeholder="Cole o link do Google Drive, MEGA.nz ou Playbook.com"
+                  placeholder="Cole o link do Google Drive, MEGA.nz ou YouTube (não listado)"
                   required
                   disabled={isSubmitting}
                 />
                 <p className="text-xs text-muted-foreground mt-1">
-                  Suporta Google Drive, MEGA.nz e Playbook.com (compartilhamento público)
+                  Suporta Google Drive, MEGA.nz e YouTube (público ou não listado)
                 </p>
               </div>
               <div>
