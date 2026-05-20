@@ -130,9 +130,10 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
     }, 6000); // Oculta após 6 segundos para sincronizar com a barra do MEGA
   };
 
-  // Limpar timeout ao desmontar e listener de ESC
   useEffect(() => {
     setDriveDirectFailed(false);
+    setIframeReady(false);
+  }, [video.id]);
   }, [video.id]);
 
   useEffect(() => {
