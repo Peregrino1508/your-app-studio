@@ -538,14 +538,18 @@ const AllUsersAdmin = () => {
                       ? 'border-purple-500 text-purple-600' 
                       : userItem.accessMode === 'private_only' 
                         ? 'border-blue-500 text-blue-600' 
-                        : 'border-green-500 text-green-600'
+                        : userItem.accessMode === 'specific_only'
+                          ? 'border-orange-500 text-orange-600'
+                          : 'border-green-500 text-green-600'
                   }`}
                 >
                   {userItem.accessMode === 'both' 
                     ? 'Ambas' 
                     : userItem.accessMode === 'private_only' 
                       ? 'Privada' 
-                      : 'Pública'}
+                      : userItem.accessMode === 'specific_only'
+                        ? 'Específica'
+                        : 'Pública'}
                 </Badge>
               )}
             </button>
