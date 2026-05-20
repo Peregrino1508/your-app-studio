@@ -569,6 +569,12 @@ const Index = () => {
                 {clientViewMode === 'private' ? 'Ambas (vendo Privada)' : clientViewMode === 'public' ? 'Ambas (vendo Pública)' : 'Área Pública e Área Privada'}
               </span>
             )}
+            {userAccessMode === 'specific_only' && (
+              <span className="ml-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-orange-500/15 text-orange-600 dark:text-orange-400 border border-orange-500/30">
+                <Lock className="w-3 h-3" />
+                Área Específica
+              </span>
+            )}
           </div>
           {userAccessMode === 'both' && (
             <div className="flex gap-2 overflow-x-auto hide-scrollbar -mx-1 px-1 w-full sm:w-auto">
