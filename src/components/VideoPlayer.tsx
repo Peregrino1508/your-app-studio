@@ -293,7 +293,22 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
                 <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
               </div>
               
-              {shouldUseNativeDrivePlayer ? (
+              {isYouTubeVideo ? (
+                <iframe
+                  src={getYouTubeEmbedUrl(video.videoUrl)}
+                  title={video.title}
+                  className="absolute inset-0 w-full h-full"
+                  style={{ border: 'none' }}
+                  allow="autoplay; fullscreen; encrypted-media; accelerometer; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  loading="eager"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  onLoad={(e) => {
+                    const overlay = e.currentTarget.closest('.bg-secondary')?.querySelector('.video-loading-overlay');
+                    if (overlay) overlay.classList.add('hidden');
+                  }}
+                />
+              ) : shouldUseNativeDrivePlayer ? (
                 <video
                   ref={videoRef}
                   src={getGoogleDriveDirectUrl(video.videoUrl)}
