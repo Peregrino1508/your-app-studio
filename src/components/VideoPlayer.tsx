@@ -391,7 +391,6 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
                   </button>
                 </div>
               ) : video.videoUrl.includes("playbook.com") ? (
-              ) : video.videoUrl.includes("playbook.com") ? (
                 <>
                   <iframe
                     src={video.videoUrl}
