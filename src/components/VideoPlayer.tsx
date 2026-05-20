@@ -134,7 +134,6 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
     setDriveDirectFailed(false);
     setIframeReady(false);
   }, [video.id]);
-  }, [video.id]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
