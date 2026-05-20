@@ -12,9 +12,9 @@ export interface CurrentUserAccess {
 const normalizeAccessMode = (value: string | null | undefined): AccessMode => {
   if (value === 'private' || value === 'private_only') return 'private_only';
   if (value === 'public' || value === 'public_only') return 'public_only';
+  if (value === 'specific' || value === 'specific_only') return 'specific_only';
   return 'both';
 };
-
 export const useCurrentUserAccess = () => {
   const { user } = useAuth();
   const [accessMode, setAccessMode] = useState<AccessMode>('public_only');
