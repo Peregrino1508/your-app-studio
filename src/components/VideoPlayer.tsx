@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { memo, useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { Capacitor } from "@capacitor/core";
 import { Video } from "@/types/video";
@@ -93,6 +93,113 @@ const getYouTubeEmbedUrl = (url: string): string => {
     ? `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1&playsinline=1`
     : url;
 };
+
+declare global {
+  interface Window {
+    YT?: any;
+    onYouTubeIframeAPIReady?: () => void;
+  }
+}
+
+let youtubeApiPromise: Promise<void> | null = null;
+
+const loadYouTubeIframeApi = () => {
+  if (window.YT?.Player) return Promise.resolve();
+  if (youtubeApiPromise) return youtubeApiPromise;
+
+  youtubeApiPromise = new Promise((resolve) => {
+    const previousCallback = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => {
+      previousCallback?.();
+      resolve();
+    };
+
+    if (!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')) {
+      const script = document.createElement("script");
+      script.src = "https://www.youtube.com/iframe_api";
+      script.async = true;
+      document.body.appendChild(script);
+    }
+  });
+
+  return youtubeApiPromise;
+};
+
+interface YouTubeEmbedPlayerProps {
+  videoId: string;
+  title: string;
+  onReady: () => void;
+  onPlay: () => void;
+  onPause: () => void;
+}
+
+const YouTubeEmbedPlayer = memo(({ videoId, title, onReady, onPlay, onPause }: YouTubeEmbedPlayerProps) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const playerRef = useRef<any>(null);
+  const elementIdRef = useRef(`youtube-player-${videoId}-${Math.random().toString(36).slice(2)}`);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    loadYouTubeIframeApi().then(() => {
+      if (cancelled || !containerRef.current || !window.YT?.Player) return;
+
+      containerRef.current.innerHTML = "";
+      const playerElement = document.createElement("div");
+      playerElement.id = elementIdRef.current;
+      containerRef.current.appendChild(playerElement);
+
+      playerRef.current = new window.YT.Player(playerElement.id, {
+        videoId,
+        width: "100%",
+        height: "100%",
+        host: "https://www.youtube-nocookie.com",
+        playerVars: {
+          autoplay: 1,
+          controls: 1,
+          enablejsapi: 1,
+          modestbranding: 1,
+          playsinline: 1,
+          rel: 0,
+          origin: window.location.origin,
+        },
+        events: {
+          onReady: (event: any) => {
+            if (cancelled) return;
+            onReady();
+            event.target?.playVideo?.();
+          },
+          onStateChange: (event: any) => {
+            if (cancelled || !window.YT?.PlayerState) return;
+
+            if (event.data === window.YT.PlayerState.PLAYING) {
+              onReady();
+              onPlay();
+            }
+
+            if (event.data === window.YT.PlayerState.PAUSED || event.data === window.YT.PlayerState.ENDED) {
+              onPause();
+            }
+          },
+          onError: (event: any) => {
+            console.error("YouTube Player Error:", event.data);
+            onReady();
+          },
+        },
+      });
+    });
+
+    return () => {
+      cancelled = true;
+      playerRef.current?.destroy?.();
+      playerRef.current = null;
+    };
+  }, [videoId, onReady, onPlay, onPause]);
+
+  return <div ref={containerRef} title={title} className="absolute inset-0 h-full w-full" />;
+});
+
+YouTubeEmbedPlayer.displayName = "YouTubeEmbedPlayer";
 
 // Converte duração "MM:SS" ou "HH:MM:SS" para segundos
 const parseDurationToSeconds = (duration: string): number => {
