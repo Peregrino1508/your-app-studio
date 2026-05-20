@@ -103,6 +103,7 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
   const [bufferProgress, setBufferProgress] = useState(0);
   const [isVideoReady, setIsVideoReady] = useState(false);
   const [driveDirectFailed, setDriveDirectFailed] = useState(false);
+  const [iframeReady, setIframeReady] = useState(false);
   const videoContainerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const overlayTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
