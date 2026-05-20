@@ -931,10 +931,10 @@ const AllUsersAdmin = () => {
               {localAccessMode === 'public_only' ? (
                 <div className="border border-muted rounded-lg p-3 bg-muted/20">
                   <p className="text-xs text-muted-foreground italic">
-                    Canais específicos só podem ser atribuídos para usuários com acesso à área privada.
+                    Canais específicos só podem ser atribuídos para usuários com acesso à área privada, ambas as áreas ou "Usuário Específico".
                   </p>
                   <p className="text-xs text-muted-foreground mt-1">
-                    Altere o modo de acesso para "Somente Área Privada" ou "Ambas as Áreas" para habilitar esta opção.
+                    Altere o modo de acesso para "Somente Área Privada", "Ambas as Áreas" ou "Usuário Específico" para habilitar esta opção.
                   </p>
                 </div>
               ) : userChannelsLoading ? (
