@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { memo, useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { Capacitor } from "@capacitor/core";
 import { Video } from "@/types/video";
@@ -94,6 +94,132 @@ const getYouTubeEmbedUrl = (url: string): string => {
     : url;
 };
 
+declare global {
+  interface Window {
+    YT?: YouTubeIframeApi;
+    onYouTubeIframeAPIReady?: () => void;
+  }
+}
+
+interface YouTubePlayerInstance {
+  playVideo?: () => void;
+  destroy?: () => void;
+}
+
+interface YouTubePlayerEvent {
+  data: number;
+  target?: YouTubePlayerInstance;
+}
+
+interface YouTubeIframeApi {
+  Player: new (elementId: string, options: Record<string, unknown>) => YouTubePlayerInstance;
+  PlayerState: {
+    PLAYING: number;
+    PAUSED: number;
+    ENDED: number;
+  };
+}
+
+let youtubeApiPromise: Promise<void> | null = null;
+
+const loadYouTubeIframeApi = () => {
+  if (window.YT?.Player) return Promise.resolve();
+  if (youtubeApiPromise) return youtubeApiPromise;
+
+  youtubeApiPromise = new Promise((resolve) => {
+    const previousCallback = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => {
+      previousCallback?.();
+      resolve();
+    };
+
+    if (!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')) {
+      const script = document.createElement("script");
+      script.src = "https://www.youtube.com/iframe_api";
+      script.async = true;
+      document.body.appendChild(script);
+    }
+  });
+
+  return youtubeApiPromise;
+};
+
+interface YouTubeEmbedPlayerProps {
+  videoId: string;
+  title: string;
+  onReady: () => void;
+  onPlay: () => void;
+  onPause: () => void;
+}
+
+const YouTubeEmbedPlayer = memo(({ videoId, title, onReady, onPlay, onPause }: YouTubeEmbedPlayerProps) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const playerRef = useRef<YouTubePlayerInstance | null>(null);
+  const elementIdRef = useRef(`youtube-player-${videoId}-${Math.random().toString(36).slice(2)}`);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    loadYouTubeIframeApi().then(() => {
+      if (cancelled || !containerRef.current || !window.YT?.Player) return;
+
+      containerRef.current.innerHTML = "";
+      const playerElement = document.createElement("div");
+      playerElement.id = elementIdRef.current;
+      containerRef.current.appendChild(playerElement);
+
+      playerRef.current = new window.YT.Player(playerElement.id, {
+        videoId,
+        width: "100%",
+        height: "100%",
+        host: "https://www.youtube-nocookie.com",
+        playerVars: {
+          autoplay: 1,
+          controls: 1,
+          enablejsapi: 1,
+          modestbranding: 1,
+          playsinline: 1,
+          rel: 0,
+          origin: window.location.origin,
+        },
+        events: {
+          onReady: (event: YouTubePlayerEvent) => {
+            if (cancelled) return;
+            onReady();
+            event.target?.playVideo?.();
+          },
+          onStateChange: (event: YouTubePlayerEvent) => {
+            if (cancelled || !window.YT?.PlayerState) return;
+
+            if (event.data === window.YT.PlayerState.PLAYING) {
+              onReady();
+              onPlay();
+            }
+
+            if (event.data === window.YT.PlayerState.PAUSED || event.data === window.YT.PlayerState.ENDED) {
+              onPause();
+            }
+          },
+          onError: (event: YouTubePlayerEvent) => {
+            console.error("YouTube Player Error:", event.data);
+            onReady();
+          },
+        },
+      });
+    });
+
+    return () => {
+      cancelled = true;
+      playerRef.current?.destroy?.();
+      playerRef.current = null;
+    };
+  }, [videoId, onReady, onPlay, onPause]);
+
+  return <div ref={containerRef} title={title} className="absolute inset-0 h-full w-full" />;
+});
+
+YouTubeEmbedPlayer.displayName = "YouTubeEmbedPlayer";
+
 // Converte duração "MM:SS" ou "HH:MM:SS" para segundos
 const parseDurationToSeconds = (duration: string): number => {
   if (!duration) return 0;
@@ -131,6 +257,7 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
   const [isVideoReady, setIsVideoReady] = useState(false);
   const [driveDirectFailed, setDriveDirectFailed] = useState(false);
   const [iframeReady, setIframeReady] = useState(false);
+  const [isPlayerLoading, setIsPlayerLoading] = useState(true);
   const videoContainerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const overlayTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -138,7 +265,12 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
   const playbackSpeeds = [0.5, 0.75, 1, 1.15, 1.25, 1.5, 1.65, 2];
   const isDriveVideo = video.videoUrl.includes("drive.google.com");
   const isYouTubeVideo = isYouTubeUrl(video.videoUrl);
+  const youTubeVideoId = isYouTubeVideo ? getYouTubeVideoId(video.videoUrl) : null;
   const shouldUseNativeDrivePlayer = isDriveVideo && Capacitor.isNativePlatform() && !driveDirectFailed;
+
+  const hideLoadingOverlay = useCallback(() => {
+    setIsPlayerLoading(false);
+  }, []);
 
   const handleSpeedChange = (speed: number) => {
     setPlaybackSpeed(speed);
@@ -161,6 +293,7 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
   useEffect(() => {
     setDriveDirectFailed(false);
     setIframeReady(false);
+    setIsPlayerLoading(true);
   }, [video.id]);
 
   useEffect(() => {
@@ -289,24 +422,19 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
               className={`bg-secondary relative overflow-hidden ${isCustomFullscreen ? 'w-screen h-screen' : 'aspect-video rounded-xl'}`}
             >
               {/* Loading spinner */}
-              <div className="absolute inset-0 flex items-center justify-center bg-black/50 z-10 pointer-events-none video-loading-overlay">
-                <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
-              </div>
+              {isPlayerLoading && (
+                <div className="absolute inset-0 flex items-center justify-center bg-black/50 z-10 pointer-events-none video-loading-overlay">
+                  <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+                </div>
+              )}
               
-              {isYouTubeVideo ? (
-                <iframe
-                  src={getYouTubeEmbedUrl(video.videoUrl)}
+              {youTubeVideoId ? (
+                <YouTubeEmbedPlayer
+                  videoId={youTubeVideoId}
                   title={video.title}
-                  className="absolute inset-0 w-full h-full"
-                  style={{ border: 'none' }}
-                  allow="autoplay; fullscreen; encrypted-media; accelerometer; gyroscope; picture-in-picture"
-                  allowFullScreen
-                  loading="eager"
-                  referrerPolicy="strict-origin-when-cross-origin"
-                  onLoad={(e) => {
-                    const overlay = e.currentTarget.closest('.bg-secondary')?.querySelector('.video-loading-overlay');
-                    if (overlay) overlay.classList.add('hidden');
-                  }}
+                  onReady={hideLoadingOverlay}
+                  onPlay={startTracking}
+                  onPause={stopTracking}
                 />
               ) : shouldUseNativeDrivePlayer ? (
                 <video
@@ -319,8 +447,7 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
                   webkit-playsinline="true"
                   className="absolute inset-0 w-full h-full object-contain bg-background"
                   onLoadedData={(e) => {
-                    const overlay = e.currentTarget.closest('.bg-secondary')?.querySelector('.video-loading-overlay');
-                    if (overlay) overlay.classList.add('hidden');
+                    setIsPlayerLoading(false);
                     if (videoRef.current) {
                       videoRef.current.playbackRate = playbackSpeed;
                     }
@@ -330,8 +457,7 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
                   onEnded={stopTracking}
                   onError={() => {
                     setDriveDirectFailed(true);
-                    const overlay = videoContainerRef.current?.querySelector('.video-loading-overlay');
-                    if (overlay) overlay.classList.add('hidden');
+                    setIsPlayerLoading(false);
                   }}
                 />
               ) : isDriveVideo ? (
