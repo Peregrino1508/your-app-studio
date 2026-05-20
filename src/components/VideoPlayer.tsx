@@ -257,6 +257,7 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
   const [isVideoReady, setIsVideoReady] = useState(false);
   const [driveDirectFailed, setDriveDirectFailed] = useState(false);
   const [iframeReady, setIframeReady] = useState(false);
+  const [isPlayerLoading, setIsPlayerLoading] = useState(true);
   const videoContainerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const overlayTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -268,8 +269,7 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
   const shouldUseNativeDrivePlayer = isDriveVideo && Capacitor.isNativePlatform() && !driveDirectFailed;
 
   const hideLoadingOverlay = useCallback(() => {
-    const overlay = videoContainerRef.current?.querySelector('.video-loading-overlay');
-    overlay?.classList.add('hidden');
+    setIsPlayerLoading(false);
   }, []);
 
   const handleSpeedChange = (speed: number) => {
@@ -293,6 +293,7 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
   useEffect(() => {
     setDriveDirectFailed(false);
     setIframeReady(false);
+    setIsPlayerLoading(true);
   }, [video.id]);
 
   useEffect(() => {
