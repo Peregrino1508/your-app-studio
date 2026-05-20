@@ -43,8 +43,7 @@ export const useClientChannels = (clientId: string | null) => {
   const addChannelToClient = async (channelId: string) => {
     if (!clientId) return { success: false, error: "No client selected" };
 
-  const addChannelToClient = async (channelId: string) => {
-    if (!clientId) return { success: false, error: "No client selected" };
+
 
     try {
       // First, add the channel to client_channels
