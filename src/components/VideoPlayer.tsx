@@ -67,6 +67,33 @@ const getGoogleDriveDirectUrl = (url: string): string => {
   return fileId ? `https://drive.google.com/uc?export=download&id=${fileId}` : url;
 };
 
+// Extrai o ID de um vídeo do YouTube (suporta youtube.com/watch, youtu.be, embed e shorts)
+const getYouTubeVideoId = (url: string): string | null => {
+  const patterns = [
+    /(?:youtube\.com\/watch\?(?:.*&)?v=)([\w-]{11})/,
+    /(?:youtu\.be\/)([\w-]{11})/,
+    /(?:youtube\.com\/embed\/)([\w-]{11})/,
+    /(?:youtube\.com\/shorts\/)([\w-]{11})/,
+    /(?:youtube\.com\/v\/)([\w-]{11})/,
+  ];
+  for (const p of patterns) {
+    const m = url.match(p);
+    if (m?.[1]) return m[1];
+  }
+  return null;
+};
+
+const isYouTubeUrl = (url: string): boolean =>
+  /(?:youtube\.com|youtu\.be)/i.test(url) && getYouTubeVideoId(url) !== null;
+
+const getYouTubeEmbedUrl = (url: string): string => {
+  const id = getYouTubeVideoId(url);
+  // rel=0 evita vídeos de outros canais; modestbranding reduz marca; playsinline para iOS
+  return id
+    ? `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1&playsinline=1`
+    : url;
+};
+
 // Converte duração "MM:SS" ou "HH:MM:SS" para segundos
 const parseDurationToSeconds = (duration: string): number => {
   if (!duration) return 0;
@@ -110,6 +137,7 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
 
   const playbackSpeeds = [0.5, 0.75, 1, 1.15, 1.25, 1.5, 1.65, 2];
   const isDriveVideo = video.videoUrl.includes("drive.google.com");
+  const isYouTubeVideo = isYouTubeUrl(video.videoUrl);
   const shouldUseNativeDrivePlayer = isDriveVideo && Capacitor.isNativePlatform() && !driveDirectFailed;
 
   const handleSpeedChange = (speed: number) => {
@@ -265,7 +293,22 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
                 <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
               </div>
               
-              {shouldUseNativeDrivePlayer ? (
+              {isYouTubeVideo ? (
+                <iframe
+                  src={getYouTubeEmbedUrl(video.videoUrl)}
+                  title={video.title}
+                  className="absolute inset-0 w-full h-full"
+                  style={{ border: 'none' }}
+                  allow="autoplay; fullscreen; encrypted-media; accelerometer; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  loading="eager"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  onLoad={(e) => {
+                    const overlay = e.currentTarget.closest('.bg-secondary')?.querySelector('.video-loading-overlay');
+                    if (overlay) overlay.classList.add('hidden');
+                  }}
+                />
+              ) : shouldUseNativeDrivePlayer ? (
                 <video
                   ref={videoRef}
                   src={getGoogleDriveDirectUrl(video.videoUrl)}
