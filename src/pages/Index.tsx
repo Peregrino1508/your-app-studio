@@ -23,7 +23,7 @@ import { useAllSeries } from "@/hooks/useSeries";
 import { useCurrentClient } from "@/hooks/useClients";
 import { useCurrentUserAccess } from "@/hooks/useCurrentUserAccess";
 import { Video } from "@/types/video";
-import { canAccessUserSpecificChannel, getEffectiveVideoVisibility, isAssignedOnlyVisibility } from "@/utils/visibility";
+import { canAccessUserSpecificChannel, getEffectiveSpecificVisibility, getEffectiveVideoVisibility, isAssignedOnlyVisibility } from "@/utils/visibility";
 import { toast } from "@/hooks/use-toast";
 import { Loader2, Tv, Film, ChevronLeft, ChevronRight, Lock, Globe, Layers, ImageIcon } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -125,6 +125,11 @@ const Index = () => {
     return getEffectiveVideoVisibility(video.visibility, videoChannel?.visibility);
   };
 
+  const isSpecificVideo = (video: Video) => {
+    const videoChannel = channels.find(c => c.id === video.channelId);
+    return getEffectiveSpecificVisibility(video.visibility, videoChannel?.visibility);
+  };
+
   // Helper: is the current user assigned to this user_specific video's channel?
   const isAssignedToVideosChannel = (video: Video) => {
     if (!video.channelId) return false;
@@ -132,12 +137,14 @@ const Index = () => {
   };
 
   const canViewVideoInArea = (video: Video, area: 'public' | 'private', includeClientOwn = false) => {
-    if (includeClientOwn && currentClient && video.clientId === currentClient.id) return true;
+    if (includeClientOwn && currentClient && video.clientId === currentClient.id) {
+      return currentClient.access_mode === 'specific_only' && isSpecificVideo(video);
+    }
 
     const channel = channels.find(c => c.id === video.channelId);
-    const isAssigned = isAssignedToVideosChannel(video);
-    if (isAssigned) return true;
-    if (isAssignedOnlyVisibility(channel?.visibility) && !isAssigned && !(isAdmin && !showManager)) return false;
+    if (isAssignedOnlyVisibility(video.visibility) || isAssignedOnlyVisibility(channel?.visibility)) {
+      return false;
+    }
 
     const visibility = getEffectiveVisibility(video);
     return area === 'public'
@@ -181,7 +188,7 @@ const Index = () => {
       
       // Specific only: ONLY individually assigned videos
       if (accessMode === 'specific_only') {
-        return videos.filter(v => isAssignedToVideosChannel(v) || (v.clientId === currentClient.id));
+        return videos.filter(v => isSpecificVideo(v) && (isAssignedToVideosChannel(v) || v.clientId === currentClient.id));
       }
       
       // If client can only see private area
@@ -206,7 +213,7 @@ const Index = () => {
     if (user && !currentClient && userAccessMode) {
       // Specific only: ONLY individually assigned videos
       if (userAccessMode === 'specific_only') {
-        return videos.filter(v => isAssignedToVideosChannel(v));
+        return videos.filter(v => isSpecificVideo(v) && isAssignedToVideosChannel(v));
       }
       
       // If user can only see private area

@@ -7,6 +7,9 @@ export const isUserSpecificVisibility = (visibility?: string | null) =>
 export const isAssignedOnlyVisibility = (visibility?: string | null) =>
   visibility === 'user_specific';
 
+export const hasSpecificVisibility = (visibility?: string | null) =>
+  isUserSpecificVisibility(visibility);
+
 export const normalizeVisibilityForArea = (visibility?: string | null): AreaVisibility => {
   switch (visibility) {
     case 'both':
@@ -34,6 +37,17 @@ export const getEffectiveVideoVisibility = (
   return normalizeVisibilityForArea(channelVisibility || 'public');
 };
 
+export const getEffectiveSpecificVisibility = (
+  videoVisibility?: string | null,
+  channelVisibility?: string | null
+) => {
+  if (videoVisibility && videoVisibility !== 'channel') {
+    return hasSpecificVisibility(videoVisibility);
+  }
+
+  return hasSpecificVisibility(channelVisibility);
+};
+
 export const canAccessUserSpecificChannel = (
   channelVisibility: string | undefined | null,
   accessMode: AccessMode,
@@ -41,9 +55,9 @@ export const canAccessUserSpecificChannel = (
   isAdmin: boolean
 ) => {
   if (isAdmin) return true;
-  // Specific-only users can ONLY see channels individually assigned to them
-  if (accessMode === 'specific_only') return isAssigned;
-  if (isAssigned || !isUserSpecificVisibility(channelVisibility)) return true;
+  // Specific-only users can ONLY see individually assigned channels marked as specific.
+  if (accessMode === 'specific_only') return isAssigned && hasSpecificVisibility(channelVisibility);
+  if (!isUserSpecificVisibility(channelVisibility)) return true;
   if (isAssignedOnlyVisibility(channelVisibility)) return false;
 
   const areaVisibility = normalizeVisibilityForArea(channelVisibility);
