@@ -402,16 +402,16 @@ const VideoManagerAdmin = ({ videos, allVideos, onAddVideo, onUpdateVideo, onDel
   };
 
   const handleEdit = (video: Video) => {
-    // For MEGA URLs, convert back to share URL; for Google Drive, extract the ID; for Playbook, use as-is
+    // For MEGA URLs, convert back to share URL; for Google Drive, extract the ID; for YouTube, use as-is
     const isMega = video.videoUrl.includes("mega.nz");
-    const isPlaybook = video.videoUrl.includes("playbook.com");
+    const isYouTube = isYouTubeUrl(video.videoUrl);
     let driveUrl: string;
     
     if (isMega) {
       // Convert embed URL back to share URL: mega.nz/embed/ID#KEY -> mega.nz/file/ID#KEY
       driveUrl = video.videoUrl.replace("mega.nz/embed/", "mega.nz/file/");
-    } else if (isPlaybook) {
-      // Playbook URLs are stored as-is
+    } else if (isYouTube) {
+      // YouTube URLs are stored as-is
       driveUrl = video.videoUrl;
     } else {
       driveUrl = video.videoUrl.match(/\/file\/d\/([a-zA-Z0-9_-]+)/)?.[1] || video.videoUrl;
