@@ -99,7 +99,11 @@ export const useClientChannels = (clientId: string | null) => {
     }
   };
 
+  const removeChannelFromClient = async (channelId: string) => {
+    if (!clientId) return { success: false, error: "No client selected" };
+
     try {
+
       const { error } = await supabase
         .from("client_channels")
         .delete()
