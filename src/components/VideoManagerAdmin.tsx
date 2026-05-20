@@ -1625,7 +1625,6 @@ const VideoManagerAdmin = ({ videos, allVideos, onAddVideo, onUpdateVideo, onDel
                 <p className="text-xs text-muted-foreground mt-1">
                   Suporta Google Drive, MEGA.nz e YouTube (público ou não listado)
                 </p>
-                </p>
               </div>
               <div>
                 <Label>Canal *</Label>
