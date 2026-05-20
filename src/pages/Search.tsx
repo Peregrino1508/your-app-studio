@@ -62,7 +62,7 @@ const Search = () => {
 
   const canViewVideoInArea = (video: Video, area: 'public' | 'private', includeClientOwn = false) => {
     if (includeClientOwn && currentClient && video.clientId === currentClient.id) {
-      return currentClient.access_mode === 'specific_only' ? isSpecificVideo(video) : !isSpecificVideo(video);
+      return currentClient.access_mode === 'specific_only' && isSpecificVideo(video);
     }
 
     const channel = channels.find(c => c.id === video.channelId);
