@@ -506,6 +506,12 @@ const Index = () => {
               {currentClient.access_mode === 'public_only' && (
                 <span className="text-xs text-muted-foreground">(Pública)</span>
               )}
+              {currentClient.access_mode === 'specific_only' && (
+                <span className="ml-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-orange-500/15 text-orange-600 dark:text-orange-400 border border-orange-500/30">
+                  <Lock className="w-3 h-3" />
+                  Área Específica
+                </span>
+              )}
               <UserSettingsDialog userId={user?.id || ""} userEmail={user?.email || ""} userName={currentClient.name} />
             </div>
             {canToggleViews && (
