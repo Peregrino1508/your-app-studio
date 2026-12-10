@@ -1,0 +1,10 @@
+# Site de página única (React Router): qualquer endereço que não seja um arquivo
+# real (ex.: /auth, /assinar, /channel/123) abre o index.html, e o React mostra a página certa.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+  RewriteRule ^index\.html$ - [L]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule . /index.html [L]
+</IfModule>
