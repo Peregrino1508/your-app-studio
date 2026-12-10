@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { CreditCard, Copy, Globe, Lock, Layers, Eye, EyeOff, ShieldCheck, CheckCircle2, XCircle, AlertTriangle } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { getPublicOrigin } from "@/lib/siteUrl";
 
 type AccessMode = "public_only" | "private_only" | "both";
 
@@ -284,12 +285,9 @@ const MercadoPagoSettings = () => {
         <Card className="p-4 bg-muted/50 space-y-2">
           <Label className="text-sm font-semibold">Link público de assinatura (envie para seus clientes)</Label>
           <div className="flex gap-2">
-            <Input readOnly value={`${window.location.origin.includes("lovableproject.com") || window.location.origin.includes("id-preview--") || window.location.origin.includes("localhost") ? "https://r6tubeplayer.lovable.app" : window.location.origin}/assinar`} />
+            <Input readOnly value={`${getPublicOrigin()}/assinar`} />
             <Button size="icon" variant="outline" onClick={() => {
-              const origin = window.location.origin;
-              const publicOrigin = origin.includes("lovableproject.com") || origin.includes("id-preview--") || origin.includes("localhost") || origin.includes("127.0.0.1")
-                ? "https://r6tubeplayer.lovable.app"
-                : origin;
+              const publicOrigin = getPublicOrigin();
               navigator.clipboard.writeText(`${publicOrigin}/assinar`);
               showPopup("success", "Link copiado!", "O link público de assinatura foi copiado. Envie para seus clientes.");
             }}><Copy className="w-4 h-4" /></Button>

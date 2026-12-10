@@ -89,7 +89,7 @@ Deno.serve(async (req) => {
     );
 
     // Cria preferência no Mercado Pago
-    const origin = req.headers.get("origin") || "https://r6tubeplayer.lovable.app";
+    const origin = req.headers.get("origin") || Deno.env.get("PUBLIC_SITE_URL") || "https://r6tubeplayer.lovable.app";
     const prefBody = {
       items: [{
         title: `Plano ${plan.name}`,

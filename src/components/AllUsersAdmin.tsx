@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
+import { getPublicOrigin } from "@/lib/siteUrl";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
@@ -615,17 +616,9 @@ const AllUsersAdmin = () => {
                   title="Copiar link de redefinição de senha"
                   onClick={async (e) => {
                     e.stopPropagation();
-                    // Sempre usar o domínio público publicado (não o preview do Lovable,
-                    // que exige login no workspace e mostra "Access denied" para o cliente).
-                    const host = window.location.hostname;
-                    const isPreview =
-                      host.includes("lovableproject.com") ||
-                      host.includes("lovable.app") && host.startsWith("id-preview--") ||
-                      host === "localhost" ||
-                      host === "127.0.0.1";
-                    const publicOrigin = isPreview
-                      ? "https://r6tubeplayer.lovable.app"
-                      : window.location.origin;
+                    // Sempre usar o domínio público publicado (não o preview do Lovable
+                    // nem localhost, que não abrem para o cliente).
+                    const publicOrigin = getPublicOrigin();
                     const link = `${publicOrigin}/reset-password`;
                     try {
                       await navigator.clipboard.writeText(link);
