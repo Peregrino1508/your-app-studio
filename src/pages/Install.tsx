@@ -67,7 +67,7 @@ const Install = () => {
 
         {/* Title */}
         <div className="space-y-2">
-          <h1 className="text-3xl font-bold text-foreground">R6TubePlayer</h1>
+          <h1 className="text-3xl font-bold text-foreground">r6-xplayer</h1>
           <p className="text-muted-foreground">
             Instale o app para uma experiência melhor
           </p>

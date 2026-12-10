@@ -68,7 +68,7 @@ const VideoNotification = () => {
             showNotification({
               id: newVideo.id,
               title: newVideo.title,
-              channelName: newVideo.channel_name || "R6Tube Player",
+              channelName: newVideo.channel_name || "r6-xplayer",
               thumbnail: newVideo.thumbnail,
               visibility: newVideo.visibility || 'public'
             });
@@ -83,7 +83,7 @@ const VideoNotification = () => {
       showNotification({
         id: video.id,
         title: video.title,
-        channelName: video.channel_name || "R6Tube Player",
+        channelName: video.channel_name || "r6-xplayer",
         thumbnail: video.thumbnail,
         visibility: video.visibility || 'public'
       });

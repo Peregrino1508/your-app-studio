@@ -1,4 +1,4 @@
-# 📦 Guia de Compilação — R6 Tube Player
+# 📦 Guia de Compilação — r6-xplayer
 
 Este guia explica como compilar o app para **Android (APK)** e **Desktop (Windows/Mac/Linux)** com **atualizações automáticas**.
 
@@ -65,7 +65,7 @@ O `capacitor.config.ts` está configurado com `server.url` apontando para o site
 Se você instalou o APK ANTES desta correção de cache, o WebView do Android guardou a versão antiga em cache e **não vai atualizar sozinho**. Você precisa fazer UMA das opções abaixo (só uma vez):
 
 **Opção A (rápida) — Limpar dados do app no celular:**
-1. Configurações do Android → Apps → R6Tube Player
+1. Configurações do Android → Apps → r6-xplayer
 2. Armazenamento → **Limpar cache** E **Limpar dados**
 3. Abra o app de novo — vai carregar a versão mais nova
 

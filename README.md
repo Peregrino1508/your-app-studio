@@ -1,4 +1,4 @@
-# R6 Tube Player
+# r6-xplayer
 
 Plataforma de vídeos (React + Vite + TypeScript + Tailwind/shadcn) com backend Supabase.
 

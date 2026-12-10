@@ -1,6 +1,6 @@
 {
-  "name": "R6TubePlayer",
-  "short_name": "R6Tube",
+  "name": "r6-xplayer",
+  "short_name": "r6-xplayer",
   "description": "Sua plataforma de vídeos favorita",
   "start_url": "/",
   "display": "standalone",

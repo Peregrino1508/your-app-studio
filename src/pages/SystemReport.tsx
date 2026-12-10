@@ -185,7 +185,7 @@ const SystemReport = () => {
       <main className="px-4 py-6 max-w-4xl mx-auto print:max-w-none print:px-8">
         {/* Title */}
         <div className="text-center mb-8 print:mb-6">
-          <h1 className="text-3xl font-bold text-foreground mb-2 print:text-black">R6TubePlayer</h1>
+          <h1 className="text-3xl font-bold text-foreground mb-2 print:text-black">r6-xplayer</h1>
           <p className="text-muted-foreground print:text-gray-600">Relatório Completo de Funcionalidades</p>
           <p className="text-sm text-muted-foreground mt-1 print:text-gray-500">
             Gerado em: {new Date().toLocaleDateString('pt-BR', {
@@ -223,7 +223,7 @@ const SystemReport = () => {
 
         {/* Footer */}
         <div className="mt-8 text-center text-sm text-muted-foreground border-t border-border pt-6 print:text-gray-500 print:border-gray-300">
-          <p className="font-medium">R6TubePlayer - Sistema de Streaming de Vídeos</p>
+          <p className="font-medium">r6-xplayer - Sistema de Streaming de Vídeos</p>
           <p>Desenvolvido com React, TypeScript, Supabase e Lovable</p>
         </div>
 
