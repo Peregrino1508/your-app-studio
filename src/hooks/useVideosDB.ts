@@ -27,6 +27,7 @@ const mapDbVideoToVideo = (dbVideo: any): Video => {
     channelAvatar,
     views: formatViewCount(dbVideo.view_count || 0),
     uploadedAt: dbVideo.uploaded_at || "Agora",
+    createdAt: dbVideo.created_at || undefined,
     duration: dbVideo.duration || "0:00",
     videoUrl: dbVideo.video_url,
     channelId: dbVideo.channel_id || undefined,

@@ -1,5 +1,6 @@
 import { Video } from "@/types/video";
 import { supabase } from "@/integrations/supabase/client";
+import { videoTimeAgo } from "@/lib/timeAgo";
 
 interface RecommendedVideosProps {
   videos: Video[];
@@ -14,21 +15,6 @@ const formatViewCount = (count: number): string => {
     return `${(count / 1000).toFixed(0)}K visualizações`;
   }
   return `${count} visualizações`;
-};
-
-const formatTimeAgo = (date: string): string => {
-  if (!date) return "";
-  const now = new Date();
-  const uploadDate = new Date(date);
-  const diffInMs = now.getTime() - uploadDate.getTime();
-  const diffInDays = Math.floor(diffInMs / (1000 * 60 * 60 * 24));
-  
-  if (diffInDays === 0) return "hoje";
-  if (diffInDays === 1) return "há 1 dia";
-  if (diffInDays < 7) return `há ${diffInDays} dias`;
-  if (diffInDays < 30) return `há ${Math.floor(diffInDays / 7)} semanas`;
-  if (diffInDays < 365) return `há ${Math.floor(diffInDays / 30)} meses`;
-  return `há ${Math.floor(diffInDays / 365)} anos`;
 };
 
 // Helper to parse view count from string like "1.2K visualizações"
@@ -84,7 +70,7 @@ const RecommendedVideos = ({ videos, currentVideoId, onVideoClick }: Recommended
                 {video.channelName}
               </p>
               <p className="text-xs text-muted-foreground">
-                {video.views} • {formatTimeAgo(video.uploadedAt || "")}
+                {video.views} • {videoTimeAgo(video)}
               </p>
             </div>
           </div>

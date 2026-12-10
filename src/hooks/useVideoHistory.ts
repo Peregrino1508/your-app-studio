@@ -66,6 +66,7 @@ export const useVideoHistory = () => {
             channelAvatar: videoData.channel_avatar || "",
             views: videoData.views || "0 visualizações",
             uploadedAt: videoData.uploaded_at || "Recente",
+            createdAt: videoData.created_at || undefined,
             duration: videoData.duration || "0:00",
             videoUrl: videoData.video_url,
             description: videoData.description || "",

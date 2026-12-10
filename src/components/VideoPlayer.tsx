@@ -17,6 +17,7 @@ import VideoComments from "./VideoComments";
 import RecommendedVideos from "./RecommendedVideos";
 import Header from "./Header";
 import { toast } from "@/hooks/use-toast";
+import { videoTimeAgo } from "@/lib/timeAgo";
 
 interface VideoPlayerProps {
   video: Video;
@@ -729,7 +730,7 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
             </h1>
             
             <p className="text-sm text-muted-foreground">
-              {formatViewCount(stats.viewCount)} • {video.uploadedAt}
+              {formatViewCount(stats.viewCount)} • {videoTimeAgo(video)}
             </p>
 
             {/* Actions */}

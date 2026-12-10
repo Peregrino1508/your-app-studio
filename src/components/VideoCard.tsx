@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { Video } from "@/types/video";
+import { videoTimeAgo } from "@/lib/timeAgo";
 import { MoreVertical } from "lucide-react";
 
 interface VideoCardProps {
@@ -59,7 +60,7 @@ const VideoCard = ({ video, onClick }: VideoCardProps) => {
             {video.channelName}
           </p>
           <p className="text-xs text-muted-foreground">
-            {video.views} • {video.uploadedAt}
+            {video.views} • {videoTimeAgo(video)}
             {(() => {
               const effective = video.visibility && video.visibility !== 'channel'
                 ? video.visibility

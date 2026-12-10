@@ -8,6 +8,8 @@ export interface Video {
   channelAvatar: string;
   views: string;
   uploadedAt: string;
+  /** Data real de cadastro no banco (created_at), usada para "há X dias". */
+  createdAt?: string;
   duration: string;
   videoUrl: string;
   channelId?: string;
