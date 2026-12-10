@@ -2,21 +2,22 @@
 
 Este guia explica como compilar o app para **Android (APK)** e **Desktop (Windows/Mac/Linux)** com **atualizações automáticas**.
 
-> ✅ **Como funciona o auto-update:** Tanto o APK quanto o app desktop carregam o conteúdo de `https://r6tubeplayer.lovable.app`. Toda vez que você clicar em **Publish** no Lovable, os apps já instalados pelos usuários vão mostrar a versão nova automaticamente — sem precisar recompilar nem reinstalar nada.
+> ✅ **Como funciona o auto-update:** Tanto o APK quanto o app desktop carregam o conteúdo de `https://r6-xplayer.r6conect.com.br` (Hostinger). Toda vez que a branch publicada (`migracao-local`) receber um push, a Hostinger publica de novo e os apps já instalados pelos usuários mostram a versão nova automaticamente — sem precisar recompilar nem reinstalar nada.
+>
+> ⚠️ **Mudança de endereço (dez/2026):** os apps compilados antes desta data abrem `https://r6tubeplayer.lovable.app`. Para passarem a abrir o site novo, é preciso **gerar e distribuir novos instaladores** uma única vez.
 
 ---
 
 ## 🚀 Passo 0 — Preparar o projeto (uma única vez)
 
-1. Clique em **GitHub → Connect to GitHub** no Lovable e exporte o projeto.
-2. No seu computador, clone o repositório:
+1. No seu computador, clone o repositório:
    ```bash
    git clone <seu-repo>
    cd <seu-repo>
    npm install
    ```
 
-Sempre que o Lovable atualizar algo importante (config nativa), faça:
+Sempre que houver mudança na configuração nativa, faça:
 ```bash
 git pull
 npm install
@@ -57,7 +58,7 @@ npm install
    - Menu **Build → Generate Signed Bundle / APK** → siga o assistente para criar uma keystore.
 
 ### ✅ Auto-update do Android
-O `capacitor.config.ts` está configurado com `server.url` apontando para o site publicado, **sem cache** (headers `no-cache` no `index.html` + user-agent customizado). Isso faz o APK carregar a versão mais recente do Lovable toda vez que abre.
+O `capacitor.config.ts` está configurado com `server.url` apontando para o site publicado, **sem cache** (headers `no-cache` no `index.html` + user-agent customizado). Isso faz o APK carregar a versão mais recente do site toda vez que abre.
 
 ### ⚠️ IMPORTANTE — Por que meu APK antigo não atualiza?
 
@@ -74,7 +75,7 @@ Se você instalou o APK ANTES desta correção de cache, o WebView do Android gu
 3. Abra no Android Studio e gere um novo APK
 4. Reinstale nos dispositivos
 
-Depois disso, **todas as próximas atualizações via Publish funcionam automaticamente** sem precisar mexer em nada.
+Depois disso, **todas as próximas publicações do site aparecem automaticamente** sem precisar mexer em nada.
 
 > ⚠️ Quem instalar o APK precisa estar online. Se quiser modo offline, remova o bloco `server` do `capacitor.config.ts` e rode `npx cap sync` novamente.
 
@@ -108,16 +109,16 @@ Depois disso, **todas as próximas atualizações via Publish funcionam automati
 ### ✅ Auto-update do Desktop
 O `src-tauri/tauri.conf.json` está configurado com:
 ```json
-"url": "https://r6tubeplayer.lovable.app"
+"url": "https://r6-xplayer.r6conect.com.br"
 ```
-A janela do Tauri abre direto o site publicado. Toda atualização que você fizer no Lovable + Publish aparece imediatamente para todos os usuários do desktop. **Sem recompilar nada.**
+A janela do Tauri abre direto o site publicado. Toda nova publicação do site aparece imediatamente para todos os usuários do desktop. **Sem recompilar nada.**
 
 ---
 
 ## 🔁 Fluxo de trabalho diário
 
-1. Você edita o app no Lovable.
-2. Clica em **Publish** (canto superior direito).
+1. Você edita o código localmente (com o Claude Code) na branch `migracao-local`.
+2. Faz push para o GitHub — a Hostinger compila e publica sozinha.
 3. ✅ Pronto — todos os APKs Android e apps desktop instalados pelos usuários carregam a nova versão na próxima abertura.
 
 ## 🛡️ Por que um não atrapalha o outro?
@@ -136,5 +137,6 @@ Você só precisa recompilar e redistribuir o APK/instalador desktop quando:
 - Mudar a tela de splash
 - Mudar permissões nativas (câmera, notificações, etc.)
 - Atualizar o Capacitor ou Tauri para uma nova versão
+- Mudar o endereço do site (`server.url` no Capacitor / `url` no Tauri)
 
-**Mudanças de UI, telas, lógica, banco, etc. → Apenas `Publish` no Lovable. Pronto.** 🎉
+**Mudanças de UI, telas, lógica, banco, etc. → Apenas push na branch publicada. Pronto.** 🎉

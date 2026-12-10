@@ -1,11 +1,11 @@
 // Endereço público do site, usado nos links que o admin copia e envia para clientes
 // (redefinição de senha, link de assinatura).
 // Defina VITE_PUBLIC_SITE_URL no .env / na hospedagem quando o site tiver domínio próprio.
-// Sem a variável, continua usando o site publicado no Lovable.
-const LOVABLE_PUBLISHED_URL = "https://r6tubeplayer.lovable.app";
+// Sem a variável, usa o site publicado na Hostinger.
+const DEFAULT_PUBLIC_SITE_URL = "https://r6-xplayer.r6conect.com.br";
 
 export const PUBLIC_SITE_URL = (
-  import.meta.env.VITE_PUBLIC_SITE_URL || LOVABLE_PUBLISHED_URL
+  import.meta.env.VITE_PUBLIC_SITE_URL || DEFAULT_PUBLIC_SITE_URL
 ).replace(/\/+$/, "");
 
 /**

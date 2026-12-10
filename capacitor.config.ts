@@ -7,9 +7,9 @@ const config: CapacitorConfig = {
   // ============================================================
   // AUTO-UPDATE STRATEGY (Android)
   // ------------------------------------------------------------
-  // O app carrega o site publicado diretamente. Toda vez que você
-  // clicar em "Publish" no Lovable, o APK instalado vai mostrar
-  // a versão nova automaticamente.
+  // O app carrega o site publicado diretamente (Hostinger). Toda vez
+  // que a branch publicada receber um push, a Hostinger publica de
+  // novo e o APK instalado mostra a versão nova automaticamente.
   //
   // IMPORTANTE: o WebView do Android faz cache agressivo. As
   // opções abaixo (allowMixedContent + overrideUserAgent +
@@ -18,7 +18,7 @@ const config: CapacitorConfig = {
   // recarregado da rede.
   // ============================================================
   server: {
-    url: 'https://r6tubeplayer.lovable.app',
+    url: 'https://r6-xplayer.r6conect.com.br',
     cleartext: false,
     androidScheme: 'https',
   },

@@ -1,17 +1,42 @@
 # R6 Tube Player
 
-Este projeto está configurado para ser compilado como um aplicativo desktop usando **Tauri**.
+Plataforma de vídeos (React + Vite + TypeScript + Tailwind/shadcn) com backend Supabase.
+
+- **Site publicado:** https://r6-xplayer.r6conect.com.br (Hostinger, Web App ligado ao GitHub)
+- **Publicação:** cada push na branch publicada (`migracao-local`) faz a Hostinger compilar e publicar de novo.
+
+## Rodar localmente
+
+Requisitos: Node.js LTS e [bun](https://bun.sh).
+
+```sh
+bun install
+cp .env.example .env   # preencha os valores (veja os comentários no arquivo)
+bun run dev            # http://localhost:8080
+```
+
+Build de produção: `bun run build` (gera a pasta `dist/`).
+
+## Variáveis de ambiente
+
+Veja `.env.example`. Na Hostinger, as mesmas variáveis ficam nas configurações do Web App:
+`VITE_SUPABASE_PROJECT_ID`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` e `VITE_PUBLIC_SITE_URL`.
+
+## Rotas
+
+O site é de página única (React Router). O arquivo `public/.htaccess` faz o servidor da Hostinger abrir o
+`index.html` para qualquer endereço (ex.: `/auth`, `/assinar`, `/channel/...`).
 
 ## 🚀 Aplicativo Desktop (Tauri)
 
 ### Atualizações Automáticas
-O aplicativo foi configurado para carregar a URL publicada (`https://r6tubeplayer.lovable.app`). Isso significa que **toda vez que você atualizar e publicar o projeto no Lovable, o aplicativo desktop mostrará as mudanças automaticamente** na próxima vez que for aberto, sem que você precise gerar um novo instalador.
+O aplicativo carrega o site publicado (`https://r6-xplayer.r6conect.com.br`). Toda vez que o site for
+publicado de novo, o aplicativo desktop mostra as mudanças na próxima vez que for aberto, sem precisar de um
+novo instalador. **Só é preciso gerar um instalador novo quando o endereço do site mudar.**
 
 ### Como Compilar para Desktop (Windows/Mac/Linux)
 
-Quando você baixar este projeto do GitHub, ele estará pronto para compilação. Siga os passos abaixo:
-
-1. **Pré-requisitos**: Certifique-se de ter o Rust instalado (https://www.rust-lang.org/tools/install).
+1. **Pré-requisitos**: Rust instalado (https://www.rust-lang.org/tools/install).
 2. **Instale as dependências**:
    ```bash
    npm install
@@ -25,80 +50,6 @@ Quando você baixar este projeto do GitHub, ele estará pronto para compilação
    npm run tauri build
    ```
 
-Os instaladores (.exe no Windows, .app no Mac, .deb no Linux) serão gerados na pasta `src-tauri/target/release/bundle/`.
+Os instaladores (.exe no Windows, .app no Mac, .deb no Linux) são gerados em `src-tauri/target/release/bundle/`.
 
----
-
-# Welcome to your Lovable project
-
-## Project info
-
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
-
-## How can I edit this code?
-
-There are several ways of editing your application.
-
-**Use Lovable**
-
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
-```
-
-**Edit a file directly in GitHub**
-
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
-
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+Para o app Android (Capacitor), veja `BUILD_GUIDE.md`.
