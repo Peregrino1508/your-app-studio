@@ -25,6 +25,7 @@ export type Database = {
           type: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -56,6 +57,7 @@ export type Database = {
           updated_at: string
           value: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -81,6 +83,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           channel_id: string
           created_at?: string
@@ -116,6 +119,7 @@ export type Database = {
           updated_at: string
           visibility: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           client_id?: string | null
@@ -157,6 +161,7 @@ export type Database = {
           created_at: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           channel_id: string
           client_id: string
@@ -196,6 +201,7 @@ export type Database = {
           name: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           access_mode?: string
           created_at?: string
@@ -224,6 +230,7 @@ export type Database = {
           user_id: string | null
           video_id: string | null
         }
+        ComputedFields: never
         Insert: {
           bytes_transferred?: number
           created_at?: string
@@ -260,6 +267,7 @@ export type Database = {
           visibility: string
           youtube_video_id: string
         }
+        ComputedFields: never
         Insert: {
           client_id?: string | null
           created_at?: string
@@ -301,6 +309,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           enrolled_at?: string | null
@@ -335,6 +344,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           amount_cents: number
           created_at?: string
@@ -379,6 +389,7 @@ export type Database = {
           tier: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           access_mode?: string
           created_at?: string
@@ -411,6 +422,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -441,6 +453,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           cep?: string | null
@@ -477,6 +490,7 @@ export type Database = {
           season_number: number
           series_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -512,6 +526,7 @@ export type Database = {
           thumbnail_url: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           channel_id: string
           created_at?: string
@@ -557,6 +572,7 @@ export type Database = {
           updated_at: string
           username: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -595,6 +611,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           access_mode?: string
           created_at?: string
@@ -618,6 +635,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           channel_id: string
           created_at?: string
@@ -639,6 +657,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -664,6 +683,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           approved_at?: string | null
           approved_by?: string | null
@@ -695,6 +715,7 @@ export type Database = {
           user_id: string
           video_id: string
         }
+        ComputedFields: never
         Insert: {
           content: string
           created_at?: string
@@ -730,6 +751,7 @@ export type Database = {
           user_id: string
           video_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -764,6 +786,7 @@ export type Database = {
           user_id: string | null
           video_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -799,6 +822,7 @@ export type Database = {
           video_id: string | null
           watch_seconds: number
         }
+        ComputedFields: never
         Insert: {
           bytes_transferred?: number
           created_at?: string
@@ -855,6 +879,7 @@ export type Database = {
           views: string | null
           visibility: string
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           channel_avatar?: string | null
@@ -947,20 +972,32 @@ export type Database = {
         Returns: number
       }
       get_current_user_role: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: Database["public"]["Enums"]["app_role"]
       }
       get_effective_branding: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           key: string
           value: string
         }[]
       }
-      get_estimated_total_transfer: { Args: never; Returns: number }
-      get_total_bytes_by_watch_time: { Args: never; Returns: number }
-      get_total_data_transferred: { Args: never; Returns: number }
-      get_total_users_count: { Args: never; Returns: number }
+      get_estimated_total_transfer: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      get_total_bytes_by_watch_time: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      get_total_data_transferred: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      get_total_users_count: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       get_user_email_for_admin: { Args: { p_user_id: string }; Returns: string }
       get_user_owner: { Args: { _user_id: string }; Returns: string }
       get_video_comments: {
