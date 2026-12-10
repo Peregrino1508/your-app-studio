@@ -6,7 +6,7 @@
     "distDir": "../dist"
   },
   "package": {
-    "productName": "R6 Tube Player",
+    "productName": "r6-xplayer",
     "version": "0.1.1"
   },
   "tauri": {
@@ -41,7 +41,7 @@
         "label": "main",
         "fullscreen": false,
         "resizable": true,
-        "title": "R6 Tube Player",
+        "title": "r6-xplayer",
         "width": 1280,
         "height": 720,
         "minWidth": 800,

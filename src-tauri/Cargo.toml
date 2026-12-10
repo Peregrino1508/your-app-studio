@@ -1,7 +1,7 @@
 [package]
 name = "r6-tube-player"
 version = "0.1.0"
-description = "R6 Tube Player Desktop App"
+description = "r6-xplayer Desktop App"
 authors = ["Lovable"]
 edition = "2021"
 
