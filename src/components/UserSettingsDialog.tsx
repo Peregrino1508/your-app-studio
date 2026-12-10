@@ -56,12 +56,22 @@ const UserSettingsDialog = ({ userId, userEmail, userName, trigger }: UserSettin
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isChangingPassword, setIsChangingPassword] = useState(false);
+  // Verificação em duas etapas (TOTP): o Supabase só deixa trocar a senha numa sessão "aal2"
+  const [mfaFactorId, setMfaFactorId] = useState<string | null>(null);
+  const [mfaCode, setMfaCode] = useState("");
 
   useEffect(() => {
     if (open) {
       fetchProfile();
+      fetchMfaFactor();
     }
   }, [open, userId]);
+
+  const fetchMfaFactor = async () => {
+    const { data } = await supabase.auth.mfa.listFactors();
+    const totp = data?.totp?.find((f) => f.status === "verified");
+    setMfaFactorId(totp?.id ?? null);
+  };
 
   const fetchProfile = async () => {
     setIsLoading(true);
@@ -202,6 +212,15 @@ const UserSettingsDialog = ({ userId, userEmail, userName, trigger }: UserSettin
       return;
     }
 
+    if (mfaFactorId && mfaCode.trim().length !== 6) {
+      toast({
+        title: "Código de verificação obrigatório",
+        description: "Digite o código de 6 dígitos do seu aplicativo autenticador.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     setIsChangingPassword(true);
     try {
       // First, verify current password by trying to sign in
@@ -217,6 +236,28 @@ const UserSettingsDialog = ({ userId, userEmail, userName, trigger }: UserSettin
           variant: "destructive",
         });
         return;
+      }
+
+      // O login acima volta a sessão para "aal1". Com duas etapas ligadas, é preciso confirmar o código
+      // de novo para a sessão virar "aal2", senão o Supabase recusa a troca de senha.
+      if (mfaFactorId) {
+        const { data: challenge, error: challengeError } = await supabase.auth.mfa.challenge({
+          factorId: mfaFactorId,
+        });
+        if (challengeError) throw challengeError;
+        const { error: verifyError } = await supabase.auth.mfa.verify({
+          factorId: mfaFactorId,
+          challengeId: challenge.id,
+          code: mfaCode.trim(),
+        });
+        if (verifyError) {
+          toast({
+            title: "Código incorreto",
+            description: "O código do autenticador não confere ou expirou. Digite o código atual e tente de novo.",
+            variant: "destructive",
+          });
+          return;
+        }
       }
 
       // Now update the password
@@ -235,6 +276,7 @@ const UserSettingsDialog = ({ userId, userEmail, userName, trigger }: UserSettin
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
+      setMfaCode("");
     } catch (error: any) {
       console.error("Error changing password:", error);
       toast({
@@ -475,10 +517,27 @@ const UserSettingsDialog = ({ userId, userEmail, userName, trigger }: UserSettin
                 )}
               </div>
 
+              {mfaFactorId && (
+                <div className="space-y-2">
+                  <Label>Código do autenticador</Label>
+                  <Input
+                    value={mfaCode}
+                    onChange={(e) => setMfaCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                    placeholder="000000"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    maxLength={6}
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    Sua conta usa verificação em duas etapas. Digite o código de 6 dígitos do aplicativo autenticador.
+                  </p>
+                </div>
+              )}
+
               <Button
                 onClick={handleChangePassword}
                 className="w-full"
-                disabled={isChangingPassword || !currentPassword || newPassword.length < 6 || newPassword !== confirmPassword}
+                disabled={isChangingPassword || !currentPassword || newPassword.length < 6 || newPassword !== confirmPassword || (!!mfaFactorId && mfaCode.length !== 6)}
               >
                 {isChangingPassword ? (
                   <>
