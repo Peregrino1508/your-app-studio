@@ -84,7 +84,8 @@ Deno.serve(async (req) => {
         failure: `${origin}/auth?payment=pending`,
         pending: `${origin}/auth?payment=pending`,
       },
-      auto_return: "approved",
+      // O Mercado Pago recusa auto_return quando o site é http (ex.: localhost); só liga em https
+      ...(origin.startsWith("https://") ? { auto_return: "approved" } : {}),
       notification_url: `${SUPABASE_URL}/functions/v1/mp-webhook`,
       external_reference: userId,
       metadata: { user_id: userId, plan_tier: pending.plan_tier },

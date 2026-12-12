@@ -60,6 +60,21 @@ const ResetPassword = () => {
   const [emailSent, setEmailSent] = useState(false);
   const [success, setSuccess] = useState(false);
   const [errorDialog, setErrorDialog] = useState<string | null>(null);
+  // Contas com autenticador (MFA): o Supabase só deixa trocar a senha depois de confirmar o código
+  const [mfaFactorId, setMfaFactorId] = useState<string | null>(null);
+  const [mfaCode, setMfaCode] = useState("");
+
+  useEffect(() => {
+    if (mode !== "update") return;
+    const checkMfa = async () => {
+      const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (aal?.nextLevel !== "aal2" || aal.currentLevel === "aal2") return;
+      const { data } = await supabase.auth.mfa.listFactors();
+      const factor = data?.totp?.find((f) => f.status === "verified");
+      if (factor) setMfaFactorId(factor.id);
+    };
+    checkMfa();
+  }, [mode]);
 
   // Detect recovery flow: Supabase puts type=recovery in the URL hash and signs in temporarily
   useEffect(() => {
@@ -118,8 +133,24 @@ const ResetPassword = () => {
       setErrorDialog("As senhas não coincidem. Digite a mesma senha nos dois campos.");
       return;
     }
+    if (mfaFactorId && mfaCode.length !== 6) {
+      setErrorDialog("Digite o código de 6 dígitos do seu aplicativo autenticador.");
+      return;
+    }
     setLoading(true);
     try {
+      if (mfaFactorId) {
+        const { error: mfaError } = await supabase.auth.mfa.challengeAndVerify({
+          factorId: mfaFactorId,
+          code: mfaCode,
+        });
+        if (mfaError) {
+          setMfaCode("");
+          setErrorDialog("Código do autenticador incorreto ou vencido. Abra o aplicativo e digite o código atual.");
+          return;
+        }
+        setMfaFactorId(null);
+      }
       const { error } = await supabase.auth.updateUser({ password });
       if (error) throw error;
       setSuccess(true);
@@ -234,6 +265,26 @@ const ResetPassword = () => {
                   minLength={6}
                 />
               </div>
+              {mfaFactorId && (
+                <div className="space-y-2">
+                  <Label htmlFor="mfaCode">Código do autenticador</Label>
+                  <Input
+                    id="mfaCode"
+                    type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
+                    maxLength={6}
+                    value={mfaCode}
+                    onChange={(e) => setMfaCode(e.target.value.replace(/\D/g, ""))}
+                    placeholder="000000"
+                    className="text-center text-xl tracking-widest"
+                    required
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    Sua conta tem verificação em duas etapas. Digite o código de 6 dígitos do aplicativo autenticador.
+                  </p>
+                </div>
+              )}
               <Button type="submit" disabled={loading} className="w-full">
                 {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Salvar nova senha"}
               </Button>
