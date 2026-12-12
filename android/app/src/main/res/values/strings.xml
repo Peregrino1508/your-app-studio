@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">r6-xplayer</string>
+    <string name="title_activity_main">r6-xplayer</string>
+    <string name="package_name">app.lovable.d0296a47fedc44a7aa9ffb95786f5a90</string>
+    <string name="custom_url_scheme">app.lovable.d0296a47fedc44a7aa9ffb95786f5a90</string>
+</resources>
