@@ -6,7 +6,8 @@ import { componentTagger } from "lovable-tagger";
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
   server: {
-    host: "::",
+    // Só este computador acessa o servidor de teste (antes ficava aberto para a rede toda)
+    host: "localhost",
     port: 8080,
   },
   plugins: [
