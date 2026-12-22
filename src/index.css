@@ -201,3 +201,17 @@
     margin-inline: auto;
   }
 }
+
+/* Tela cheia do Drive no celular deitado: com menos de ~480px de altura, o Drive espalha os botões
+   e escurece o vídeo. Reduzindo a escala, ele usa a barra pequena embaixo, com o vídeo visível. */
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  .drive-frame:fullscreen {
+    zoom: 0.78;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 390px) and (pointer: coarse) {
+  .drive-frame:fullscreen {
+    zoom: 0.7;
+  }
+}

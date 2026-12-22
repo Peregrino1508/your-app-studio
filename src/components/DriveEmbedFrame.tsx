@@ -56,7 +56,7 @@ const DriveEmbedFrame = ({ src, title, onLoad }: DriveEmbedFrameProps) => {
         <iframe
           src={src}
           title={title}
-          className="absolute top-0 left-0 max-w-none"
+          className="drive-frame absolute top-0 left-0 max-w-none"
           style={{
             border: "none",
             width: scaled ? `${Math.round(box.width * factor)}px` : "100%",
