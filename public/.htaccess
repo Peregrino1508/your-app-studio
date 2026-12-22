@@ -8,3 +8,12 @@
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteRule . /index.html [L]
 </IfModule>
+
+# Página principal e arquivos de controle: o celular/navegador sempre pergunta ao site se há versão
+# nova antes de usar a cópia guardada. Os arquivos de /assets têm nome novo a cada publicação e podem ficar guardados.
+<IfModule mod_headers.c>
+  <FilesMatch "^(index\.html|sw\.js|registerSW\.js|manifest\.webmanifest)$">
+    Header set Cache-Control "no-cache, must-revalidate"
+    Header unset Expires
+  </FilesMatch>
+</IfModule>
