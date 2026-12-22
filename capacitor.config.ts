@@ -37,6 +37,12 @@ const config: CapacitorConfig = {
     scheme: 'R6Tube Player',
   },
   plugins: {
+    // O espaço da barra da hora e dos botões é reservado no MainActivity.java.
+    // DARK = hora e ícones brancos, porque o fundo da barra é escuro.
+    SystemBars: {
+      insetsHandling: 'disable',
+      style: 'DARK',
+    },
     SplashScreen: {
       launchShowDuration: 2000,
       launchAutoHide: true,
