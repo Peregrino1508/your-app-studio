@@ -185,3 +185,19 @@
   to { transform: rotate(360deg); }
 }
 
+/* Celular deitado: o vídeo cabe inteiro na tela, abaixo do cabeçalho (não afeta o computador) */
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  .video-back {
+    position: absolute;
+    z-index: 10;
+  }
+
+  .video-layout {
+    padding-top: 0.5rem;
+  }
+
+  .video-stage {
+    max-width: calc((100vh - 4.75rem) * 16 / 9);
+    margin-inline: auto;
+  }
+}

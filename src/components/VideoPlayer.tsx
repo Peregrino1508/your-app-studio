@@ -16,6 +16,7 @@ import { useWatchTimeTracker } from "@/hooks/useWatchTimeTracker";
 import VideoComments from "./VideoComments";
 import RecommendedVideos from "./RecommendedVideos";
 import Header from "./Header";
+import DriveEmbedFrame from "./DriveEmbedFrame";
 import { toast } from "@/hooks/use-toast";
 import { videoTimeAgo } from "@/lib/timeAgo";
 
@@ -403,7 +404,7 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
       <Header hideSearch onGoHome={onBack} />
 
       {/* Back Button - Below Header */}
-      <div className="px-4 pt-2">
+      <div className="video-back px-4 pt-2">
         <button 
           onClick={onBack}
           className="p-2 bg-background/80 backdrop-blur rounded-full hover:bg-accent transition-colors"
@@ -413,11 +414,11 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
       </div>
 
       {/* Main Layout - Video + Sidebar */}
-      <div className="flex flex-col lg:flex-row gap-6 p-4 max-w-[1800px] mx-auto">
+      <div className="video-layout flex flex-col lg:flex-row gap-6 p-4 max-w-[1800px] mx-auto">
         {/* Left Side - Main Video */}
         <div className="flex-1 min-w-0">
           {/* Video Player */}
-          <div className="relative bg-background rounded-xl overflow-hidden">
+          <div className="video-stage relative bg-background rounded-xl overflow-hidden">
             <div 
               ref={videoContainerRef}
               className={`bg-secondary relative overflow-hidden ${isCustomFullscreen ? 'w-screen h-screen' : 'aspect-video rounded-xl'}`}
@@ -463,17 +464,9 @@ const VideoPlayer = ({ video, onBack, allVideos = [], onVideoChange }: VideoPlay
                 />
               ) : isDriveVideo ? (
                 <div className="relative w-full h-full overflow-hidden bg-background">
-                  <iframe
+                  <DriveEmbedFrame
                     src={getGoogleDrivePreviewUrl(video.videoUrl)}
                     title={video.title}
-                    className="absolute inset-0 w-full h-full"
-                    style={{
-                      border: 'none',
-                    }}
-                    allow="autoplay; fullscreen; encrypted-media; accelerometer; gyroscope; picture-in-picture"
-                    allowFullScreen
-                    loading="eager"
-                    referrerPolicy="no-referrer-when-downgrade"
                     onLoad={(e) => {
                       const overlay = e.currentTarget.closest('.bg-secondary')?.querySelector('.video-loading-overlay');
                       if (overlay) overlay.classList.add('hidden');
